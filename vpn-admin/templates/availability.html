@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set active_page = 'availability' %}
+
+{% block title %}доступность | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/ops.css?v=20261114-network-redesign">
+{% endblock %}
+
+{% block content %}
+<div class="availability-page">
+    <header class="page-header availability-page-intro">
+        <div>
+            <p class="ops-kicker">проверки с ноутбука</p>
+            <h1 class="page-title">внешняя доступность</h1>
+            <p class="page-subtitle">результат опубликованного профиля и внешнего https-запроса через vpn-туннель</p>
+        </div>
+        <div class="availability-page-actions">
+            <div class="availability-interval-control">
+                <label for="externalProbeInterval">интервал проверки</label>
+                <div class="availability-interval-input">
+                    <input id="externalProbeInterval" type="number" min="15" max="60" step="1" value="30" inputmode="numeric" aria-describedby="externalProbeIntervalMeta">
+                    <span>сек</span>
+                    <button class="btn btn-secondary" id="externalProbeIntervalSave" type="button">сохранить</button>
+                </div>
+                <small id="externalProbeIntervalMeta">настройка передаётся ноутбуку по исходящей связи</small>
+            </div>
+            <a class="btn btn-secondary" href="/admin/ops">к операциям</a>
+        </div>
+    </header>
+
+    {% include "includes/external-availability.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/chart.umd.min.js"></script>
+<script src="/admin/static/js/ops.js?v=20261102-admin-v8"></script>
+{% endblock %}

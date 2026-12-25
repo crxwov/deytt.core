@@ -1,0 +1,7 @@
+# Список edge-узлов автоподбора для раздачи сертификата общего endpoint.
+# Формат строки: <host> <user> <ssh_port> <путь к приватному ключу на центральном узле>
+# Пустые строки и строки с # игнорируются. Deploy-hook certbot вызывает
+# provision-auto-pick-edge.sh --install-cert для каждой строки.
+#
+# Пример для DE-реплики (порт SSH и путь к ключу берутся из XRAY_REPLICAS_JSON):
+# de.example.com root 22 /home/deploy/.ssh/de_xray_sync

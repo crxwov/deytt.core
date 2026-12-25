@@ -1,0 +1,21 @@
+[Unit]
+Description=Deytt personal AnyTLS listener
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+LoadCredential=config.json:/etc/deytt-anytls/config.json
+LoadCredential=tls-cert:/etc/letsencrypt/live/de.deytt.space/fullchain.pem
+LoadCredential=tls-key:/etc/letsencrypt/live/de.deytt.space/privkey.pem
+ExecStartPre=/usr/local/libexec/deytt-anytls check -c %d/config.json
+ExecStart=/usr/local/libexec/deytt-anytls run -c %d/config.json
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

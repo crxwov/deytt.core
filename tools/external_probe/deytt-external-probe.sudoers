@@ -1,0 +1,1 @@
+deytt-probe ALL=(root) NOPASSWD: /usr/local/libexec/deytt-external-probe-awg

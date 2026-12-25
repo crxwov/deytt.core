@@ -1,0 +1,11 @@
+services:
+  nginx:
+    image: nginx:1.30.8-alpine
+  xray:
+    image: ghcr.io/xtls/xray-core:26.11.9
+  hysteria-apple:
+    image: tobyxdd/hysteria:v2.14.0
+  hysteria-yandex:
+    image: tobyxdd/hysteria:v2.14.0
+  hysteria-google:
+    image: tobyxdd/hysteria:v2.14.0

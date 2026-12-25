@@ -1,0 +1,32 @@
+{
+  "log": {"access": "none", "loglevel": "error"},
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 20443,
+      "protocol": "vless",
+      "settings": {"clients": [], "decryption": "none"},
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "none",
+        "xhttpSettings": {"path": "/api/v2/stream-events", "mode": "auto"}
+      }
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 20446,
+      "tag": "vless-ws",
+      "protocol": "vless",
+      "settings": {"clients": [], "decryption": "none"},
+      "streamSettings": {
+        "network": "ws",
+        "security": "none",
+        "wsSettings": {"path": "/api/v2/vless-events"}
+      }
+    }
+  ],
+  "outbounds": [
+    {"protocol": "freedom", "tag": "direct"},
+    {"protocol": "blackhole", "tag": "block"}
+  ]
+}

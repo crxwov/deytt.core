@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% set active_page = 'promos' %}
+
+{% block title %}промокоды | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/promos.css?v=20261114-console">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">промокоды</h1>
+        <p class="page-subtitle">выдача доступа с контролем срока, лимита и активаций</p>
+    </div>
+</div>
+
+<div class="signal-strip">
+    <div class="signal-item">
+        <div class="signal-label">всего кодов</div>
+        <div class="signal-value">{{ promos | length }}</div>
+    </div>
+    <div class="signal-item">
+        <div class="signal-label">активны</div>
+        <div class="signal-value">{{ promos | selectattr('is_active') | list | length }}</div>
+    </div>
+    <div class="signal-item">
+        <div class="signal-label">активаций</div>
+        <div class="signal-value">{{ promos | sum(attribute='used_count') }}</div>
+    </div>
+</div>
+
+<div class="promo-layout">
+    <section class="panel promo-panel" aria-labelledby="promoListTitle">
+        <div class="promo-panel-head">
+            <div>
+                <h2 id="promoListTitle">выпущенные промокоды</h2>
+                <p>пауза сохраняет историю и число активаций</p>
+            </div>
+            <span class="badge badge-info">{{ promos | length }} записей</span>
+        </div>
+        {% if promos %}
+        <div class="table-container">
+            <table class="promo-table">
+                <thead>
+                    <tr>
+                        <th>код</th>
+                        <th>награда</th>
+                        <th>создан</th>
+                        <th>использование</th>
+                        <th>состояние</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for promo in promos %}
+                    {% set progress = ((promo.used_count / promo.max_uses) * 100) if promo.max_uses else 0 %}
+                    <tr>
+                        <td>
+                            <span class="promo-code">{{ promo.code }}
+                                <button class="promo-copy" type="button" data-code="{{ promo.code }}" aria-label="Скопировать {{ promo.code }}" title="скопировать">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </span>
+                        </td>
+                        <td>
+                            {% if promo.reward_type == 'trial_discount' %}{{ promo.reward_tariff_code }} · пробный {{ promo.reward_value }} дн. + скидка {{ promo.discount_percent }}%{% elif promo.reward_type == 'discount' %}скидка {{ promo.discount_percent }}%{% elif promo.reward_type == 'unlimited' %}безлимитный доступ{% elif promo.reward_type == 'tariff' %}готовый тариф: {{ promo.reward_tariff_code }}{% elif promo.reward_type == 'days' %}{{ promo.reward_value }} дн.{% else %}{{ promo.reward_value }} мес.{% endif %}
+                        </td>
+                        <td>{{ promo.created_at.strftime('%d.%m.%Y') if promo.created_at else '—' }}{% if promo.expires_at %}<br><small>до {{ promo.expires_at.strftime('%d.%m.%Y') }}</small>{% endif %}</td>
+                        <td>
+                            <div class="promo-usage">{{ promo.used_count }} / {{ promo.max_uses if promo.max_uses else '∞' }}</div>
+                            {% if promo.max_uses %}<progress class="promo-progress" max="100" value="{{ [progress, 100] | min }}" aria-label="Использовано {{ [progress, 100] | min }}%"></progress>{% endif %}
+                        </td>
+                        <td><span class="badge {{ 'badge-success' if promo.is_active else 'badge-neutral' }}">{{ 'активен' if promo.is_active else 'пауза' }}</span></td>
+                        <td>
+                            <div class="promo-actions">
+                                <button class="btn btn-secondary promo-toggle" type="button" data-id="{{ promo.id }}" data-active="{{ 'true' if promo.is_active else 'false' }}">
+                                    {{ 'пауза' if promo.is_active else 'включить' }}
+                                </button>
+                                <button class="btn btn-danger promo-delete" type="button" data-id="{{ promo.id }}" data-code="{{ promo.code }}">удалить</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="promo-empty">
+            <strong>промокодов пока нет</strong>
+            создайте первый код в форме справа
+        </div>
+        {% endif %}
+    </section>
+
+    <aside class="panel promo-form">
+        <h2>создать промокод</h2>
+        <p class="promo-form-intro">код приводится к верхнему регистру автоматически</p>
+        <form id="promoForm" class="promo-form-grid">
+            <div class="promo-field">
+                <label for="promoCode">код</label>
+                <input id="promoCode" name="code" maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" placeholder="DEYTT30" autocomplete="off" required>
+                <small>3–32 символа: латиница, цифры, _ и -</small>
+            </div>
+            <div class="promo-field">
+                <label for="rewardType">награда</label>
+                <select id="rewardType" name="reward_type">
+                    <option value="months">доступ на срок</option>
+                    <option value="days">доступ на дни</option>
+                    <option value="unlimited">безлимитный доступ</option>
+                    <option value="tariff">готовый тариф</option>
+                    <option value="discount">скидка на покупки</option>
+                    <option value="trial_discount">пробный тариф + скидка</option>
+                </select>
+                <small>Для start/plus/pro/ultra выберите «готовый тариф».</small>
+            </div>
+            <div class="promo-field" id="rewardTariffField" hidden>
+                <label for="rewardTariff">тариф</label>
+                <select id="rewardTariff" name="reward_tariff_code" disabled>
+                    {% for code, label in promo_tariffs.items() %}
+                    <option value="{{ code }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <small>выдаёт выбранный срок и лимит устройств; трафик безлимитный</small>
+            </div>
+            <div class="promo-field" id="rewardValueField">
+                <label for="rewardValue">месяцев доступа</label>
+                <input id="rewardValue" name="reward_value" type="number" min="1" max="60" value="1" required>
+            </div>
+            <div class="promo-field" id="discountField" hidden>
+                <label for="discountPercent">скидка на покупки</label>
+                <input id="discountPercent" name="discount_percent" type="number" min="1" max="90" value="20" disabled>
+            </div>
+            <div class="promo-field" id="expiryField">
+                <label for="promoExpiry">действует до</label>
+                <input id="promoExpiry" name="expires_at" type="datetime-local">
+                <small>после указанного времени новые активации запрещены</small>
+            </div>
+            <div class="promo-field">
+                <label for="maxUses">лимит активаций</label>
+                <input id="maxUses" name="max_uses" type="number" min="1" max="1000000" placeholder="без ограничений">
+            </div>
+            <button class="btn btn-primary" type="submit" id="createPromoButton">создать промокод</button>
+        </form>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/promos.js?v=20261004-promo-discount"></script>
+{% endblock %}

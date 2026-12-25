@@ -1,0 +1,13 @@
+[Unit]
+Description=Send probe-host tunnel alerts to the private support group
+After=network-online.target vpn-admin.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+EnvironmentFile=/etc/deytt-vpn-alerts.env
+ExecStart=/usr/bin/python3 -B /opt/deytt-vpn-alerts/tools/external_probe/vpn_alerts.py
+StateDirectory=deytt-vpn-alerts
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=90

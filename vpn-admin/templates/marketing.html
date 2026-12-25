@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set active_page = "marketing" %}
+{% block title %}кампании | deytt./vpn — админка{% endblock %}
+{% block head %}<link rel="stylesheet" href="/admin/static/css/marketing.css?v=20261114-console">{% endblock %}
+{% block content %}
+<section class="page-header marketing-header">
+    <div><h1>кампании для pinterest</h1><p>готовьте изображения и csv, отслеживайте переходы в telegram</p></div>
+    <div class="marketing-limit"><strong>{{ max_rows }}</strong><span>строк максимум<br>в одной выгрузке</span></div>
+</section>
+
+<section class="marketing-grid">
+    <form class="card campaign-form" id="campaignForm">
+        <div class="card-heading"><div><h2>создать кампанию</h2></div><span>создание кампании по дате</span></div>
+        <p class="auto-campaign-note">Название кампании создастся само по дате. Тебе достаточно выбрать картинки — рабочая папка появится автоматически.</p>
+        <label>доска Pinterest<input name="board" maxlength="160" value="deyttbot" placeholder="deyttbot / интернет"></label>
+        <label>ссылка после клика<input name="destination_url" type="url" value="https://t.me/deyttbot" required></label>
+        <p class="form-note">После выбора первого изображения кампания создастся автоматически. Ссылка проходит через landing-route, считает клик и ведёт в @deyttbot.</p>
+    </form>
+
+    <div class="card workflow-card">
+        <div class="card-heading"><div><h2>изображения</h2></div><span id="selectedCampaign">сначала создайте кампанию</span></div>
+        <label class="dropzone" id="dropzone" for="imageFiles"><input id="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="drop-icon">＋</span><strong>перетащите картинки сюда</strong><small>или нажмите, чтобы выбрать · JPG, PNG, WebP · до {{ max_upload_mb }} МБ</small></label>
+        <div id="uploadList" class="upload-list" aria-live="polite"></div>
+    </div>
+
+    <div class="card workflow-card export-card">
+        <div class="card-heading"><div><h2>массовая выгрузка</h2></div><span id="assetCount">0 изображений</span></div>
+        <div class="export-controls"><label>строк<input id="rowCount" type="number" min="1" max="{{ max_rows }}" value="1"></label></div>
+        <p class="export-hint">Заголовки и описания чередуются автоматически. CSV уже содержит Board, Keywords, публичные media URL и кнопку перехода через tracking landing.</p>
+        <button class="primary-button" id="exportButton" type="button" disabled>сгенерировать Pinterest CSV <span>↓</span></button>
+    </div>
+</section>
+
+<section class="campaigns-section"><div class="section-heading"><div><h2>кампании и переходы</h2></div><span>обновляется после каждого клика</span></div>
+    <div class="campaign-list" id="campaignList">{% for campaign in campaigns %}<article class="campaign-row" data-campaign-id="{{ campaign.id }}" data-campaign-name="{{ campaign.name }}" data-asset-count="{{ campaign.asset_count }}"><div><strong>{{ campaign.name }}</strong><span>{{ campaign.board }} · {{ campaign.asset_count }} изображений</span></div><div class="campaign-metric"><strong>{{ campaign.click_count }}</strong><span>переходов</span></div><button class="row-select" type="button">открыть →</button></article>{% else %}<div class="empty-state">создайте первую кампанию выше — здесь появится её статистика.</div>{% endfor %}</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/admin/static/js/marketing.js?v=20260908-upload-batch"></script>{% endblock %}

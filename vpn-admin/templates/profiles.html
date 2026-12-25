@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "macros/profile_cards.html" import profile_card %}
+{% set active_page = 'profiles' %}
+
+{% block title %}профили | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/profiles.css?v=20261114-network-redesign">
+{% endblock %}
+
+{% block content %}
+<div class="profiles-page">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">профили обхода</h1>
+            <p class="page-subtitle">конфигурации amneziawg и hysteria2 для обходных маршрутов</p>
+        </div>
+    </header>
+
+    <div class="profiles-layout">
+        <section class="panel add-form" aria-labelledby="addProfileTitle">
+            <header class="profile-section-head">
+                <div>
+                    <p class="profile-eyebrow">новая конфигурация</p>
+                    <h2 id="addProfileTitle">добавить профиль</h2>
+                </div>
+            </header>
+            <form id="addProfileForm">
+                <input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="protocol">протокол</label>
+                        <select id="protocol">
+                            <option value="amneziawg">amneziawg</option>
+                            <option value="hysteria2">hysteria2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="name">техническое имя</label>
+                        <input type="text" id="name" placeholder="google_vpn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="displayName">отображаемое имя</label>
+                        <input type="text" id="displayName" placeholder="google vpn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="port">порт</label>
+                        <input type="number" id="port" placeholder="51820" min="1" max="65535" required>
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label for="description">описание</label>
+                        <input type="text" id="description" placeholder="краткое назначение профиля">
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label for="configJson">конфигурация json</label>
+                        <textarea id="configJson" placeholder='{"key": "value"}' required></textarea>
+                    </div>
+                </div>
+                <div class="profile-form-actions">
+                    <button type="submit" class="btn btn-primary">создать профиль</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="profiles-content">
+            {% if awg_profiles %}
+            <section class="profile-group" aria-labelledby="awgProfilesTitle">
+                <header class="profile-group-head">
+                    <div><p class="profile-eyebrow">протокол</p><h2 id="awgProfilesTitle">amneziawg</h2></div>
+                    <span class="profile-count">{{ awg_profiles | length }}</span>
+                </header>
+                <div class="profiles-grid">
+                    {% for p in awg_profiles %}
+                    {{ profile_card(p, 'amneziawg') }}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if hysteria_profiles %}
+            <section class="profile-group" aria-labelledby="hysteriaProfilesTitle">
+                <header class="profile-group-head">
+                    <div><p class="profile-eyebrow">протокол</p><h2 id="hysteriaProfilesTitle">hysteria2</h2></div>
+                    <span class="profile-count">{{ hysteria_profiles | length }}</span>
+                </header>
+                <div class="profiles-grid">
+                    {% for p in hysteria_profiles %}
+                    {{ profile_card(p, 'hysteria2') }}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if not awg_profiles and not hysteria_profiles %}
+            <div class="panel profile-empty">
+                <strong>профилей пока нет</strong>
+                <p>создайте первый профиль с помощью формы</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/profiles.js"></script>
+{% endblock %}

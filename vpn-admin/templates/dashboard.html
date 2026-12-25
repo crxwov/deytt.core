@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% set active_page = 'dashboard' %}
+
+{% block title %}обзор системы | deytt./vpn — админка{% endblock %}
+
+{% block page_styles %}
+    <link rel="stylesheet" href="/admin/static/css/dashboard-v5.css?v=20261114-console">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard"
+      data-usage-sampled-at="{{ usage_sampled_at or '' }}"
+      data-reg-values="{{ reg_by_day|map(attribute=1)|list|reverse|list|tojson|forceescape }}"
+      data-reg-labels="{{ reg_by_day|map(attribute=0)|list|reverse|list|tojson|forceescape }}"
+      data-pay-values="{{ payments_by_day|map(attribute=1)|list|reverse|list|tojson|forceescape }}"
+      data-pay-labels="{{ payments_by_day|map(attribute=0)|list|reverse|list|tojson|forceescape }}">
+
+    <header class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">обзор системы</h1>
+            <p class="page-subtitle">активность подключений, регистрации и ресурсы панели</p>
+        </div>
+        <nav class="header-actions" aria-label="быстрые действия">
+            <a class="btn btn-primary" href="/admin/clients">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>управлять ключами</span>
+            </a>
+            <a class="btn btn-secondary" href="/admin/availability">доступность узлов</a>
+            <a class="btn btn-secondary" href="/admin/logs">журнал</a>
+        </nav>
+    </header>
+
+    {% if expiring_subscriptions > 0 %}
+    <a class="renewal-brief" href="/admin/renewals?days=7" aria-label="открыть подписки, истекающие в ближайшие 7 дней: {{ expiring_subscriptions }}">
+        <div class="renewal-brief-left">
+            <svg class="renewal-alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div class="renewal-brief-copy">
+                <strong>скоро истекают подписки (ближайшие 7 дней)</strong>
+                <small>требуется внимание по автопродлению клиентов</small>
+            </div>
+        </div>
+        <div class="renewal-brief-right">
+            <strong class="renewal-brief-count">{{ expiring_subscriptions }}</strong>
+            <span class="renewal-brief-link">проверить список →</span>
+        </div>
+    </a>
+    {% endif %}
+
+    <section class="overview-metrics" aria-label="основные показатели">
+        <div class="overview-activity">
+            <span>активность сейчас</span>
+            <strong id="activeNow">загрузка…</strong>
+            <p>выдано доступов: <b id="totalPeers">{{ total_clients }}</b></p>
+            <small id="usageSource" role="status">ожидаем снимок активности</small>
+        </div>
+        <a href="/admin/users">
+            <span>пользователи</span><strong>{{ total_users }}</strong><small>каталог →</small>
+        </a>
+        <a href="/admin/payments">
+            <span>оплаты</span><strong>{{ payments_total }}</strong><small>реестр →</small>
+        </a>
+        <a href="/admin/servers">
+            <span>серверы</span><strong>{{ total_servers }}</strong><small>узлы →</small>
+        </a>
+    </section>
+
+    <!-- Analytics & Hardware Telemetry (Balanced Columns) -->
+    <div class="dashboard-grid">
+        <section class="dashboard-panel trend-panel">
+            <div class="panel-head">
+                <div>
+
+                    <h2 class="panel-title">последние 30 дней</h2>
+                </div>
+            </div>
+            <div class="chart-grid">
+                <article class="chart-card">
+                    <div class="chart-card-head">
+                        <span>регистрации</span>
+                        <strong>{{ reg_by_day|map(attribute=1)|sum }}</strong>
+                    </div>
+                    <div class="chart-container" id="regChartWrap">
+                        <canvas id="regChart" role="img" aria-label="регистрации пользователей за последние 30 дат"></canvas>
+                        <div class="chart-fallback">за период регистраций нет</div>
+                    </div>
+                </article>
+                <article class="chart-card">
+                    <div class="chart-card-head">
+                        <span>оплаты</span>
+                        <strong>{{ payments_by_day|map(attribute=1)|sum }}</strong>
+                    </div>
+                    <div class="chart-source">{{ platega_payments }} platega · {{ stars_payments }} stars</div>
+                    <div class="chart-container" id="payChartWrap">
+                        <canvas id="payChart" role="img" aria-label="оплаты за последние 30 дат"></canvas>
+                        <div class="chart-fallback">за период оплат нет</div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="dashboard-panel system-panel">
+            <div class="panel-head">
+                <div>
+
+                    <h2 class="panel-title">сервер панели</h2>
+                </div>
+                <button class="btn btn-secondary btn-sm" type="button" id="refreshSystem">обновить</button>
+            </div>
+            <p class="source-note" id="systemSource" role="status">показатели сервера панели</p>
+            <div class="system-list">
+                <div class="system-row">
+                    <span class="sys-label">cpu</span>
+                    <strong class="sys-val" id="sysCpu">—</strong>
+                    <div class="meter"><i id="sysCpuBar"></i></div>
+                </div>
+                <div class="system-row">
+                    <span class="sys-label">ram</span>
+                    <strong class="sys-val" id="sysRam">—</strong>
+                    <small class="sys-sub" id="sysRamDetail">получаем данные…</small>
+                    <div class="meter"><i id="sysRamBar"></i></div>
+                </div>
+                <div class="system-row">
+                    <span class="sys-label">диск</span>
+                    <strong class="sys-val" id="sysDisk">—</strong>
+                    <small class="sys-sub" id="sysDiskDetail">получаем данные…</small>
+                    <div class="meter"><i id="sysDiskBar"></i></div>
+                </div>
+                <div class="system-row system-row-plain">
+                    <span class="sys-label">время работы</span>
+                    <strong class="sys-val" id="sysUptime">—</strong>
+                    <small class="sys-sub" id="sysLoad">load average</small>
+                </div>
+            </div>
+            <a class="panel-link" href="/admin/servers">все серверы →</a>
+        </section>
+    </div>
+
+    <!-- Recent Client Activity (Dense, Fixed Table) -->
+    <section class="dashboard-panel sessions-panel">
+        <div class="panel-head sessions-head">
+            <div>
+
+                <h2 class="panel-title">активные подключения</h2>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="/admin/clients">все доступы</a>
+        </div>
+        {% if top_clients %}
+        <div class="sessions-table" id="recentActivityTable" tabindex="0" role="region" aria-label="доступы с недавней активностью">
+            <table class="dense-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">пользователь</th>
+                        <th style="width: 30%;">публичный ключ</th>
+                        <th style="width: 15%; text-align: right;">получено</th>
+                        <th style="width: 15%; text-align: right;">отдано</th>
+                        <th style="width: 15%; text-align: right;">активность</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in top_clients %}
+                    <tr>
+                        <td><strong>{{ c.username or 'без имени' }}</strong></td>
+                        <td class="mono-cell" title="{{ c.pubkey }}">{{ c.pubkey[:14] }}…</td>
+                        <td class="mono-cell text-right">{{ c.rx }}</td>
+                        <td class="mono-cell text-right">{{ c.tx }}</td>
+                        <td class="activity-cell text-right" data-activity="{{ c.last_handshake }}">{{ c.last_handshake }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" id="recentActivityState" role="status" hidden></div>
+        {% else %}
+        <div class="empty-state" id="recentActivityState" role="status">
+            {% if usage_available %}нет доступов с недавней активностью.{% else %}полного актуального снимка активности нет; список скрыт. проверьте сбор статистики в операциях.{% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/chart.umd.min.js"></script>
+<script src="/admin/static/js/dashboard.js?v=20261103-dashboard-1"></script>
+{% endblock %}

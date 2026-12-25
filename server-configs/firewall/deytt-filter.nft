@@ -1,0 +1,49 @@
+table inet deytt_filter {
+    chain input {
+        type filter hook input priority 10; policy drop;
+
+        # 1. Fast path: established and related connections
+        ct state established,related accept
+
+        # 2. Drop invalid connection states early
+        ct state invalid drop
+
+        # 3. Allow loopback interface
+        iifname "lo" accept
+
+        # 4. Anti-Scan & TCP Flag Anomaly Filtering (SYN flood & scan mitigation)
+        tcp flags & (fin | syn | rst | psh | ack | urg) == 0 drop
+        tcp flags & (fin | syn) == (fin | syn) drop
+        tcp flags & (syn | rst) == (syn | rst) drop
+        tcp flags & (fin | rst) == (fin | rst) drop
+        tcp flags & (fin | syn | rst | psh | ack | urg) == (fin | psh | urg) drop
+
+        # 5. Drop abnormal TCP SYN MSS (< 536 bytes)
+        tcp flags syn tcp option maxseg size 1-535 drop
+
+        # 6. Drop malformed UDP packets shorter than minimal header
+        udp length < 8 drop
+
+        # 7. ICMP echo-request rate limiting (keep PMTU discovery & diagnostics intact)
+        icmp type echo-request limit rate 10/second burst 20 packets accept
+        icmp type echo-request drop
+        ip protocol icmp accept
+
+        # 8. ICMPv6 echo-request rate limiting (keep neighbor discovery intact)
+        icmpv6 type echo-request limit rate 10/second burst 20 packets accept
+        icmpv6 type echo-request drop
+        ip6 nexthdr ipv6-icmp accept
+
+        # 9. Authorized TCP services (SSH, Web, MTProxy)
+        tcp dport { 22, 80, 443, 2053 } accept
+
+        # 10. Temporary NL-to-FI Hysteria ingress
+        udp dport 443 accept
+
+        # 11. Authorized UDP services (AmneziaWG, Hysteria 2 ports)
+        udp dport { 18444, 51820-51823, 8443-8452, 9443 } accept
+
+        # 12. Drop and count all other unauthorized traffic
+        counter drop
+    }
+}

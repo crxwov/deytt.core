@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Runtime wrapper for alexbers/mtprotoproxy: TCP_NODELAY, small DC pool sweep, IPv6 route fallback."""
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import ipaddress
+import socket
+import sys
+
+DC4_IPV6 = "2001:67c:04e8:f002::a"
+POOL_LIMIT = 4
+POOL_SWEEP_SECONDS = 15
+
+
+def _probe_local_ipv6(target: str = DC4_IPV6) -> str | None:
+    if not socket.has_ipv6:
+        return None
+    try:
+        with socket.socket(socket.AF_INET6, socket.SOCK_DGRAM) as sock:
+            sock.connect((target, 443))
+            addr = ipaddress.IPv6Address(sock.getsockname()[0].split("%", 1)[0])
+            return str(addr) if addr.is_global and not addr.is_link_local else None
+    except OSError:
+        return None
+
+
+def _sweep_pool_once(pool) -> int:
+    closed = 0
+    for tasks in list(pool.pools.values()):
+        for task in tasks[:]:
+            if not task.done():
+                continue
+            if task.cancelled():
+                tasks.remove(task)
+                continue
+            if task.exception() is not None:
+                tasks.remove(task)
+                continue
+            reader, writer, *_ = task.result()
+            if pool.is_conn_dead(reader, writer):
+                tasks.remove(task)
+                writer.transport.abort()
+                closed += 1
+    return closed
+
+
+async def _sweep_pool_loop(pool, interval: float = POOL_SWEEP_SECONDS) -> None:
+    while True:
+        await asyncio.sleep(interval)
+        try:
+            _sweep_pool_once(pool)
+        except Exception:
+            pass
+
+
+def patch_module(mod) -> None:
+    orig_set_keepalive = mod.set_keepalive
+
+    def set_keepalive_nodelay(sock, interval=40, attempts=5):
+        if sock is None:
+            return
+        orig_set_keepalive(sock, interval, attempts)
+        mod.try_setsockopt(sock, socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+
+    mod.set_keepalive = set_keepalive_nodelay
+    mod.TgConnectionPool.MAX_CONNS_IN_POOL = POOL_LIMIT
+
+    orig_init_ip_info = mod.init_ip_info
+
+    def init_ip_info_resilient():
+        orig_init_ip_info()
+        if not mod.my_ip_info.get("ipv6"):
+            fallback_v6 = _probe_local_ipv6()
+            if fallback_v6:
+                mod.my_ip_info["ipv6"] = fallback_v6
+                mod.print_err("Using local IPv6 route fallback:", fallback_v6)
+
+    mod.init_ip_info = init_ip_info_resilient
+
+    orig_create_tasks = mod.create_utilitary_tasks
+
+    def create_tasks_with_sweep(loop):
+        tasks = orig_create_tasks(loop)
+        tasks.append(loop.create_task(_sweep_pool_loop(mod.tg_connection_pool)))
+        return tasks
+
+    mod.create_utilitary_tasks = create_tasks_with_sweep
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) < 2:
+        raise SystemExit("Usage: deytt-mtproxy-run <mtprotoproxy.py> <config.py>")
+    script_path, config_path = args[0], args[1]
+    sys.argv = [script_path, config_path]
+    spec = importlib.util.spec_from_file_location("mtprotoproxy_upstream", script_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load {script_path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    patch_module(mod)
+    mod.main()
+
+
+if __name__ == "__main__":
+    main()

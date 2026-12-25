@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kleintierpraxis „Einhoden-Häschen“ — Berlin-Kreuzberg</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f3ee;
+      --surface: #ffffff;
+      --surface-alt: #ebe9e1;
+      --ink: #141615;
+      --muted: #4b524d;
+      --line: #cfd2c9;
+      --accent: #b8251e;
+      --accent-hover: #971d17;
+      --accent-soft: #faeae9;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --sans: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+      --r-sm: 4px;
+      --r-md: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      background: var(--ink);
+      color: #f4f3ee;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 8px 16px;
+      border-block-end: 2px solid var(--accent);
+    }
+
+    .topbar-inner {
+      max-inline-size: 1180px;
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+
+    .wrap {
+      max-inline-size: 1180px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    header.site-header {
+      border-block-end: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-block-size: 72px;
+      padding-block: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand svg {
+      inline-size: 36px;
+      block-size: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: block;
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 0.92rem;
+    }
+
+    nav a {
+      padding: 8px 4px;
+      color: var(--muted);
+      transition: color 160ms var(--ease);
+    }
+
+    nav a:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 44px;
+      padding: 10px 18px;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-ghost:hover { background: var(--surface-alt); }
+
+    .hero {
+      padding-block: 40px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .dossier-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      margin-block-end: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      margin: 0 0 20px;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-inline-size: 54ch;
+      margin: 0 0 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-block-end: 28px;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-block-start: 1px solid var(--line);
+      border-inline-start: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .meta-cell {
+      padding: 12px 14px;
+      border-inline-end: 1px solid var(--line);
+      border-block-end: 1px solid var(--line);
+    }
+
+    .meta-cell dt {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-block-end: 4px;
+    }
+
+    .meta-cell dd {
+      margin: 0;
+      font-weight: 600;
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .triage-card {
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+
+    .triage-head {
+      background: var(--ink);
+      color: #f4f3ee;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .triage-art {
+      background: #faf9f5;
+      border-block-end: 1px solid var(--line);
+      padding: 16px;
+    }
+
+    .triage-art svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      max-block-size: 250px;
+    }
+
+    .triage-body { padding: 16px; }
+
+    .triage-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-end: 12px;
+    }
+
+    .chip {
+      min-block-size: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: var(--r-sm);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .triage-note {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-block-size: 48px;
+    }
+
+    .triage-note strong {
+      color: var(--ink);
+      display: block;
+      margin-block-end: 4px;
+    }
+
+    section.band {
+      padding-block: 44px;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-block-end: 24px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .ledger {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) auto;
+      gap: 12px 16px;
+      padding: 16px 20px;
+      border-block-end: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .ledger-row:last-child { border-block-end: 0; }
+
+    .ledger-code {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      padding-block-start: 2px;
+    }
+
+    .ledger-row h3 {
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .ledger-row p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .price {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-block-start: 2px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .dossier-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 20px;
+    }
+
+    .dossier-role {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-block-end: 6px;
+    }
+
+    .dossier-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .dossier-card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .dossier-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink);
+      padding-block-start: 10px;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .review-card blockquote {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .review-card footer {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    details.faq {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+    }
+
+    details.faq summary {
+      list-style: none;
+      padding: 16px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-block-size: 48px;
+    }
+
+    details.faq summary::-webkit-details-marker { display: none; }
+
+    details.faq summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details.faq[open] summary::after { content: "−"; }
+
+    details.faq p {
+      margin: 0;
+      padding: 0 18px 16px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    footer.site-footer {
+      border-block-start: 1px solid var(--line);
+      padding-block: 28px 40px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+
+    dialog {
+      border: 1px solid var(--ink);
+      border-radius: var(--r-md);
+      padding: 0;
+      max-inline-size: 500px;
+      inline-size: calc(100% - 32px);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 20px 50px rgba(20, 22, 21, 0.22);
+    }
+
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(20, 22, 21, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .modal-head {
+      padding: 18px 20px;
+      border-block-end: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    .close-btn {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: var(--r-sm);
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .modal-body { padding: 20px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-block-end: 16px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .field input, .field select, .field textarea {
+      font-size: max(1rem, 1em);
+      min-block-size: 48px;
+      padding: 10px 12px;
+      border: 1px solid #767c77;
+      border-radius: var(--r-sm);
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .field input:user-invalid, .field select:user-invalid {
+      border-color: var(--accent);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-box {
+      margin-block-start: 14px;
+      padding: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--r-sm);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; }
+      .team-grid, .review-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding-inline: 16px; }
+      .meta-strip { grid-template-columns: 1fr; }
+      .ledger-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+
+    @media (forced-colors: active) {
+      .btn-primary, .chip[aria-pressed="true"] {
+        border: 2px solid ButtonText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>Oranienstraße 184a, 10999 Berlin-Kreuzberg (Hinterhof, graue Stahltür)</span>
+      <span>24/7 Notdienst · Nur Bargeld · Keine Überweisung erforderlich</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="#leistungen">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="4" fill="#141615"/>
+          <path d="M14 9c0 5 2 8 3 10m9-10c0 5-2 8-3 10" stroke="#f4f3ee" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="23" r="7" stroke="#f4f3ee" stroke-width="2"/>
+          <circle cx="17.5" cy="22" r="1.2" fill="#f4f3ee"/>
+          <path d="M21 21l3 2m0-2l-3 2" stroke="#b8251e" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="19" cy="33" r="2.2" fill="#b8251e"/>
+        </svg>
+        <span>
+          <span class="brand-title">Kleintierpraxis „Einhoden-Häschen“</span>
+          <span class="brand-sub">Praxis-Nr. B-409 · Diskrete Nachtchirurgie</span>
+        </span>
+      </a>
+      <nav aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="#leistungen">Leistungen</a></li>
+          <li><a href="#team">Team</a></li>
+          <li><a href="#stimmen">Stimmen</a></li>
+          <li><a href="#faq">Regeln</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="btn btn-primary" command="show-modal" commandfor="booking-dialog">Notfall melden</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <span class="dossier-tag">Kreuzberg · seit 2014 · ohne Meldung</span>
+        <h1 id="hero-title">Ihr Kaninchen hat einen Lackschaden. Wir stellen keine Fragen.</h1>
+        <p class="lead">Spezialisierte Kleintier- und Nagerpraxis für komplizierte Mitternachtsfälle. Ob E-Scooter-Kontakt, Sturz aus dem dritten Stock oder seltsames Rascheln im Bauchraum — wir flicken, was noch hoppelt.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" command="show-modal" commandfor="booking-dialog">Nachttermin anfordern</button>
+          <a class="btn btn-ghost" href="#leistungen">Tarifliste ansehen</a>
+        </div>
+        <dl class="meta-strip">
+          <div class="meta-cell">
+            <dt>Wartezeit nachts</dt>
+            <dd>ca. 9 Min.</dd>
+          </div>
+          <div class="meta-cell">
+            <dt>Bezahlung</dt>
+            <dd>100 % Bar</dd>
+          </div>
+          <div class="meta-cell">
+            <dt>Ordnungsamt-Anrufe</dt>
+            <dd>0 seit 2014</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="triage-card" aria-label="Interaktive Schadens-Triage">
+        <div class="triage-head">
+          <span>Fallakte #H-01 · Triage-Schema</span>
+          <span>Bereit</span>
+        </div>
+        <div class="triage-art">
+          <svg viewBox="0 0 440 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="440" height="240" fill="#faf9f5"/>
+            <path d="M16 16h408v208H16z" fill="none" stroke="#cfd2c9" stroke-width="1"/>
+            <g transform="translate(-44,0)">
+              <path d="M180 42c-10 0-16 26-10 46 6 20 14 24 14 24m28-72c14-4 22 24 12 46-7 14-14 18-14 18" fill="none" stroke="#141615" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M168 112c-14 8-22 28-20 48 2 24 22 36 52 36s48-14 48-38c0-20-10-38-26-46" fill="#ebe9e1" stroke="#141615" stroke-width="2.2"/>
+              <circle cx="196" cy="108" r="24" fill="#ffffff" stroke="#141615" stroke-width="2.2"/>
+              <path d="M174 102l44-8 6 12-46 8z" fill="#ffffff" stroke="#b8251e" stroke-width="1.8"/>
+              <circle cx="186" cy="108" r="2.2" fill="#141615"/>
+              <path d="M204 104l5 5m0-5l-5 5" stroke="#b8251e" stroke-width="2" stroke-linecap="round"/>
+              <path d="M188 119h14" stroke="#141615" stroke-width="2" stroke-linecap="round"/>
+              <path d="M150 176l34-12 6 14-34 12z" fill="#ffffff" stroke="#141615" stroke-width="1.6"/>
+              <circle cx="198" cy="197" r="7" fill="#b8251e"/>
+            </g>
+            <path d="M244 74h164M244 144h164" stroke="#cfd2c9" stroke-width="1.4"/>
+            <circle cx="234" cy="74" r="3.5" fill="#b8251e"/>
+            <circle cx="234" cy="144" r="3.5" fill="#141615"/>
+            <text x="248" y="66" font-family="monospace" font-size="11" fill="#141615">Ohr rechts: geklammert</text>
+            <text x="248" y="92" font-family="monospace" font-size="10" fill="#4b524d">Kein Halsband · kein Chip</text>
+            <text x="248" y="136" font-family="monospace" font-size="11" fill="#141615">Status: asymmetrisch</text>
+            <text x="248" y="162" font-family="monospace" font-size="10" fill="#b8251e">Tarif-Rabatt: 50 % aktiv</text>
+            <text x="28" y="210" font-family="monospace" font-size="10" fill="#4b524d">Maßstab 1:4 · Kreuzberg Labor</text>
+          </svg>
+        </div>
+        <div class="triage-body">
+          <div class="triage-tabs" role="group" aria-label="Vorfall auswählen">
+            <button type="button" class="chip" data-case="scooter" aria-pressed="true">E-Scooter-Kontakt</button>
+            <button type="button" class="chip" data-case="parcel" aria-pressed="false">Fremdkörper</button>
+            <button type="button" class="chip" data-case="asym" aria-pressed="false">Korrektur 50 %</button>
+          </div>
+          <p class="triage-note" id="triage-output" aria-live="polite">
+            <strong>Einschätzung: Bordsteinkante bei 42 km/h.</strong>
+            Schienen, Tetanus-Spritze und ein wasserdichtes Attest „ungünstig vom Sofa gehüpft“ inklusive. Ab 85 € bar.
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="band" id="leistungen" aria-labelledby="services-title">
+      <div class="section-head">
+        <div>
+          <h2 id="services-title">Leistungsverzeichnis &amp; Nachttarife</h2>
+          <p class="section-sub">Alle Beträge verstehen sich pro Tier, ohne Quittungspflicht und ohne Rückfragen zur Herkunft.</p>
+        </div>
+        <div class="triage-tabs" role="group" aria-label="Kategorie filtern">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">Alle</button>
+          <button type="button" class="chip" data-filter="emergency" aria-pressed="false">Nacht-Notfall</button>
+          <button type="button" class="chip" data-filter="discreet" aria-pressed="false">Diskret</button>
+        </div>
+      </div>
+
+      <div class="ledger" id="service-ledger">
+        <article class="ledger-row" data-cat="emergency">
+          <span class="ledger-code">§ 01</span>
+          <div>
+            <h3>Erstversorgung „E-Scooter-Begegnung“</h3>
+            <p>Wundreinigung, Schocktherapie und Entfernung verdächtiger Profilspuren aus dem Fell. Inklusive Alibi-Notiz für die Versicherung.</p>
+          </div>
+          <span class="price">85 €</span>
+        </article>
+        <article class="ledger-row" data-cat="discreet">
+          <span class="ledger-code">§ 02</span>
+          <div>
+            <h3>Not-OP „Was hat er verschluckt?“</h3>
+            <p>Endoskopische oder chirurgische Bergung kleiner, fest in schwarzes Isolierband gewickelter Päckchen vor Eintreffen Dritter.</p>
+          </div>
+          <span class="price">240 €</span>
+        </article>
+        <article class="ledger-row" data-cat="discreet">
+          <span class="ledger-code">§ 03</span>
+          <div>
+            <h3>Diskrete Transponder-Entfernung</h3>
+            <p>Falls der vorherige Eigentümer das Tier „versehentlich“ als vermisst gemeldet hat. Sauberer Schnitt, zwei Stiche.</p>
+          </div>
+          <span class="price">145 €</span>
+        </article>
+        <article class="ledger-row" data-cat="emergency">
+          <span class="ledger-code">§ 04</span>
+          <div>
+            <h3>Narkose „Berliner Mischung“</h3>
+            <p>Wirkt in vier Sekunden. Patient wacht meistens noch am selben Abend wieder auf und frisst wieder Petersilie.</p>
+          </div>
+          <span class="price">65 €</span>
+        </article>
+        <article class="ledger-row" data-cat="discreet">
+          <span class="ledger-code">§ 05</span>
+          <div>
+            <h3>Kastration (Korrektur-Rabatt 50 %)</h3>
+            <p>Unser namensgebender Spezialtarif für Feld- und Wohnungskaninchen, bei denen das Leben bereits vorgearbeitet hat.</p>
+          </div>
+          <span class="price">49 €</span>
+        </article>
+        <article class="ledger-row" data-cat="emergency">
+          <span class="ledger-code">§ 06</span>
+          <div>
+            <h3>Hinterhof-Zuschlag (02:00 – 05:00 Uhr)</h3>
+            <p>Zugang über die Laderampe hinter dem Späti. Zweimal kurz gegen die Blechtür treten, Licht bleibt aus.</p>
+          </div>
+          <span class="price">+ 40 €</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="team" aria-labelledby="team-title">
+      <div class="section-head">
+        <div>
+          <h2 id="team-title">Bereitschaftsärzte</h2>
+          <p class="section-sub">Minimaler Personalstamm, maximale Belastbarkeit bei schlechter Beleuchtung.</p>
+        </div>
+      </div>
+
+      <div class="team-grid">
+        <article class="dossier-card">
+          <div class="dossier-role">CHIRURGIE &amp; NOTFALL · SEIT 2014</div>
+          <h3>Dr. Klaus-Dieter Mettmann</h3>
+          <p>Approbation in Bayern „aus formalen Gründen vorübergehend pausiert“. Operiert extrem ruhig, solange eine Doppel-Espresso-Maschine in Reichweite brummt.</p>
+          <div class="dossier-meta">Spezialgebiet: Gefäßnaht im Halbdunkel · Sprache: DE / etwas Russisch</div>
+        </article>
+        <article class="dossier-card">
+          <div class="dossier-role">ANÄSTHESIE &amp; BERUHIGUNG</div>
+          <h3>Katja „Die Zange“ Kowalski</h3>
+          <p>Hat 2019 einen aggressiven Feldhasen mit einem Toaster, drei Kabelbindern und ruhigem Zureden erfolgreich immobilisiert.</p>
+          <div class="dossier-meta">Spezialgebiet: Zahnkorrektur &amp; Beruhigung · Schicht: 20:00 – 08:00</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="stimmen" aria-labelledby="reviews-title">
+      <div class="section-head">
+        <div>
+          <h2 id="reviews-title">Rückmeldungen aus dem Kiez</h2>
+          <p class="section-sub">Anonymisiert auf Wunsch der Halter.</p>
+        </div>
+      </div>
+      <div class="review-grid">
+        <article class="review-card">
+          <blockquote>„Mein Zwergkaninchen ist nachts aus einer laufenden Waschmaschine gefallen. Dr. Mettmann hat nicht einmal gezwinkert. Bar bezahlt, keine Fragen.“</blockquote>
+          <footer>Bastian K. · Neukölln · 5/5</footer>
+        </article>
+        <article class="review-card">
+          <blockquote>„Habe im Stress versehentlich meinen Leguan statt des Hasen eingepackt. Sie haben ihn trotzdem professionell geschient. Respekt.“</blockquote>
+          <footer>Miriam S. · Friedrichshain · 5/5</footer>
+        </article>
+        <article class="review-card">
+          <blockquote>„Die Naht sieht aus wie das alte Opel-Logo, aber der Kleine hoppelt wieder schneller als ein Paketbote.“</blockquote>
+          <footer>Tarek M. · Wedding · 4,9/5</footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <div>
+          <h2 id="faq-title">Hausordnung vor dem Besuch</h2>
+          <p class="section-sub">Kurze Antworten, damit im Flur niemand unnötig reden muss.</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq" name="de-faq">
+          <summary>Kann ich mit EC-Karte oder Apple Pay zahlen?</summary>
+          <p>Unser Terminal ist seit November 2018 „in Wartung“. Wir akzeptieren ausschließlich unnummerierte Euro-Scheine bis 200 €.</p>
+        </details>
+        <details class="faq" name="de-faq">
+          <summary>Muss ich den echten Namen meines Tieres angeben?</summary>
+          <p>Nein. „Patient Bruno“ oder „Hase 3“ reicht für das OP-Protokoll völlig aus.</p>
+        </details>
+        <details class="faq" name="de-faq">
+          <summary>Behandeln Sie auch größere Tiere, die im Kofferraum warten?</summary>
+          <p>Nur wenn sie in eine handelsübliche Ikea-Tasche passen und keine Sirenen in Hörweite sind.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Kleintierpraxis „Einhoden-Häschen“ · Oranienstraße 184a, 10999 Berlin</span>
+      <span>Kein Anschluss an zentrale Tierregister · Barzahlung am Tresen</span>
+    </div>
+  </footer>
+
+  <dialog id="booking-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="modal-head">
+      <h2 id="dialog-title">Notfall-Anmeldung (Kreuzberg)</h2>
+      <button type="button" class="close-btn" command="close" commandfor="booking-dialog" aria-label="Fenster schließen">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="booking-form">
+        <div class="field">
+          <label for="pet-alias">Rufname des Hasen (oder Deckname)</label>
+          <input id="pet-alias" name="pet_alias" type="text" autocomplete="name" required placeholder="z. B. Hoppel">
+        </div>
+        <div class="field">
+          <label for="owner-phone">Rückrufnummer (Prepaid empfohlen)</label>
+          <input id="owner-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+49 176 ...">
+        </div>
+        <div class="field">
+          <label for="incident-type">Offizielle Unfallursache</label>
+          <select id="incident-type" name="incident">
+            <option value="sofa">Ungünstig vom Sofa gerollt</option>
+            <option value="door">Gegen die Küchentür gehoppelt</option>
+            <option value="canal">Vorfall am Landwehrkanal (kein Kommentar)</option>
+            <option value="bag">Hat etwas im Park gefunden und verschluckt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="payment-mode">Zahlungsart</label>
+          <select id="payment-mode" name="payment">
+            <option value="cash">Bargeld im Umschlag (sofort)</option>
+            <option value="card" disabled>EC-Karte (Gerät seit 2018 defekt)</option>
+          </select>
+          <span class="field-hint">Bitte 20 Minuten vor Eintreffen hinten am Hof klingeln.</span>
+        </div>
+        <button type="submit" class="btn btn-primary" style="inline-size: 100%;">Fallakte voranmelden</button>
+      </form>
+      <div class="status-box" id="booking-status" role="status" aria-live="polite" hidden></div>
+    </div>
+  </dialog>
+
+  <script>
+    const cases = {
+      scooter: ['Einschätzung: Bordsteinkante bei 42 km/h.', 'Schienen, Tetanus-Spritze und ein wasserdichtes Attest „ungünstig vom Sofa gehüpft“ inklusive. Ab 85 € bar.'],
+      parcel: ['Einschätzung: Verdächtiges Rascheln im Magen.', 'Sofortige Endoskopie ohne Beisein von Zeugen. Fundstücke werden diskret in Alufolie zurückgegeben. Ab 240 €.'],
+      asym: ['Einschätzung: Bereits asymmetrische Ausgangslage.', 'Unser namensgebender 50-%-Rabatt greift automatisch. Weniger Aufwand am Tisch, sauberer Abschluss. Ab 49 €.']
+    };
+
+    document.querySelectorAll('[data-case]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-case]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        const [title, text] = cases[btn.dataset.case];
+        const out = document.getElementById('triage-output');
+        out.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        out.append(strong, document.createTextNode(text));
+      });
+    });
+
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        document.querySelectorAll('#service-ledger .ledger-row').forEach((row) => {
+          row.hidden = filter !== 'all' && row.dataset.cat !== filter;
+        });
+      });
+    });
+
+    const dialog = document.getElementById('booking-dialog');
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll('[command="show-modal"]').forEach((b) => b.addEventListener('click', () => dialog.showModal()));
+      document.querySelectorAll('[command="close"]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    }
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, d) => {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOut = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOut = outside(e, dialog); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOut && outside(e, dialog)) dialog.close(); });
+    }
+
+    const form = document.getElementById('booking-form');
+    const statusBox = document.getElementById('booking-status');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const alias = new FormData(form).get('pet_alias') || 'Patient';
+      statusBox.hidden = false;
+      statusBox.textContent = `Akte für „${alias}“ vorgemerkt (Nr. K-814). Hintertür ist unverschlossen; bitte zweimal klopfen.`;
+      form.reset();
+    });
+  </script>
+</body>
+</html>

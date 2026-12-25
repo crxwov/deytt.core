@@ -1,0 +1,35 @@
+#!/bin/sh
+# Certbot deploy-hook: обновляет сертификат основного Hysteria 2 (:8443)
+# из /etc/letsencrypt/live/deytt.space и перезапускает hysteria-server@apple_proxy.
+set -eu
+
+: "${RENEWED_LINEAGE:?certbot must provide RENEWED_LINEAGE}"
+
+PRIMARY_LINEAGE="${PRIMARY_LINEAGE:-/etc/letsencrypt/live/deytt.space}"
+if [ "$(readlink -f "$RENEWED_LINEAGE")" != "$(readlink -f "$PRIMARY_LINEAGE")" ]; then
+    exit 0
+fi
+
+openssl x509 -in "$RENEWED_LINEAGE/fullchain.pem" -noout \
+    -checkhost deytt.space \
+    | grep -Fxq 'Hostname deytt.space does match certificate'
+openssl x509 -in "$RENEWED_LINEAGE/fullchain.pem" -noout \
+    -checkend 86400 >/dev/null
+
+umask 077
+validation_dir=$(mktemp -d)
+trap 'rm -rf "$validation_dir"' EXIT HUP INT TERM
+openssl x509 -in "$RENEWED_LINEAGE/fullchain.pem" -pubkey -noout \
+    > "$validation_dir/cert.pub"
+openssl pkey -in "$RENEWED_LINEAGE/privkey.pem" -pubout \
+    > "$validation_dir/key.pub"
+cmp -s "$validation_dir/cert.pub" "$validation_dir/key.pub"
+
+install -o root -g hysteria -m 0640 \
+    "$RENEWED_LINEAGE/fullchain.pem" \
+    /etc/hysteria/deytt-fullchain.pem
+install -o root -g hysteria -m 0640 \
+    "$RENEWED_LINEAGE/privkey.pem" \
+    /etc/hysteria/deytt-privkey.pem
+
+systemctl try-restart hysteria-server@apple_proxy.service

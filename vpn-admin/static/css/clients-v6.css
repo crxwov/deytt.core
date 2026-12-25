@@ -1,0 +1,105 @@
+/* v6 access registry: quiet rows, clear ownership, local accordion motion. */
+[data-theme="dark"] .access-page-header,
+[data-theme="dark"] .search-bar {
+    border-bottom-color: var(--line);
+}
+
+[data-theme="dark"] .stats-chips .chip {
+    color: var(--muted);
+}
+
+[data-theme="dark"] .stats-chips .chip b {
+    color: var(--blue);
+}
+
+[data-theme="dark"] .search-bar input,
+[data-theme="dark"] .search-bar select,
+[data-theme="dark"] .cleanup-menu > summary,
+[data-theme="dark"] .cleanup-menu > div,
+[data-theme="dark"] .create-panel {
+    border-color: var(--line);
+    background: var(--paper);
+    box-shadow: none;
+}
+
+[data-theme="dark"] .create-panel > summary i {
+    border-color: var(--line-strong);
+    color: var(--blue);
+    background: var(--paper-soft);
+}
+
+[data-theme="dark"] .user-access-grid {
+    gap: 5px;
+}
+
+[data-theme="dark"] .user-card {
+    border-color: var(--line);
+    background: var(--paper);
+    box-shadow: none;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+[data-theme="dark"] .user-card:hover,
+[data-theme="dark"] .user-card.is-open {
+    border-color: var(--line-strong);
+    background: var(--paper);
+    box-shadow: none;
+}
+
+[data-theme="dark"] .user-avatar {
+    border-color: rgba(116, 131, 255, .34);
+    color: var(--blue);
+    background: var(--blue-soft);
+    box-shadow: none;
+}
+
+[data-theme="dark"] .user-card-body {
+    max-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+    border-color: var(--line);
+    background: var(--canvas);
+    opacity: 0;
+    transition: max-height 220ms ease, opacity 160ms ease, padding-bottom 220ms ease;
+}
+
+[data-theme="dark"] .user-card-body.is-visible {
+    max-height: 1400px;
+    padding-bottom: 14px;
+    opacity: 1;
+}
+
+[data-theme="dark"] .protocol-badge,
+[data-theme="dark"] .access-key,
+[data-theme="dark"] .proxy-key-row,
+[data-theme="dark"] .info-item {
+    border-color: var(--line);
+    background: var(--paper);
+}
+
+[data-theme="dark"] .access-key:hover {
+    border-color: var(--blue);
+    background: var(--paper-soft);
+    box-shadow: none;
+}
+
+[data-theme="dark"] .access-key-open {
+    color: var(--blue);
+}
+
+[data-theme="dark"] .modal-box.access-drawer {
+    border-color: var(--line);
+    background: var(--paper);
+    box-shadow: -18px 0 36px rgba(0, 0, 0, .18);
+}
+
+[data-theme="dark"] .close-btn {
+    border-color: var(--line);
+    background: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="dark"] .user-card-body {
+        transition: none;
+    }
+}

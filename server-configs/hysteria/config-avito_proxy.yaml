@@ -1,0 +1,39 @@
+listen: :8452
+tls:
+  cert: /etc/hysteria/server.crt
+  key: /etc/hysteria/server.key
+auth:
+  type: password
+  password: REPLACE_WITH_HYSTERIA_AUTH_PASSWORD
+obfs:
+  type: salamander
+  salamander:
+    password: REPLACE_WITH_HYSTERIA_OBFS_PASSWORD
+masquerade:
+  type: file
+  file:
+    dir: /var/www/deytt-transport-cover
+trafficStats:
+  listen: 127.0.0.1:10008
+
+# -- Performance tuning ------------------------------------------------------
+# QUIC congestion control windows (quic-go uses these for Brutal CC probing).
+quic:
+  initStreamReceiveWindow: 8388608    # 8 MiB per stream
+  maxStreamReceiveWindow: 8388608
+  initConnReceiveWindow: 20971520     # 20 MiB per connection
+  maxConnReceiveWindow: 20971520
+  maxIdleTimeout: 60s
+  keepAlivePeriod: 15s
+  disablePathMTUDiscovery: false
+
+# Server bandwidth hint for Brutal CC — client uses this to seed its rate probe.
+bandwidth:
+  up: 500 mbps
+  down: 500 mbps
+
+# Sniff TLS/QUIC SNI for domain-based routing.
+sniff:
+  enable: true
+  tcpPorts: 80,443
+  udpPorts: '443'

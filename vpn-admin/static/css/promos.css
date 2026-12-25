@@ -1,0 +1,33 @@
+    .promo-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .7fr); gap: 18px; align-items: start; }
+    .promo-panel { padding: 0; overflow: hidden; }
+    .promo-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; border-bottom: 1px solid var(--border); }
+    .promo-panel-head h2, .promo-form h2 { font-size: 16px; letter-spacing: -.02em; }
+    .promo-panel-head p, .promo-form-intro { margin-top: 3px; color: var(--text-secondary); font-size: 12px; }
+    .promo-code { display: inline-flex; align-items: center; gap: 7px; font: 600 12px var(--font-mono); color: var(--text); }
+    .promo-copy { padding: 4px; color: var(--text-muted); background: transparent; border: 0; cursor: pointer; }
+    .promo-copy:hover { color: var(--primary); }
+    .promo-progress { width: 104px; height: 5px; margin-top: 6px; overflow: hidden; appearance: none; background: var(--bg-muted); border: 0; border-radius: 99px; }
+    .promo-progress::-webkit-progress-bar { background: var(--bg-muted); border-radius: inherit; }
+    .promo-progress::-webkit-progress-value { background: var(--primary); border-radius: inherit; }
+    .promo-progress::-moz-progress-bar { background: var(--primary); border-radius: inherit; }
+    .promo-usage { font: 500 11px var(--font-mono); color: var(--text-secondary); }
+    .promo-form { position: sticky; top: 20px; padding: 20px; }
+    .promo-form-grid { display: grid; gap: 14px; margin-top: 20px; }
+    .promo-field { display: grid; gap: 6px; }
+    .promo-field[hidden] { display: none; }
+    .promo-field label { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+    .promo-field small { color: var(--text-muted); font-size: 11px; }
+    .promo-field input, .promo-field select { width: 100%; padding: 8px 10px; }
+    .promo-form .btn { width: 100%; margin-top: 4px; }
+    .promo-empty { padding: 52px 20px; text-align: center; color: var(--text-secondary); }
+    .promo-empty strong { display: block; margin-bottom: 4px; color: var(--text); }
+    @media (max-width: 980px) {
+        .promo-layout { grid-template-columns: 1fr; }
+        .promo-form { position: static; grid-row: 1; }
+    }
+    @media (max-width: 620px) {
+        .promo-table th:nth-child(3), .promo-table td:nth-child(3),
+        .promo-table th:nth-child(5), .promo-table td:nth-child(5) { display: none; }
+        .promo-panel-head { align-items: flex-start; flex-direction: column; }
+    }
+.promo-actions { display: flex; gap: 6px; flex-wrap: wrap; }

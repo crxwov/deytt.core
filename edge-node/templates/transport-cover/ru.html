@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Подвальный ветпункт «Зайчик-однояйчик» — Санкт-Петербург</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --surface: #111114;
+      --raised: #1a1a1f;
+      --line: rgba(237, 234, 228, 0.11);
+      --line-strong: rgba(237, 234, 228, 0.22);
+      --input-line: #726f67;
+      --text: #edeae4;
+      --text-2: #a8a49c;
+      --muted: #8d8980;
+      --accent: #b91c1c;
+      --accent-hover: #991b1b;
+      --accent-ink: #f87171;
+      --warn: #e5a93c;
+      --ok: #4cc38a;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.55;
+      accent-color: #ef4444;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      inline-size: 1px !important;
+      block-size: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .wrap {
+      max-inline-size: 1180px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    .icon {
+      inline-size: 18px;
+      block-size: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .top-strip {
+      background: #050507;
+      border-block-end: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding-block: 8px;
+    }
+
+    .strip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+
+    .strip-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-2);
+    }
+
+    .strip-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--accent-ink);
+      flex-shrink: 0;
+    }
+
+    header.nav-wrap {
+      background: var(--surface);
+      border-block-end: 1px solid var(--line);
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-block-size: 64px;
+      padding-block: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      inline-size: 36px;
+      block-size: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-main {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    nav a {
+      padding: 8px 4px;
+      color: var(--text-2);
+      transition: color 150ms var(--ease);
+    }
+
+    nav a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 44px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.94rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--raised);
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: #222228;
+      border-color: rgba(237, 234, 228, 0.34);
+    }
+
+    .hero {
+      padding-block: 48px 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--accent-ink);
+      margin-block-end: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 3.8vw, 3.25rem);
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+      margin: 0 0 16px;
+    }
+
+    .hero-lead {
+      color: var(--text-2);
+      font-size: 1.02rem;
+      max-inline-size: 54ch;
+      margin: 0 0 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-block-end: 32px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-num {
+      display: block;
+      font-family: var(--mono);
+      font-size: 1.65rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.1;
+      margin-block-end: 6px;
+    }
+
+    .stat-lbl {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .xray-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .xray-title {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text-2);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      min-block-size: 36px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .mode-btn:hover { color: var(--text); }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--raised);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .xray-stage {
+      background: #060608;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .xray-stage svg {
+      inline-size: 100%;
+      block-size: auto;
+      display: block;
+    }
+
+    .pin-btn {
+      cursor: pointer;
+    }
+
+    .pin-btn circle.pin-ring {
+      transition: r 150ms var(--ease), opacity 150ms var(--ease);
+    }
+
+    .pin-btn:focus-visible {
+      outline: none;
+    }
+
+    .pin-btn:focus-visible circle.pin-ring {
+      stroke: var(--text);
+      stroke-width: 2;
+    }
+
+    .pin-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pin-tab {
+      min-block-size: 40px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text-2);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .pin-tab:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .pin-tab[aria-pressed="true"] {
+      background: var(--raised);
+      border-color: var(--accent-ink);
+      color: var(--text);
+    }
+
+    .dossier-box {
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 16px;
+      min-block-size: 72px;
+    }
+
+    .dossier-k {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--accent-ink);
+      margin-block-end: 4px;
+    }
+
+    .dossier-v {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    section.band {
+      padding-block: 48px;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .band-head {
+      margin-block-end: 24px;
+    }
+
+    .band-head h2 {
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .band-head p {
+      margin: 0;
+      color: var(--text-2);
+      max-inline-size: 60ch;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .proc-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .proc-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      gap: 12px 16px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .proc-row:hover {
+      border-color: var(--line-strong);
+      background: var(--raised);
+    }
+
+    .proc-row:has(input:checked) {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: var(--raised);
+    }
+
+    .proc-row input[type="checkbox"] {
+      inline-size: 20px;
+      block-size: 20px;
+      margin-block-start: 2px;
+      cursor: pointer;
+    }
+
+    .proc-name {
+      display: block;
+      font-weight: 500;
+      color: var(--text);
+      margin-block-end: 4px;
+    }
+
+    .proc-desc {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text-2);
+    }
+
+    .proc-price {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .receipt-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 20px;
+      position: sticky;
+      inset-block-start: 88px;
+    }
+
+    .receipt-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-block-end: 6px;
+      display: block;
+    }
+
+    .receipt-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 600;
+    }
+
+    .receipt-sum {
+      font-family: var(--mono);
+      font-size: 2.15rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .receipt-count {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--text-2);
+    }
+
+    .pay-group {
+      border: 0;
+      border-block-start: 1px solid var(--line);
+      margin: 0 0 12px;
+      padding: 12px 0 0;
+    }
+
+    .pay-group legend {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-2);
+      padding: 0;
+      margin-block-end: 8px;
+    }
+
+    .pay-opts {
+      display: grid;
+      gap: 6px;
+    }
+
+    .pay-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-block-size: 38px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .pay-opt:has(input:checked) {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: var(--raised);
+    }
+
+    .verdict-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-block-end: 16px;
+      font-size: 0.86rem;
+      color: var(--text-2);
+    }
+
+    .verdict-box strong {
+      display: block;
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--warn);
+      margin-block-end: 4px;
+    }
+
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .role-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent-ink);
+      margin-block-end: 8px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-2);
+      font-size: 0.92rem;
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rev-card blockquote {
+      margin: 0 0 12px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .rev-card footer {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 8px;
+      max-inline-size: 820px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    details.faq-item summary {
+      list-style: none;
+      padding: 16px 20px;
+      min-block-size: 48px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 150ms var(--ease);
+    }
+
+    details.faq-item summary::-webkit-details-marker { display: none; }
+
+    details.faq-item summary:hover {
+      background: var(--raised);
+      border-radius: 10px;
+    }
+
+    details.faq-item summary::before {
+      content: "";
+      inline-size: 16px;
+      block-size: 16px;
+      flex-shrink: 0;
+      background-color: var(--accent-ink);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat center / contain;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    details.faq-item[open] summary::before {
+      rotate: 0deg;
+    }
+
+    details.faq-item::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.faq-item:not([open])::details-content {
+      block-size: 0;
+    }
+
+    .faq-body {
+      margin: 0;
+      padding: 0 20px 16px 48px;
+      color: var(--text-2);
+      font-size: 0.93rem;
+    }
+
+    footer.page-foot {
+      border-block-start: 1px solid var(--line);
+      padding-block: 24px 40px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .foot-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+
+    dialog {
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 0;
+      max-inline-size: 480px;
+      inline-size: calc(100% - 32px);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dlg-head {
+      padding: 16px 20px;
+      border-block-end: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dlg-head h2 {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .dlg-close {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      border: 1px solid var(--line);
+      background: var(--raised);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dlg-close:hover { border-color: var(--line-strong); }
+
+    .dlg-body {
+      padding: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-block-end: 16px;
+    }
+
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      min-block-size: 48px;
+      font-size: max(1rem, 1em);
+      padding: 10px 12px;
+      border: 1px solid var(--input-line);
+      border-radius: 8px;
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    .field :is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--accent-ink);
+    }
+
+    .field :is(:user-valid, .user-valid-fallback) {
+      border-color: var(--ok);
+    }
+
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--accent-ink);
+    }
+
+    .field :is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: flex;
+    }
+
+    .ticket-ok {
+      margin-block-start: 16px;
+      padding: 14px 16px;
+      background: var(--raised);
+      border: 1px solid var(--ok);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .ticket-ok strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--ok);
+      margin-block-end: 4px;
+    }
+
+    @supports not (accent-color: #ef4444) {
+      .proc-row input[type="checkbox"] {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.faq-item summary::before {
+        transition: rotate 200ms var(--ease);
+      }
+
+      details.faq-item::details-content {
+        transition: block-size 260ms var(--ease), content-visibility 260ms var(--ease), display 260ms var(--ease);
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition-duration: 0.001ms !important; }
+    }
+
+    @media (forced-colors: active) {
+      .btn-primary {
+        border: 2px solid ButtonText;
+      }
+      .card, .stat-card, .proc-row, .receipt-card, .xray-panel, details.faq-item, dialog {
+        border-color: CanvasText;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hero, .calc-grid, .staff-grid, .reviews-grid {
+        grid-template-columns: 1fr;
+      }
+      .receipt-card { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      header.nav-wrap { position: static; }
+      .wrap { padding-inline: 16px; }
+      .stats-row { grid-template-columns: 1fr; }
+      .pin-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      nav ul { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip">
+    <div class="wrap strip-row">
+      <span class="strip-tag">
+        <span class="strip-dot" aria-hidden="true"></span>
+        Дежурка в цоколе за шиномонтажом · открыты 24/7
+      </span>
+      <span>СПб, наб. Обводного канала, 118Б · вход через люк, звонок *01#</span>
+    </div>
+  </div>
+
+  <header class="nav-wrap">
+    <div class="wrap nav-bar">
+      <a class="brand" href="#xray">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="8" fill="#1a1a1f" stroke="rgba(237,234,228,0.2)"/>
+          <path d="M13 8c-1 4 0.5 7 2 9m8-9c1 4-0.5 7-2 9" stroke="#edeae4" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="18" cy="22" r="6" stroke="#edeae4" stroke-width="1.8"/>
+          <path d="M15.5 21l2 2m0-2l-2 2M20.5 21.5h.01" stroke="#edeae4" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="16.5" cy="30.5" r="2" fill="#f87171"/>
+        </svg>
+        <span>
+          <span class="brand-main">Зайчик-однояйчик</span>
+          <span class="brand-sub">Подвальный ветпункт · СПб</span>
+        </span>
+      </a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="#xray">Рентген-карта</a></li>
+          <li><a href="#calc">Прайс</a></li>
+          <li><a href="#doctors">Смена</a></li>
+          <li><a href="#reviews">Отзывы</a></li>
+          <li><a href="#faq">Вопросы</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="btn btn-primary" command="show-modal" commandfor="ru-dialog">Сдать в цоколь</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="ru-h1">
+      <div>
+        <span class="eyebrow">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          </svg>
+          Лицензию отобрали за некромантию, но скальпель ещё острый
+        </span>
+        <h1 id="ru-h1">Зашьём всё, что осталось от зайца, без лишних вопросов</h1>
+        <p class="hero-lead">Принимаем кроликов, хомяков и подозрительно крупных «шиншилл» после падений в лифтовую шахту, разборок во дворе и встреч с маршруткой. Наркоз на глаз, шьём леской, если пациент не вывез — уедет с вами в чёрном пакете по тарифу «убежал в лес».</p>
+        <div class="cta-row">
+          <button type="button" class="btn btn-primary" command="show-modal" commandfor="ru-dialog">Оформить ночной занос</button>
+          <a class="btn btn-ghost" href="#calc">Посчитать прайс</a>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-num">78 %</span>
+            <span class="stat-lbl">дожили до утра на столе (остальные в пакете)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">0</span>
+            <span class="stat-lbl">звонков участковому с 2018 года</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">11 мин</span>
+            <span class="stat-lbl">среднее время от порога до шитья</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="xray-panel" id="xray" aria-label="Интерактивный рентген талисмана">
+        <div class="xray-head">
+          <span class="xray-title">Дело № 001 · Талисман приёмки</span>
+          <div class="mode-switch" role="group" aria-label="Режим снимка">
+            <button type="button" class="mode-btn" data-mode="xray" aria-pressed="true">Рентген</button>
+            <button type="button" class="mode-btn" data-mode="gut" aria-pressed="false">Что внутри</button>
+            <button type="button" class="mode-btn" data-mode="pps" aria-pressed="false">Для ППС</button>
+          </div>
+        </div>
+
+        <div class="xray-stage">
+          <svg viewBox="0 0 460 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Рентгеновская схема пациента № 001">
+            <g stroke="rgba(237,234,228,0.06)" stroke-width="1">
+              <line x1="0" y1="64" x2="460" y2="64"/>
+              <line x1="0" y1="128" x2="460" y2="128"/>
+              <line x1="0" y1="192" x2="460" y2="192"/>
+              <line x1="150" y1="0" x2="150" y2="256"/>
+              <line x1="300" y1="0" x2="300" y2="256"/>
+            </g>
+
+            <g id="layer-bones">
+              <path d="M128 28c-9 0-12 30-4 58m42-60c13-2 18 30 7 58" fill="none" stroke="#edeae4" stroke-opacity="0.82" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M167 44l8 8m-8 0l8-8" stroke="#f87171" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="148" cy="108" rx="34" ry="25" fill="none" stroke="#edeae4" stroke-opacity="0.88" stroke-width="2"/>
+              <circle cx="136" cy="104" r="5" fill="#edeae4" fill-opacity="0.45"/>
+              <path d="M156 100l6 6m0-6l-6 6" stroke="#f87171" stroke-width="1.8" stroke-linecap="round"/>
+              <ellipse cx="148" cy="174" rx="48" ry="42" fill="none" stroke="#edeae4" stroke-opacity="0.78" stroke-width="2"/>
+              <path d="M118 162c20-8 40-8 60 0m-56 14c18-6 34-6 52 0m-44 14c12-4 24-4 36 0" stroke="#a8a49c" stroke-width="1.5" fill="none"/>
+              <path d="M188 188l22 24h-12" fill="none" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="136" cy="228" r="7" fill="none" stroke="#f87171" stroke-width="2.2"/>
+              <circle cx="158" cy="228" r="6" fill="none" stroke="#8d8980" stroke-dasharray="3 3" stroke-width="1.5"/>
+            </g>
+
+            <g id="layer-gut" hidden>
+              <rect x="130" y="158" width="22" height="14" rx="3" fill="rgba(229,169,60,0.22)" stroke="#e5a93c" stroke-width="1.5"/>
+              <circle cx="163" cy="178" r="7" fill="none" stroke="#e5a93c" stroke-width="2"/>
+              <path d="M138 184l14-6m-10 10l12-4" stroke="#4cc38a" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+
+            <g stroke="rgba(237,234,228,0.2)" stroke-width="1">
+              <path d="M180 46h88M157 172h111M208 200h60M145 228h123"/>
+            </g>
+
+            <text id="svg-l1" x="276" y="50" font-family="monospace" font-size="11" fill="#edeae4">01 Правое ухо: леска 0.3 мм</text>
+            <text id="svg-l2" x="276" y="176" font-family="monospace" font-size="11" fill="#e5a93c">02 Брюхо: ключи и кольцо</text>
+            <text id="svg-l4" x="276" y="204" font-family="monospace" font-size="11" fill="#a8a49c">04 Лапа: ножка табурета</text>
+            <text id="svg-l3" x="276" y="232" font-family="monospace" font-size="11" fill="#f87171">03 Левое: в строю (1 шт.)</text>
+
+            <g class="pin-btn" data-pin="ear" role="button" tabindex="0" aria-label="Точка 1: правое ухо">
+              <circle class="pin-ring" cx="171" cy="46" r="9" fill="rgba(248,113,113,0.18)" stroke="#f87171" stroke-width="1.5"/>
+              <circle cx="171" cy="46" r="3" fill="#f87171"/>
+            </g>
+            <g class="pin-btn" data-pin="belly" role="button" tabindex="0" aria-label="Точка 2: желудок">
+              <circle class="pin-ring" cx="148" cy="172" r="9" fill="rgba(229,169,60,0.18)" stroke="#e5a93c" stroke-width="1.5"/>
+              <circle cx="148" cy="172" r="3" fill="#e5a93c"/>
+            </g>
+            <g class="pin-btn" data-pin="ball" role="button" tabindex="0" aria-label="Точка 3: левое яйцо">
+              <circle class="pin-ring" cx="136" cy="228" r="9" fill="rgba(248,113,113,0.22)" stroke="#f87171" stroke-width="1.5"/>
+              <circle cx="136" cy="228" r="3" fill="#f87171"/>
+            </g>
+            <g class="pin-btn" data-pin="paw" role="button" tabindex="0" aria-label="Точка 4: задняя лапа">
+              <circle class="pin-ring" cx="199" cy="200" r="9" fill="rgba(237,234,228,0.14)" stroke="#edeae4" stroke-width="1.5"/>
+              <circle cx="199" cy="200" r="3" fill="#edeae4"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="pin-row" role="group" aria-label="Зоны осмотра">
+          <button type="button" class="pin-tab" data-pin="ear" aria-pressed="false">01 Ухо</button>
+          <button type="button" class="pin-tab" data-pin="belly" aria-pressed="false">02 Брюхо</button>
+          <button type="button" class="pin-tab" data-pin="ball" aria-pressed="true">03 Левое</button>
+          <button type="button" class="pin-tab" data-pin="paw" aria-pressed="false">04 Лапа</button>
+        </div>
+
+        <div class="dossier-box" aria-live="polite">
+          <span class="dossier-k" id="dossier-k">Зона 03 · Левое (однояйчиковый стандарт)</span>
+          <p class="dossier-v" id="dossier-v">Второе осталось на бампере маршрутки в 2018-м. Оставшееся работает за двоих, но просит тишины.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="band" id="calc" aria-labelledby="calc-h2">
+      <div class="band-head">
+        <h2 id="calc-h2">Прайс подвального приёма</h2>
+        <p>Отметьте всё, что успело случиться с питомцем по дороге. Касса не пробивается, чек остаётся на словах.</p>
+      </div>
+
+      <div class="calc-grid">
+        <div class="proc-list" id="ru-procs">
+          <label class="proc-row">
+            <input type="checkbox" value="2900" data-tag="puzzle" checked>
+            <span>
+              <span class="proc-name">Сборка пазла «Сам упал в шахту лифта»</span>
+              <span class="proc-desc">Сложим кролика обратно по памяти. Лишние запчасти аккуратно выдадим в спичечном коробке.</span>
+            </span>
+            <span class="proc-price">2 900 ₽</span>
+          </label>
+
+          <label class="proc-row">
+            <input type="checkbox" value="6500" data-tag="stomach">
+            <span>
+              <span class="proc-name">Вскрытие желудка «Он просто нюхал у забора»</span>
+              <span class="proc-desc">Достанем всё, что животное вдохнуло за гаражами. Отпечатки с пакета сотрём без доплаты.</span>
+            </span>
+            <span class="proc-price">6 500 ₽</span>
+          </label>
+
+          <label class="proc-row">
+            <input type="checkbox" value="1990" data-tag="half">
+            <span>
+              <span class="proc-name">Реконструкция «Минус один» (скидка 50 %)</span>
+              <span class="proc-desc">Фирменный тариф имени талисмана. Если второе уже не найти — платить за пару не заставляем.</span>
+            </span>
+            <span class="proc-price">1 990 ₽</span>
+          </label>
+
+          <label class="proc-row">
+            <input type="checkbox" value="900" data-tag="stool">
+            <span>
+              <span class="proc-name">Наркоз «Табуреткой по затылку»</span>
+              <span class="proc-desc">Надёжное отключение без дорогой химии. Просыпается ровно через час с недоверием ко всему живому.</span>
+            </span>
+            <span class="proc-price">900 ₽</span>
+          </label>
+
+          <label class="proc-row">
+            <input type="checkbox" value="4500" data-tag="chip">
+            <span>
+              <span class="proc-name">Удаление чипа и биографии «Чистый паспорт»</span>
+              <span class="proc-desc">Вырезаем старый чип, перебиваем ухо — теперь ваш заяц родился вчера в Выборгском районе.</span>
+            </span>
+            <span class="proc-price">4 500 ₽</span>
+          </label>
+
+          <label class="proc-row">
+            <input type="checkbox" value="3800" data-tag="bag">
+            <span>
+              <span class="proc-name">Ночной вынос «У нас только чёрный пакет»</span>
+              <span class="proc-desc">Если шить уже поздно — тихо вынесем через двор и поможем объяснить ребёнку, что заяц ушёл в цирк.</span>
+            </span>
+            <span class="proc-price">3 800 ₽</span>
+          </label>
+        </div>
+
+        <aside class="receipt-card" aria-live="polite">
+          <span class="receipt-meta">Квитанция без фискальника · СПб</span>
+          <h3>Предварительная смета</h3>
+          <div class="receipt-sum" id="ru-total">2 900 ₽</div>
+          <p class="receipt-count" id="ru-summary">Выбрано позиций: 1. Журнал приёма отсутствует.</p>
+
+          <fieldset class="pay-group">
+            <legend>Чем расплатитесь у двери</legend>
+            <div class="pay-opts" id="pay-opts">
+              <label class="pay-opt">
+                <input type="radio" name="pay" value="cash" checked>
+                <span>Наличка без сдачи</span>
+              </label>
+              <label class="pay-opt">
+                <input type="radio" name="pay" value="card">
+                <span>Перевод на карту тёще Палыча</span>
+              </label>
+              <label class="pay-opt">
+                <input type="radio" name="pay" value="barter">
+                <span>Бартер: медь или запаска от жиги</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="verdict-box">
+            <strong id="verdict-head">Вердикт дежурного</strong>
+            <span id="verdict-text">Пока дышит — Палыч сошьёт. Докиньте наличные в конверт.</span>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="inline-size: 100%;" command="show-modal" commandfor="ru-dialog">Застолбить стол</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band" id="doctors" aria-labelledby="docs-h2">
+      <div class="band-head">
+        <h2 id="docs-h2">Дежурная смена без дипломов</h2>
+        <p>Люди, которые не вздрагивают от звука открывающегося багажника в четыре утра.</p>
+      </div>
+
+      <div class="staff-grid">
+        <article class="card">
+          <span class="role-tag">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 3l3 3-9 9-4 1 1-4 9-9zM3 21h18"/>
+            </svg>
+            Главный мясник · хирург
+          </span>
+          <h3>Аркадий Палыч Кротов</h3>
+          <p>19 лет стажа, из них три года — в помещении с окнами. Шьёт под фонариком кнопочной нокии и путает физраствор с настойкой только по субботам.</p>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 2l4 4M17 7l3-3M19 9L8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5l4 4zM9 11l4 4M5 19l-3 3"/>
+            </svg>
+            Наркоз и удержание
+          </span>
+          <h3>Снежана «Зажим» Белова</h3>
+          <p>Усыпляет паникующего ротвейлера взглядом, ставит капельницу кролику в темноте и не спрашивает, почему переноска в саже.</p>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"/>
+            </svg>
+            Санитар и вывоз
+          </span>
+          <h3>Дядя Ваня</h3>
+          <p>Отвечает за тихие финалы, свежую клеёнку и чтобы к шести утра в цоколе пахло строго хлоркой и опилками.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="reviews" aria-labelledby="rev-h2">
+      <div class="band-head">
+        <h2 id="rev-h2">Отзывы, которые не дошли до СК</h2>
+        <p>Пишут редко, потому что у нас принято забывать дорогу сразу после выписки.</p>
+      </div>
+
+      <div class="reviews-grid">
+        <article class="card rev-card">
+          <blockquote>Принёс кролика в три ночи в спортивной сумке, внутри всё хлюпало как в ухе. Через сорок минут вышел с живым зверем и без протокола. Сдачи с пяти тысяч не было — забрали запаску от девятки.</blockquote>
+          <footer>Димон · Купчино</footer>
+        </article>
+
+        <article class="card rev-card">
+          <blockquote>Палыч глянул на нашу шиншиллу и сказал, что та слишком много видела. Прописал отвар ромашки, кнопку сброса на роутере и смену замков. Хромает, зато молчит.</blockquote>
+          <footer>Ольга Н. · Васильевский остров</footer>
+        </article>
+
+        <article class="card rev-card">
+          <blockquote>После эвакуатора думал хоронить зайца прямо у поребрика. Ребята оставили одно яйцо и вкрутили ножку от табурета — скачет по кухне бодрее прежнего, только паркет царапает.</blockquote>
+          <footer>Серёга · Дыбенко</footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="faq" aria-labelledby="faq-h2">
+      <div class="band-head">
+        <h2 id="faq-h2">Вопросы до того, как спуститесь в люк</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" name="ru-faq">
+          <summary>Что делать, если заяц уже не дышит по дороге</summary>
+          <p class="faq-body">Заносите всё равно. У нас раздельный прайс: либо пробуем вытащить с того света, либо тихо оформляем уход в лес через задний двор.</p>
+        </details>
+
+        <details class="faq-item" name="ru-faq">
+          <summary>Почему в коридоре пахнет белизной и тушёнкой</summary>
+          <p class="faq-body">Дезинфекция стола и ужин дежурной смены совпадают по графику. Просто не заглядывайте в кастрюлю на плитке.</p>
+        </details>
+
+        <details class="faq-item" name="ru-faq">
+          <summary>Выдаёте справки для полиции или страховой</summary>
+          <p class="faq-body">Да, с синей печатью от 2017 года и подписью хирурга, которого нет ни в одном реестре. Дату поставим любую удобную.</p>
+        </details>
+
+        <details class="faq-item" name="ru-faq">
+          <summary>Почему оплата строго наличкой или тёще Палыча</summary>
+          <p class="faq-body">Кассовый аппарат задаёт лишние вопросы про ночные поступления и назначение платежа, а у нас тихое заведение.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <div class="wrap foot-row">
+      <span>© 2026 Подвальный ветпункт «Зайчик-однояйчик» · наб. Обводного канала, 118Б</span>
+      <span>Камеры в коридоре вырваны в 2021 · журнал приёма не ведётся</span>
+    </div>
+  </footer>
+
+  <dialog id="ru-dialog" closedby="any" aria-labelledby="ru-dlg-h">
+    <div class="dlg-head">
+      <h2 id="ru-dlg-h">Ночной занос в цоколь</h2>
+      <button type="button" class="dlg-close" command="close" commandfor="ru-dialog" aria-label="Закрыть">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="dlg-body">
+      <form id="ru-form" novalidate>
+        <div class="field">
+          <label for="ru-name">Как записать (имя или позывной)</label>
+          <span class="hint" id="ru-name-hint">Минимум 2 символа, паспорт не сверяем</span>
+          <input id="ru-name" name="name" type="text" autocomplete="name" required minlength="2" placeholder="Семён" aria-describedby="ru-name-hint" data-error="ru-name-err">
+          <div id="ru-name-err" class="error-msg">
+            <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Ошибка"><path d="M12 8v4m0 4h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+            <span>Введите хотя бы два символа, можно выдуманных</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ru-tel">Телефон для отзвона со двора</label>
+          <span class="hint" id="ru-tel-hint">Формат: +7 999 000 00 00</span>
+          <input id="ru-tel" name="tel" type="tel" autocomplete="tel" required pattern="\+?[0-9\s\-\(\)]{7,20}" placeholder="+7 999 000 00 00" aria-describedby="ru-tel-hint" data-error="ru-tel-err">
+          <div id="ru-tel-err" class="error-msg">
+            <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Ошибка"><path d="M12 8v4m0 4h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+            <span>Укажите реальный или одноразовый номер от 7 цифр</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ru-case">Официальная легенда для анкеты</label>
+          <select id="ru-case" name="reason">
+            <option value="elevator">Зашёл в лифт, а там гантели</option>
+            <option value="scooter">Попал под самокат на восьмом этаже</option>
+            <option value="born">Он изначально так выглядел</option>
+            <option value="quiet">Ничего не было, просто зашить и молчать</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="inline-size: 100%;">Передать дежурной смене</button>
+      </form>
+      <div class="ticket-ok" id="ru-ok" role="status" aria-live="polite" hidden>
+        <strong id="ru-ok-head"></strong>
+        <span id="ru-ok-body"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const PINS = {
+      ear: {
+        xray: ['Зона 01 · Правое ухо', 'Пришито рыболовной леской 0.3 мм после неудачного корпоратива в гаражах Купчино.'],
+        gut: ['Зона 01 · Полость за ухом', 'Чипа нет — вырезан в 2022-м тупым канцелярским ножом.'],
+        pps: ['Зона 01 · Осмотр для участкового', 'Лёгкое обморожение кончика уха от сквозняка в прихожей.']
+      },
+      belly: {
+        xray: ['Зона 02 · Желудок', 'Внутри три ключа от домофона, фольга и чужое обручальное кольцо 585 пробы.'],
+        gut: ['Зона 02 · Содержимое ЖКТ', 'Свёрток без маркировки (изъят до приезда понятых) плюс четверть батона.'],
+        pps: ['Зона 02 · Пищеварение', 'Сбалансированная диета из сена и минеральных добавок.']
+      },
+      ball: {
+        xray: ['Зона 03 · Левое (единственное)', 'Второе осталось на бампере маршрутки в 2018-м. Оставшееся работает за двоих, но просит тишины.'],
+        gut: ['Зона 03 · Гематома и шов', 'Восстановлено по тарифу «Минус один». Шов держится на честном слове и суперклее.'],
+        pps: ['Зона 03 · Физиология', 'Врождённая асимметрия, противопоказаний к пробежкам нет.']
+      },
+      paw: {
+        xray: ['Зона 04 · Левая задняя', 'Заменена на дубовую ножку от икеевского табурета. На ламинате стучит как сосед снизу.'],
+        gut: ['Зона 04 · Крепёж протеза', 'Саморез 4х45 вкручен по резьбе. Гарантия действует ровно до шлагбаума.'],
+        pps: ['Зона 04 · Опорно-двигательный', 'Сезонный педикюр и профилактическая фиксация сустава.']
+      }
+    };
+
+    const SVG_LABELS = {
+      xray: ['01 Правое ухо: леска 0.3 мм', '02 Брюхо: ключи и кольцо', '03 Левое: в строю (1 шт.)', '04 Лапа: ножка табурета'],
+      gut: ['01 Чип удалён в 2022', '02 ЖКТ: свёрток + батон', '03 Шов: суперклей + скоба', '04 Протез на саморезе 4x45'],
+      pps: ['01 Сквозняк в прихожей', '02 Сено и минералы', '03 Врождённая норма', '04 Профилактика сустава']
+    };
+
+    let activeMode = 'xray';
+    let activePin = 'ball';
+
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const pinControls = Array.from(document.querySelectorAll('[data-pin]'));
+    const layerGut = document.getElementById('layer-gut');
+    const dossierK = document.getElementById('dossier-k');
+    const dossierV = document.getElementById('dossier-v');
+    const svgLabels = ['svg-l1', 'svg-l2', 'svg-l3', 'svg-l4'].map((id) => document.getElementById(id));
+
+    function renderXray() {
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === activeMode)));
+      pinControls.forEach((el) => {
+        if (el.classList.contains('pin-tab')) {
+          el.setAttribute('aria-pressed', String(el.dataset.pin === activePin));
+        } else {
+          const ring = el.querySelector('.pin-ring');
+          if (ring) ring.setAttribute('r', el.dataset.pin === activePin ? '13' : '9');
+        }
+      });
+      layerGut.hidden = activeMode !== 'gut';
+      const [k, v] = PINS[activePin][activeMode];
+      dossierK.textContent = k;
+      dossierV.textContent = v;
+      SVG_LABELS[activeMode].forEach((txt, i) => {
+        if (svgLabels[i]) svgLabels[i].textContent = txt;
+      });
+    }
+
+    modeBtns.forEach((b) => b.addEventListener('click', () => {
+      activeMode = b.dataset.mode;
+      renderXray();
+    }));
+
+    pinControls.forEach((el) => {
+      const pick = () => {
+        activePin = el.dataset.pin;
+        renderXray();
+      };
+      el.addEventListener('click', pick);
+      if (el.classList.contains('pin-btn')) {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pick();
+          }
+        });
+      }
+    });
+
+    const boxes = Array.from(document.querySelectorAll('#ru-procs input[type="checkbox"]'));
+    const payRadios = Array.from(document.querySelectorAll('#pay-opts input[type="radio"]'));
+    const totalEl = document.getElementById('ru-total');
+    const summaryEl = document.getElementById('ru-summary');
+    const verdictHead = document.getElementById('verdict-head');
+    const verdictText = document.getElementById('verdict-text');
+
+    const PAY_NOTES = {
+      cash: 'Наличка без сдачи, мелкие купюры не мять.',
+      card: 'Перевод тёще Палыча, в комментарии писать «за петрушку».',
+      barter: 'Бартер принят, медь и резину складывать у шиномонтажа.'
+    };
+
+    function recalc() {
+      const picked = boxes.filter((b) => b.checked);
+      const tags = new Set(picked.map((b) => b.dataset.tag));
+      const sum = picked.reduce((acc, b) => acc + Number(b.value), 0);
+      const pay = (payRadios.find((r) => r.checked) || payRadios[0]).value;
+
+      totalEl.textContent = sum.toLocaleString('ru-RU') + ' ₽';
+      summaryEl.textContent = `Выбрано позиций: ${picked.length}. Журнал приёма отсутствует.`;
+
+      if (picked.length === 0) {
+        verdictHead.textContent = 'Пациент здоров?';
+        verdictText.textContent = 'Отметьте хоть что-нибудь или хотя бы пакет на всякий случай.';
+      } else if (tags.has('bag')) {
+        verdictHead.textContent = 'Протокол «Цирк»';
+        verdictText.textContent = `Проще завести нового, но пакет уже расстелили. ${PAY_NOTES[pay]}`;
+      } else if (sum >= 12000) {
+        verdictHead.textContent = 'VIP-цоколь';
+        verdictText.textContent = `За такие деньги Палыч пропишет кролика на своей даче. ${PAY_NOTES[pay]}`;
+      } else {
+        verdictHead.textContent = 'Вердикт дежурного';
+        verdictText.textContent = `Пока дышит — зашьём. ${PAY_NOTES[pay]}`;
+      }
+    }
+
+    boxes.forEach((b) => b.addEventListener('change', recalc));
+    payRadios.forEach((r) => r.addEventListener('change', recalc));
+    recalc();
+
+    const ruDlg = document.getElementById('ru-dialog');
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll('[command="show-modal"]').forEach((b) => b.addEventListener('click', () => ruDlg.showModal()));
+      document.querySelectorAll('[command="close"]').forEach((b) => b.addEventListener('click', () => ruDlg.close()));
+    }
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      ruDlg.addEventListener('click', (event) => {
+        if (event.target !== ruDlg) return;
+        const rect = ruDlg.getBoundingClientRect();
+        const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+        if (!inside) ruDlg.close();
+      });
+    }
+    if (!Object.hasOwn(HTMLDetailsElement.prototype, 'name')) {
+      document.addEventListener('toggle', (event) => {
+        const details = event.target;
+        if (!(details instanceof HTMLDetailsElement) || !details.open || !details.hasAttribute('name')) return;
+        const name = CSS.escape(details.getAttribute('name'));
+        for (const other of document.querySelectorAll(`details[name="${name}"]`)) {
+          if (other !== details) other.open = false;
+        }
+      }, { capture: true });
+    }
+
+    const ruForm = document.getElementById('ru-form');
+    const ruOk = document.getElementById('ru-ok');
+    const ruOkHead = document.getElementById('ru-ok-head');
+    const ruOkBody = document.getElementById('ru-ok-body');
+
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+    let announceTimer;
+
+    const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+    const dirtyState = new WeakMap();
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+
+    const syncAria = (el, announce = false) => {
+      if (!el.matches?.('input, select')) return;
+      const isBad = supportsUserInvalid
+        ? el.matches(':user-invalid')
+        : (dirtyState.get(el)?.hasBlurred && !el.validity.valid);
+
+      if (!supportsUserInvalid && dirtyState.get(el)?.hasBlurred) {
+        el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+        el.classList.toggle('user-valid-fallback', el.validity.valid);
+      }
+
+      if (isBad) {
+        if (announce && !announced.has(el)) {
+          const err = document.getElementById(el.dataset.error);
+          if (err) {
+            clearTimeout(announceTimer);
+            announcer.textContent = '';
+            announceTimer = setTimeout(() => { announcer.textContent = err.textContent.trim(); }, 300);
+          }
+          announced.add(el);
+        }
+        el.setAttribute('aria-invalid', 'true');
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+        el.setAttribute('aria-invalid', 'false');
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+      }
+    };
+
+    ruForm.querySelectorAll('input, select').forEach((el) => syncAria(el));
+    ruForm.addEventListener('blur', (e) => {
+      const state = dirtyState.get(e.target) || { hasInteracted: false, hasBlurred: false };
+      state.hasBlurred = true;
+      dirtyState.set(e.target, state);
+      syncAria(e.target, true);
+    }, true);
+    ruForm.addEventListener('input', (e) => {
+      const state = dirtyState.get(e.target) || { hasInteracted: false, hasBlurred: false };
+      state.hasInteracted = true;
+      dirtyState.set(e.target, state);
+      if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
+    });
+    ruForm.addEventListener('change', (e) => syncAria(e.target, true), true);
+
+    ruForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = Array.from(ruForm.querySelectorAll('input'));
+      let firstInvalid = null;
+      for (const f of fields) {
+        dirtyState.set(f, { hasInteracted: true, hasBlurred: true });
+        if (!f.validity.valid && !firstInvalid) firstInvalid = f;
+        if (!supportsUserInvalid) {
+          f.classList.toggle('user-invalid-fallback', !f.validity.valid);
+          f.classList.toggle('user-valid-fallback', f.validity.valid);
+        }
+        announced.add(f);
+        syncAria(f);
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+      const who = new FormData(ruForm).get('name') || 'Инкогнито';
+      const num = Math.floor(100 + Math.random() * 899);
+      ruOk.hidden = false;
+      ruOkHead.textContent = `Дело № ${num} · принято в цоколь`;
+      ruOkBody.textContent = `Записали на позывной «${who}». Смета ${totalEl.textContent}. Дядя Ваня уже стелит клеёнку, заходите через люк через 11 минут.`;
+      ruForm.reset();
+      fields.forEach((f) => {
+        dirtyState.delete(f);
+        f.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+        syncAria(f);
+      });
+    });
+  </script>
+</body>
+</html>

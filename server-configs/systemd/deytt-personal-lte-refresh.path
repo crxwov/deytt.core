@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch active Xray identities for personal LTE
+
+[Path]
+PathChanged=/usr/local/etc/xray/config.json
+Unit=deytt-personal-lte-refresh.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set active_page = 'logs' %}
+
+{% block title %}журнал действий | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/logs.css?v=20261114-console">
+{% endblock %}
+
+{% block content %}
+<section class="page-header log-command-bar">
+    <div class="log-heading">
+        <h1>журнал действий</h1>
+        <p>события бота и действия пользователей</p>
+    </div>
+    <div class="log-count"><b>{{ total_count }}</b><span>записей по фильтру</span></div>
+</section>
+
+<form class="panel log-filters" method="get" action="/admin/logs">
+    <div class="log-field"><label for="log-user">Telegram ID</label><input id="log-user" type="number" name="tg_id" value="{{ filter_tg_id or '' }}" placeholder="только если username не найден"></div>
+    <div class="log-field"><label for="log-action">действие</label><select id="log-action" name="action"><option value="">все действия</option>{% for a in actions %}<option value="{{ a.value }}" {% if filter_action == a.value %}selected{% endif %}>{{ a.label }}</option>{% endfor %}</select></div>
+    <div class="log-field"><label for="log-days">период</label><select id="log-days" name="days"><option value="1" {% if filter_days == 1 %}selected{% endif %}>24 часа</option><option value="3" {% if filter_days == 3 %}selected{% endif %}>3 дня</option><option value="7" {% if filter_days == 7 %}selected{% endif %}>7 дней</option><option value="30" {% if filter_days == 30 %}selected{% endif %}>30 дней</option><option value="90" {% if filter_days == 90 %}selected{% endif %}>90 дней</option></select></div>
+    <button type="submit" class="btn btn-primary">показать</button>
+    <a href="/admin/logs" class="btn btn-secondary">сбросить</a>
+    <button type="submit" class="btn btn-secondary" formaction="/admin/logs/export.csv" formmethod="get" title="Выгрузить до 10 000 событий">скачать CSV · до 10 000</button>
+</form>
+
+{% if stats %}<div class="log-summary" aria-label="Популярные действия за 7 дней"><span class="log-summary-label">частые действия · 7 дней</span>{% for s in stats %}<span class="log-summary-item">{{ s.label }} <strong>{{ s.count }}</strong></span>{% endfor %}</div>{% endif %}
+
+{% if logs %}
+<section class="panel log-table-card">
+    <div class="table-container"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Что сделал</th><th>Контекст</th></tr></thead><tbody>
+    {% for log in logs %}<tr><td class="log-time">{{ log.time }}</td><td><a href="/admin/tg-users/{{ log.tg_id }}" class="log-user">{{ log.username }}<small>ID · {{ log.tg_id }}</small></a></td><td><span class="log-action {{ log.category }}">{{ log.label }}</span></td><td><div class="log-payload">{{ log.detail or 'без дополнительных данных' }}</div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if total_pages > 1 %}<nav class="log-pagination" aria-label="Страницы журнала">
+        {% if previous_page_url %}<a class="btn btn-secondary btn-sm" href="{{ previous_page_url }}">← назад</a>{% else %}<span class="btn btn-secondary btn-sm" aria-disabled="true">← назад</span>{% endif %}
+        <span>страница {{ page }} из {{ total_pages }}</span>
+        {% if next_page_url %}<a class="btn btn-secondary btn-sm" href="{{ next_page_url }}">дальше →</a>{% else %}<span class="btn btn-secondary btn-sm" aria-disabled="true">дальше →</span>{% endif %}
+    </nav>{% endif %}
+</section>
+{% else %}
+<section class="panel logs-empty"><div><div class="logs-empty-icon" hidden></div><h2>событий не найдено</h2><p>измените период или сбросьте фильтры</p><a class="btn btn-secondary logs-reset" href="/admin/logs">сбросить фильтры</a></div></section>
+{% endif %}
+{% endblock %}

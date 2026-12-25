@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinica Veterinaria „Coniglietto Monopalla“ — Milano</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fbf7f0;
+      --paper: #fffdf9;
+      --ink: #1f1a17;
+      --muted: #5d534a;
+      --rule: #ddd0be;
+      --accent: #9e2f1e;
+      --accent-dark: #7d2315;
+      --olive: #2f4d3b;
+      --serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .masthead {
+      background: var(--paper);
+      border-block-end: 3px double var(--ink);
+      padding-block: 14px 16px;
+    }
+
+    .wrap {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-block-end: 10px;
+      border-block-end: 1px solid var(--rule);
+    }
+
+    .masthead-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-block-start: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-lockup svg {
+      inline-size: 42px;
+      block-size: 42px;
+      flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      line-height: 1.15;
+      font-weight: 700;
+      display: block;
+    }
+
+    .logo-city {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.94rem;
+    }
+
+    nav a {
+      padding: 8px 2px;
+      color: var(--muted);
+      border-block-end: 2px solid transparent;
+      transition: color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+
+    nav a:hover {
+      color: var(--ink);
+      border-block-end-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 46px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-terracotta {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-terracotta:hover { background: var(--accent-dark); }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .btn-outline:hover { background: #f0e8da; }
+
+    .editorial-hero {
+      padding-block: 44px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--olive);
+      font-weight: 600;
+      margin-block-end: 12px;
+      display: block;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      margin: 0 0 20px;
+    }
+
+    .editorial-lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-inline-size: 50ch;
+      margin: 0 0 28px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-block-end: 24px;
+    }
+
+    .notice-pill {
+      padding: 12px 16px;
+      background: var(--paper);
+      border-inline-start: 4px solid var(--accent);
+      border-block: 1px solid var(--rule);
+      border-inline-end: 1px solid var(--rule);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .crest-frame {
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .crest-frame svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    .crest-caption {
+      margin-block-start: 14px;
+      padding-block-start: 12px;
+      border-block-start: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .section-block {
+      padding-block: 44px;
+      border-block-start: 1px solid var(--rule);
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+      margin: 0 0 8px;
+    }
+
+    .section-note {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-end: 20px;
+    }
+
+    .tab-btn {
+      min-block-size: 40px;
+      padding: 8px 16px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--olive);
+      color: #ffffff;
+      border-color: var(--olive);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .menu-item {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .menu-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .menu-item h3 {
+      font-family: var(--serif);
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .tariff {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .menu-item p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .split-spread {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+    }
+
+    .doc-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 20px;
+      border-radius: 8px;
+      margin-block-end: 16px;
+    }
+
+    .doc-card:last-child { margin-block-end: 0; }
+
+    .doc-card h3 {
+      font-family: var(--serif);
+      margin: 0 0 6px;
+      font-size: 1.18rem;
+    }
+
+    .doc-role {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--olive);
+      margin-block-end: 8px;
+      display: block;
+    }
+
+    .doc-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .quote-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .quote-box {
+      background: var(--paper);
+      border-inline-start: 3px solid var(--olive);
+      padding: 16px 18px;
+      border-block: 1px solid var(--rule);
+      border-inline-end: 1px solid var(--rule);
+    }
+
+    .quote-box blockquote {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 0.98rem;
+    }
+
+    .quote-box cite {
+      font-style: normal;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .faq-grid { display: grid; gap: 10px; }
+
+    details.it-faq {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+    }
+
+    details.it-faq summary {
+      list-style: none;
+      padding: 16px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-block-size: 48px;
+    }
+
+    details.it-faq summary::-webkit-details-marker { display: none; }
+    details.it-faq summary::after {
+      content: "Apri";
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+    details.it-faq[open] summary::after { content: "Chiudi"; }
+
+    details.it-faq p {
+      margin: 0;
+      padding: 0 18px 16px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    footer.site-footer {
+      border-block-start: 3px double var(--ink);
+      background: var(--paper);
+      padding-block: 24px 36px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-flex {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+
+    dialog {
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      padding: 0;
+      max-inline-size: 480px;
+      inline-size: calc(100% - 32px);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(31, 26, 23, 0.25);
+    }
+
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(31, 26, 23, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dlg-head {
+      padding: 18px 20px;
+      border-block-end: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dlg-head h2 {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .dlg-close {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 6px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .dlg-body { padding: 20px; }
+
+    .fgroup {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-block-end: 16px;
+    }
+
+    .fgroup label { font-weight: 600; font-size: 0.9rem; }
+
+    .fgroup input, .fgroup select {
+      min-block-size: 48px;
+      font-size: max(1rem, 1em);
+      padding: 10px 12px;
+      border: 1px solid #8a7f72;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .fgroup input:user-invalid { border-color: var(--accent); }
+
+    .confirm-note {
+      margin-block-start: 14px;
+      padding: 12px 14px;
+      background: #f5e6e3;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .editorial-hero, .split-spread, .menu-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 580px) {
+      .wrap { padding-inline: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="masthead-top">
+        <span>Milano · Via Paolo Sarpi 42 (cortile interno)</span>
+        <span>Reperibilità notturna 22:00 – 06:00 · Solo contanti</span>
+      </div>
+      <div class="masthead-main">
+        <a class="logo-lockup" href="#tariffe">
+          <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <circle cx="22" cy="22" r="20" fill="#fffdf9" stroke="#1f1a17" stroke-width="2"/>
+            <path d="M16 10c0 5 2 8 3 10m9-10c0 5-2 8-3 10" stroke="#1f1a17" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="22" cy="24" rx="7" ry="6" fill="#fbf7f0" stroke="#1f1a17" stroke-width="2"/>
+            <rect x="16.5" y="21.5" width="4.5" height="3" fill="#1f1a17"/>
+            <rect x="23" y="21.5" width="4.5" height="3" fill="#1f1a17"/>
+            <path d="M21 23h2" stroke="#1f1a17" stroke-width="1.5"/>
+            <circle cx="20.5" cy="34" r="2.2" fill="#9e2f1e"/>
+          </svg>
+          <span>
+            <span class="logo-name">Clinica „Coniglietto Monopalla“</span>
+            <span class="logo-city">Ambulatorio Veterinario Riservato</span>
+          </span>
+        </a>
+        <nav aria-label="Sezioni">
+          <ul>
+            <li><a href="#tariffe">Interventi</a></li>
+            <li><a href="#equipe">Équipe</a></li>
+            <li><a href="#faq">Norme</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="btn btn-terracotta" command="show-modal" commandfor="it-dialog">Chiedi visita discreta</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="editorial-hero" aria-labelledby="it-hero-h1">
+      <div>
+        <span class="kicker">Anno XIV · Servizio notturno Porto &amp; Navigli</span>
+        <h1 id="it-hero-h1">Discrezione assoluta per il tuo coniglio. Nessuna fattura, nessun testimone.</h1>
+        <p class="editorial-lead">Dal 2012 curiamo roditori di casa, furetti nervosi e conigli coinvolti in spiacevoli malintesi stradali o portuali. Entrata secondaria priva di telecamere, sala d'attesa insonorizzata.</p>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-terracotta" command="show-modal" commandfor="it-dialog">Prenota fascia notturna</button>
+          <a class="btn btn-outline" href="#tariffe">Vedi il listino</a>
+        </div>
+        <div class="notice-pill">
+          <strong>Nota del Dott. Bellini:</strong> chi paga in contanti evita la maggiorazione amministrativa del 40 % e la curiosità delle assicurazioni.
+        </div>
+      </div>
+
+      <figure class="crest-frame">
+        <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="400" height="280" fill="#fbf7f0"/>
+          <rect x="14" y="14" width="372" height="252" fill="none" stroke="#9e2f1e" stroke-width="1.2"/>
+          <circle cx="200" cy="136" r="88" fill="#fffdf9" stroke="#1f1a17" stroke-width="2"/>
+          <path d="M174 52c-8 0-12 24-6 48m58-48c10 0 14 22 6 48" fill="none" stroke="#1f1a17" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="200" cy="138" rx="44" ry="38" fill="#fffdf9" stroke="#1f1a17" stroke-width="2.4"/>
+          <rect x="167" y="122" width="27" height="15" rx="2" fill="#1f1a17"/>
+          <rect x="206" y="122" width="27" height="15" rx="2" fill="#1f1a17"/>
+          <path d="M194 127h12" stroke="#1f1a17" stroke-width="2.5"/>
+          <path d="M188 153q12 6 24 0" fill="none" stroke="#1f1a17" stroke-width="2" stroke-linecap="round"/>
+          <path d="M168 176l64-14 4 14-64 14z" fill="#fbf7f0" stroke="#9e2f1e" stroke-width="1.8"/>
+          <circle cx="195" cy="204" r="8" fill="#9e2f1e"/>
+          <text x="200" y="246" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#1f1a17">„SILENTIUM ET CASH“ · MILANO</text>
+        </svg>
+        <figcaption class="crest-caption">
+          <span>SIGILLO CLINICO #01</span>
+          <span>REPERIBILITÀ: 24 ORE</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section-block" id="tariffe" aria-labelledby="tariffe-h2">
+      <h2 class="section-title" id="tariffe-h2">Listino interventi &amp; pronto soccorso</h2>
+      <p class="section-note">Prezzi fissi in contanti, indipendentemente da cosa stava facendo il coniglio alle tre di notte.</p>
+
+      <div class="tab-row" role="tablist" aria-label="Categorie interventi">
+        <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="all">Tutti i servizi</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="trauma">Traumi sospetti</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="paper">Alibi &amp; discrezione</button>
+      </div>
+
+      <div class="menu-grid" id="it-services">
+        <article class="menu-item" data-group="trauma">
+          <div>
+            <div class="menu-item-top">
+              <h3>Sutura „Caduto dal Motorino“</h3>
+              <span class="tariff">95 €</span>
+            </div>
+            <p>Ricostruzione estetica dopo incontri ravvicinati con l'asfalto dei Navigli a 65 km/h. Fasciatura elegante.</p>
+          </div>
+        </article>
+        <article class="menu-item" data-group="paper">
+          <div>
+            <div class="menu-item-top">
+              <h3>Estrazione Oggetti Non Dichiarati</h3>
+              <span class="tariff">260 €</span>
+            </div>
+            <p>Rimozione chirurgica di piccoli involucri plastificati ingoiati „per sbaglio“ vicino al molo merci.</p>
+          </div>
+        </article>
+        <article class="menu-item" data-group="trauma">
+          <div>
+            <div class="menu-item-top">
+              <h3>Terapia „Troppo Espresso“</h3>
+              <span class="tariff">110 €</span>
+            </div>
+            <p>Lavanda gastrica e riposo in gabbia insonorizzata con musica lirica a volume basso fino al recupero.</p>
+          </div>
+        </article>
+        <article class="menu-item" data-group="paper">
+          <div>
+            <div class="menu-item-top">
+              <h3>Castrazione Asimmetrica (Sconto 50 %)</h3>
+              <span class="tariff">55 €</span>
+            </div>
+            <p>Offerta speciale in onore della nostra mascotte. Se metà lavoro è già fatto, paghi metà parcella.</p>
+          </div>
+        </article>
+        <article class="menu-item" data-group="paper">
+          <div>
+            <div class="menu-item-top">
+              <h3>Certificato d'Alibi Timbrato</h3>
+              <span class="tariff">150 €</span>
+            </div>
+            <p>Attestato veterinario ufficiale che certifica la presenza del coniglio (e del padrone) in clinica alle 03:15.</p>
+          </div>
+        </article>
+        <article class="menu-item" data-group="trauma">
+          <div>
+            <div class="menu-item-top">
+              <h3>Rimozione Microchip „Nuova Vita“</h3>
+              <span class="tariff">135 €</span>
+            </div>
+            <p>Da questo momento il coniglio è ufficialmente cittadino libero senza precedenti anagrafici.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="equipe" aria-labelledby="equipe-h2">
+      <div class="split-spread">
+        <div>
+          <h2 class="section-title" id="equipe-h2">Équipe di fiducia</h2>
+          <p class="section-note">Pochi nomi, memoria selettiva impeccabile.</p>
+          <article class="doc-card">
+            <span class="doc-role">DIRETTORE SANITARIO</span>
+            <h3>Dott. Lorenzo „Mano Ferma“ Bellini</h3>
+            <p>Laureato con lode, sospeso due volte dall'ordine per „eccessiva riservatezza verso la magistratura“. Ha eseguito una laparotomia con una torcia da campeggio durante un blackout a Genova.</p>
+          </article>
+          <article class="doc-card">
+            <span class="doc-role">ANESTESIA &amp; RECUPERO RAPIDO</span>
+            <h3>Dott.ssa Chiara Moretti</h3>
+            <p>Crede fermamente che ogni roditore meriti una seconda possibilità, purché in banconote di piccolo taglio senza ricevuta fiscale.</p>
+          </article>
+        </div>
+
+        <div>
+          <h2 class="section-title">Cronache dei clienti</h2>
+          <p class="section-note">Recensioni lasciate nella cassetta postale interna.</p>
+          <div class="quote-stack">
+            <div class="quote-box">
+              <blockquote>„Il mio coniglio è tornato dal porto con due punti sul fianco e un orologio d'oro nella gabbietta. Il Dott. Bellini non ha battuto ciglio.“</blockquote>
+              <cite>Tommaso R. — Zona Darsena</cite>
+            </div>
+            <div class="quote-box">
+              <blockquote>„L'unico ambulatorio aperto alle quattro del mattino senza telecamere sul portone. Il mio criceto ora sta benissimo e non parla.“</blockquote>
+              <cite>Elena V. — Brera</cite>
+            </div>
+            <div class="quote-box">
+              <blockquote>„Sconto del 50 % applicato subito senza discussioni. Servizio elegante come una sarta milanese.“</blockquote>
+              <cite>Marco D. — Porta Venezia</cite>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="faq" aria-labelledby="faq-h2">
+      <h2 class="section-title" id="faq-h2">Norme di ingresso</h2>
+      <div class="faq-grid">
+        <details class="it-faq" name="it-faq">
+          <summary>Posso pagare con POS o bonifico istantaneo?</summary>
+          <p>Il segnale bancario nel seminterrato risulta misteriosamente assente dal 2016. Solo contanti.</p>
+        </details>
+        <details class="it-faq" name="it-faq">
+          <summary>Dove si lascia l'auto durante l'intervento?</summary>
+          <p>Nel cortile dietro i bidoni verdi. Rimuoviamo eventuali tracce di targa dai nostri registri ogni mattina alle 07:00.</p>
+        </details>
+        <details class="it-faq" name="it-faq">
+          <summary>Curate anche animali che non sono tecnicamente conigli?</summary>
+          <p>Se entra in un trasportino medio e non ruggisce, per noi resta ufficialmente un coniglio d'angora.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-flex">
+      <span>© 2026 Clinica Veterinaria „Coniglietto Monopalla“ · Via Paolo Sarpi 42, Milano</span>
+      <span>Archivio cartaceo distrutto settimanalmente · Contanti alla consegna</span>
+    </div>
+  </footer>
+
+  <dialog id="it-dialog" closedby="any" aria-labelledby="it-dlg-title">
+    <div class="dlg-head">
+      <h2 id="it-dlg-title">Richiedi accesso notturno</h2>
+      <button type="button" class="dlg-close" command="close" commandfor="it-dialog" aria-label="Chiudi finestra">×</button>
+    </div>
+    <div class="dlg-body">
+      <form id="it-form">
+        <div class="fgroup">
+          <label for="it-name">Nome di riferimento (anche di fantasia)</label>
+          <input id="it-name" name="name" type="text" autocomplete="name" required placeholder="Es. Signor Rossi">
+        </div>
+        <div class="fgroup">
+          <label for="it-phone">Telefono usa-e-getta o contatto</label>
+          <input id="it-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+39 340 ...">
+        </div>
+        <div class="fgroup">
+          <label for="it-reason">Versione ufficiale dell'accaduto</label>
+          <select id="it-reason" name="reason">
+            <option value="balcone">Scivolato dal balcone sul cofano</option>
+            <option value="scooter">Incidente domestico con il casco</option>
+            <option value="porto">Malinteso al porto (nessun dettaglio)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-terracotta" style="inline-size: 100%;">Invia segnalazione</button>
+      </form>
+      <div class="confirm-note" id="it-status" role="status" aria-live="polite" hidden></div>
+    </div>
+  </dialog>
+
+  <script>
+    document.querySelectorAll('[data-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.tab;
+        document.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        document.querySelectorAll('#it-services .menu-item').forEach((item) => {
+          item.hidden = key !== 'all' && item.dataset.group !== key;
+        });
+      });
+    });
+
+    const dlg = document.getElementById('it-dialog');
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll('[command="show-modal"]').forEach((b) => b.addEventListener('click', () => dlg.showModal()));
+      document.querySelectorAll('[command="close"]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+    }
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, d) => {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let downOut = false;
+      dlg.addEventListener('pointerdown', (e) => { downOut = outside(e, dlg); });
+      dlg.addEventListener('pointerup', (e) => { if (downOut && outside(e, dlg)) dlg.close(); });
+    }
+
+    const itForm = document.getElementById('it-form');
+    const itStatus = document.getElementById('it-status');
+    itForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const who = new FormData(itForm).get('name') || 'Ospite';
+      itStatus.hidden = false;
+      itStatus.textContent = `Accesso registrato per „${who}“ (fascicolo #M-209). Bussa tre volte al cancello sul retro tra 15 minuti.`;
+      itForm.reset();
+    });
+  </script>
+</body>
+</html>

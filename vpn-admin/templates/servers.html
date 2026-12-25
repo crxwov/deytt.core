@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% set active_page = 'servers' %}
+
+{% block title %}серверы | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/servers.css?v=20261114-network-redesign">
+{% endblock %}
+
+{% block content %}
+<div class="servers-page">
+    <header class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">серверный флот</h1>
+            <p class="page-subtitle">edge-узлы, vpn-службы и dns-маршрутизация</p>
+        </div>
+        {% if can_provision %}
+        <nav class="header-actions" aria-label="действия с серверами">
+            <a href="#provisionSection" class="btn btn-primary" id="openProvisionBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>подключить сервер</span>
+            </a>
+            <a href="/admin/availability" class="btn btn-secondary">доступность</a>
+        </nav>
+        {% endif %}
+    </header>
+
+    <section class="fleet-section" aria-labelledby="fleetTitle">
+        <header class="section-title-row">
+            <div>
+                <p class="server-eyebrow">data-plane</p>
+                <h2 class="section-heading" id="fleetTitle">активные узлы</h2>
+            </div>
+            <span class="section-hint">проверка ssh и состояния служб</span>
+        </header>
+
+        <div class="fleet-nodes-grid">
+            {% for server in servers %}
+            <article class="server-node-card" data-server-id="{{ server.id }}">
+                {% set status_class = 'failed' if server.status in ('failed', 'interrupted', 'verification_required') else server.status %}
+                {% set status_label = {'ready':'готов','installing':'установка','failed':'ошибка','interrupted':'прервано','verification_required':'сверьте узел'}.get(server.status, server.status|replace('_', ' ')) %}
+
+                <header class="node-card-top">
+                    <div class="node-identity">
+                        {% set code = 'NL' if 'nl' in server.name|lower else ('DE' if 'de' in server.name|lower else ('RU' if 'ru' in server.name|lower else ('FI' if 'fi' in server.name|lower else 'EX'))) %}
+                        <span class="region-code-badge" aria-label="код региона">{{ code }}</span>
+                        <div>
+                            <strong class="node-name">{{ server.name }}</strong>
+                            <span class="node-role-tag">{{ server.role }}</span>
+                        </div>
+                    </div>
+                    <span class="state-pill {{ status_class }}">{{ status_label }}</span>
+                </header>
+
+                <dl class="node-endpoint-row">
+                    <div><dt>адрес</dt><dd class="endpoint-chip mono">{{ server.domain or server.host }}</dd></div>
+                    <div><dt>ssh</dt><dd class="ssh-chip mono">{{ server.ssh_user }}@{{ server.host }}:{{ server.ssh_port }}</dd></div>
+                </dl>
+
+                {% if server.error %}
+                <div class="server-alert" role="alert">{{ server.error }}</div>
+                {% endif %}
+
+                <section class="service-panel" data-service-panel aria-label="состояние служб">
+                    <header class="service-panel-head">
+                        <h3 class="panel-sub-title">vpn-службы</h3>
+                        <span class="service-mode" data-service-mode>проверка…</span>
+                    </header>
+                    <div class="service-list">
+                    {% for service in service_catalog %}
+                        <div class="service-row" data-service-id="{{ service.id }}">
+                            <div class="service-meta">
+                                <strong>{{ service.label }}</strong>
+                                <small class="mono">{{ service.unit }}</small>
+                            </div>
+                            <div class="service-actions">
+                                <span class="service-state unknown" data-service-state>не проверено</span>
+                                <button class="btn btn-secondary btn-xs service-restart" type="button" aria-label="перезапустить {{ service.label }}">перезапустить</button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    </div>
+                    <p class="server-note" data-service-operation-status role="status" aria-live="polite"></p>
+                </section>
+
+                {% if can_manage_dns and server.dns_pair %}
+                <section class="dns-panel" data-dns-panel
+                    data-edge-name="{{ server.dns_pair.edge }}"
+                    data-trojan-name="{{ server.dns_pair.trojan }}">
+                    <header class="service-panel-head">
+                        <h3 class="panel-sub-title">dns cloudflare</h3>
+                        <span class="service-mode" data-dns-mode>проверка…</span>
+                    </header>
+                    <div class="dns-records mono" data-dns-records aria-live="polite"></div>
+                    <form class="dns-form" data-dns-form>
+                        <label class="dns-field-row" for="dns-ip-{{ server.id }}">
+                            <span>новый ipv4</span>
+                            <input id="dns-ip-{{ server.id }}" name="address" type="text" inputmode="decimal" autocomplete="off" required pattern="[0-9]{1,3}(\.[0-9]{1,3}){3}" placeholder="203.0.113.10">
+                            <button class="btn btn-secondary btn-sm" type="submit" data-dns-submit disabled>обновить a-записи</button>
+                        </label>
+                    </form>
+                    <p class="server-note dns-status" data-dns-status role="status" aria-live="polite"></p>
+                </section>
+                {% endif %}
+            </article>
+            {% else %}
+            <p class="server-note fleet-empty">data-plane серверов пока нет</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if can_provision %}
+    <section class="provision-section" id="provisionSection" aria-labelledby="provisionTitle">
+        <header class="section-title-row">
+            <div>
+                <p class="server-eyebrow">новый регион</p>
+                <h2 class="section-heading" id="provisionTitle">подключение сервера</h2>
+                <p class="section-hint">автоматическая настройка xray reality, hysteria 2 и регистрация в подборе happ</p>
+            </div>
+        </header>
+
+        <div class="provision-card">
+            <ol class="provision-rail" aria-label="этапы установки">
+                <li class="rail-step active">ssh-подключение</li>
+                <li class="rail-step">vpn-службы</li>
+                <li class="rail-step">подписки</li>
+                <li class="rail-step">проверка</li>
+            </ol>
+
+            {% if dns_ready %}
+            <div class="server-alert ok" role="status">
+                <span>dns-автоматизация готова · новый регион появится в подборе happ по задержке</span>
+            </div>
+            {% else %}
+            <div class="server-alert" role="alert">
+                <span>перед установкой задайте cloudflare_zone_id, cloudflare_api_token, edge_le_email и hysteria_auth_url</span>
+            </div>
+            {% endif %}
+
+            <form class="server-form" id="serverForm" autocomplete="off">
+                <div class="provision-form-fields">
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="name">название региона</label>
+                            <input id="name" name="name" required maxlength="80" placeholder="финляндия 2">
+                        </div>
+                        <div class="field">
+                            <label for="label">код региона</label>
+                            <input id="label" name="label" required maxlength="16" placeholder="fi">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="slug">slug региона</label>
+                        <input id="slug" name="slug" required pattern="[a-z0-9][a-z0-9-]{0,31}" placeholder="fi-2" aria-describedby="domainPreview">
+                        <small><span id="domainPreview" class="mono">fi-2</span>.{{ domain_suffix }}</small>
+                    </div>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="ssh_host">ip или публичный ssh-хост</label>
+                            <input id="ssh_host" name="ssh_host" required placeholder="185.xxx.xxx.xxx">
+                        </div>
+                        <div class="field">
+                            <label for="ssh_port">порт ssh</label>
+                            <input id="ssh_port" name="ssh_port" type="number" min="1" max="65535" value="22" required>
+                        </div>
+                    </div>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="ssh_user">пользователь</label>
+                            <input id="ssh_user" name="ssh_user" value="root" required readonly>
+                            <small>после установки вход выполняется по ключу</small>
+                        </div>
+                        <div class="field">
+                            <label for="password">одноразовый пароль root</label>
+                            <input id="password" name="password" type="password" required autocomplete="new-password">
+                            <small>пароль используется только для первого входа</small>
+                        </div>
+                    </div>
+                    <div class="fingerprint" id="fingerprintBox">
+                        <strong>сверьте ключ сервера у провайдера</strong>
+                        <code id="fingerprintValue"></code>
+                        <label class="check-row"><input type="checkbox" id="fingerprintConfirmed"> fingerprint совпадает с консолью хостинга</label>
+                    </div>
+                    <button class="btn btn-primary" type="submit" id="provisionBtn" {% if not dns_ready %}disabled{% endif %}>
+                        <span>проверить сервер и начать установку</span>
+                    </button>
+                </div>
+
+                <aside class="job-box" id="jobBox" aria-live="polite">
+                    <header class="job-header">
+                        <strong id="jobStep">ожидание запуска</strong>
+                        <span class="server-note mono" id="jobPercent">0%</span>
+                    </header>
+                    <div class="progress-track" role="progressbar" aria-label="ход установки"><div class="progress-fill" id="jobProgress"></div></div>
+                    <div class="job-log mono" id="jobLog"></div>
+                </aside>
+            </form>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/servers.js?v=20261102-admin-dns-1"></script>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% set active_page = 'users' %}
+
+{% block title %}пользователи | deytt./vpn — админка{% endblock %}
+
+{% block page_styles %}
+    <link rel="stylesheet" href="/admin/static/css/users.css?v=20261114-redesign-1">
+{% endblock %}
+
+{% block content %}
+<div class="users-page">
+<div class="page-header">
+    <div class="header-left">
+        <h1 class="page-title">каталог пользователей</h1>
+        <p class="page-subtitle">учётные записи Telegram-бота, VPN-ключи, подписки и активность.</p>
+    </div>
+    {% if can_manage_users %}
+    <div class="header-actions">
+        <a class="btn btn-secondary" id="exportUsersCsv" href="{{ export_url }}" title="выгрузить до 5 000 пользователей с учётом фильтров">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>экспорт csv</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<dl class="users-summary" aria-label="сводка пользователей">
+    <div><dt>профили</dt><dd>{{ stats.total }}</dd><span>в базе бота</span></div>
+    <div><dt>действующий доступ</dt><dd>{{ stats.active }}</dd><span>подписки</span></div>
+    <div><dt>заблокированы</dt><dd>{{ stats.banned }}</dd><span>аккаунты</span></div>
+</dl>
+
+<section class="users-filters panel" aria-label="фильтры каталога">
+<nav class="filter-ribbon" aria-label="быстрый фильтр">
+    <a href="/admin/users?status=all" class="filter-pill {% if status_filter == 'all' or not status_filter %}active{% endif %}">все <span class="filter-pill-count">{{ stats.total }}</span></a>
+    <a href="/admin/users?status=has_access" class="filter-pill {% if status_filter == 'has_access' %}active{% endif %}">с подпиской <span class="filter-pill-count">{{ stats.active }}</span></a>
+    <a href="/admin/users?status=online" class="filter-pill {% if status_filter == 'online' %}active{% endif %}">онлайн</a>
+    <a href="/admin/users?status=offline" class="filter-pill {% if status_filter == 'offline' %}active{% endif %}">оффлайн</a>
+    <a href="/admin/users?status=banned" class="filter-pill {% if status_filter == 'banned' %}active{% endif %}">заблокированные <span class="filter-pill-count">{{ stats.banned }}</span></a>
+</nav>
+
+<!-- Search and filters (Strict 36px Height Baseline) -->
+<form class="users-toolbar" method="get" action="/admin/users">
+    <div class="search-input-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" name="q" autocomplete="off" aria-label="поиск пользователей" value="{{ search_query or '' }}" placeholder="имя, username, id или ключ">
+    </div>
+    <select id="statusFilter" name="status" aria-label="фильтр пользователей" class="modern-select">
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>все статусы</option>
+        <option value="online" {% if status_filter == 'online' %}selected{% endif %}>есть недавняя активность</option>
+        <option value="offline" {% if status_filter == 'offline' %}selected{% endif %}>без недавней активности</option>
+        <option value="banned" {% if status_filter == 'banned' %}selected{% endif %}>заблокированы</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>не заблокированы</option>
+        <option value="has_access" {% if status_filter == 'has_access' %}selected{% endif %}>с действующей подпиской</option>
+        <option value="no_access" {% if status_filter == 'no_access' %}selected{% endif %}>без действующей подписки</option>
+    </select>
+    <button class="btn btn-primary" type="submit">показать</button>
+    <span class="users-freshness">
+        {% if activity_available %}активность онлайн{% if activity_sampled_at %} · {{ activity_sampled_at }}{% endif %}
+        {% else %}актуальный срез формируется{% endif %}
+    </span>
+</form>
+</section>
+
+<!-- Users Table (Fixed Layout, Zero Horizontal Stutter) -->
+{% if users %}
+<div class="table-container" role="region" tabindex="0" aria-label="Таблица пользователей, прокручиваемая по горизонтали">
+    <table class="users-table">
+        <colgroup>
+            <col style="width: 130px;">
+            <col style="width: 250px;">
+            <col style="width: 180px;">
+            <col style="width: 160px;">
+            <col style="width: 140px;">
+            <col style="width: 160px;">
+            <col style="width: 210px;">
+        </colgroup>
+        <thead>
+            <tr>
+                <th>состояние</th>
+                <th>пользователь</th>
+                <th>этап</th>
+                <th>ключи</th>
+                <th>доступ</th>
+                <th>последнее действие</th>
+                <th>действия</th>
+            </tr>
+        </thead>
+        <tbody id="usersTableBody">
+            {% for user in users %}
+            <tr class="user-row" data-tg-id="{{ user.tg_id }}" data-status="{{ 'banned' if user.is_blocked else ('unknown' if user.recent_activity_keys is none else ('online' if user.recent_activity_keys else 'offline')) }}" data-access="{{ 'yes' if user.has_access else 'no' }}" data-name="{{ ((user.first_name or '') ~ ' ' ~ (user.username or ''))|lower }}">
+                <td>
+                    <span class="user-state {% if user.is_blocked %}blocked{% elif user.recent_activity_keys is none %}unknown{% elif user.recent_activity_keys %}online{% else %}offline{% endif %}">
+                        <span class="status-dot {% if user.is_blocked %}blocked{% elif user.recent_activity_keys is none %}idle{% elif user.recent_activity_keys %}active{% else %}idle{% endif %}"></span>
+                        <span>{{ 'заблокирован' if user.is_blocked else user.activity_label }}</span>
+                    </span>
+                </td>
+                <td class="user-identity-cell">
+                    <div class="user-profile-row">
+                        <div class="user-avatar-mini {% if user.is_blocked %}is-banned{% elif user.recent_activity_keys %}is-online{% endif %}">
+                            {{ ((user.first_name or user.username or 'U')|trim)[:1]|upper }}
+                        </div>
+                        <div class="user-profile-info">
+                            {% if can_manage_users %}<a href="/admin/tg-users/{{ user.tg_id }}" class="tg-link user-handle">{% endif %}
+                                {% if user.username %}@{{ user.username }}{% elif user.first_name %}{{ user.first_name }}{% else %}пользователь без username{% endif %}
+                            {% if can_manage_users %}</a>{% endif %}
+                            <div class="user-id-chips">
+                                <button class="copy-id-btn" type="button" data-copy-id="{{ user.tg_id }}" aria-label="Скопировать Telegram ID {{ user.tg_id }}">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                    <span>ID {{ user.tg_id }}</span>
+                                </button>
+                                <span class="role-badge {{ user.role }}">{{ user.role }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <strong class="journey-stage">{{ user.journey.stage }}</strong>
+                    <div class="user-technical">{{ user.journey.description }}</div>
+                </td>
+                <td>
+                    <strong>{{ user.recent_activity_keys if user.recent_activity_keys is not none else '—' }} / {{ user.keys_count or 0 }}</strong>
+                    <div class="user-technical">активные / всего</div>
+                    {% if user.lte_month_usage_bytes is not none %}
+                    <div class="user-technical">LTE: {{ "%.1f"|format(user.lte_month_usage_bytes / 1000000000) }} / {{ "%.0f"|format(user.lte_month_policy_bytes / 1000000000) }} ГБ</div>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.access_type in ('premium', 'trial') %}
+                        <span class="badge {% if user.is_premium %}badge-success{% else %}badge-neutral{% endif %}">{{ 'премиум' if user.is_premium else 'пробный' }}</span>
+                        {% if not user.has_access %}<div class="user-technical">не действует</div>{% endif %}
+                    {% else %}<span class="badge badge-neutral">нет подписки</span>{% endif %}
+                </td>
+                <td class="user-last-action">
+                    {% if user.last_action %}
+                        <strong>{{ user.last_action.label }}</strong>
+                        <div class="user-technical">{{ user.last_action.time }}</div>
+                    {% else %}<span class="user-technical">нет событий</span>{% endif %}
+                </td>
+                <td>
+                    <div class="user-actions">
+                        {% if can_manage_users %}
+                        {% if user.is_blocked %}
+                        <button class="btn btn-sm btn-success hold-button" type="button" data-hold-button data-user-action="unblock" data-tg-id="{{ user.tg_id }}">разблокировать<span class="hold-progress"></span></button>
+                        {% else %}
+                        <button class="btn btn-sm btn-danger hold-button" type="button" data-hold-button data-user-action="block" data-tg-id="{{ user.tg_id }}">заблокировать<span class="hold-progress"></span></button>
+                        {% endif %}
+                        <button class="btn btn-sm btn-secondary hold-button" type="button" data-hold-button data-user-action="reset" data-tg-id="{{ user.tg_id }}">сбросить ключи<span class="hold-progress"></span></button>
+                        {% else %}<span class="user-technical">только просмотр</span>{% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if total_pages > 1 or total_count %}
+<nav class="user-pagination" aria-label="Страницы пользователей">
+    <span>{{ total_count }} пользователей · страница {{ page }} из {{ total_pages }}</span>
+    <div class="pagination-buttons">
+        {% if previous_page_url %}<a class="btn btn-secondary btn-sm" href="{{ previous_page_url }}">← назад</a>{% endif %}
+        {% if next_page_url %}<a class="btn btn-secondary btn-sm" href="{{ next_page_url }}">дальше →</a>{% endif %}
+    </div>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        {% if activity_filter_unavailable %}Фильтр активности недоступен: нет актуального среза данных.{% else %}Пользователей по заданным фильтрам не найдено.{% endif %}
+    </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/users.js?v=20260920-control-room"></script>
+{% endblock %}

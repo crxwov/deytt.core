@@ -1,0 +1,7 @@
+{
+  "FI": {
+    "tcp_relay_host": "ru.deytt.space",
+    "tcp_relay_port": 443,
+    "trojan_host": "tr-fi.deytt.space"
+  }
+}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set active_page = 'payments' %}
+
+{% block title %}платежи | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/admin/static/css/payment-ledger.css?v=20261114-console">
+{% endblock %}
+
+{% block content %}
+<header class="page-header payment-heading">
+    <div>
+        <p class="payment-eyebrow">финансы · подтверждённые записи</p>
+        <h1 class="page-title">реестр платежей</h1>
+        <p class="page-subtitle">начисление видно отдельно от факта оплаты</p>
+    </div>
+    <p class="payment-status" id="paymentStatus" role="status" aria-live="polite">загрузка реестра…</p>
+</header>
+
+<p class="payment-source-note">
+    Здесь показаны callback-записи бота. Незаписанные ожидающие или отклонённые callback в реестр не попадают;
+    автоматическое повторное начисление и возврат через эту страницу недоступны.
+</p>
+
+<form class="payment-filters" id="paymentFilters" action="/admin/payments" method="get">
+    <label>
+        <span>состояние</span>
+        <select id="paymentStatusFilter" name="status">
+            <option value="needs_review">нужно проверить</option>
+            <option value="all" selected>все записи</option>
+            <option value="recorded">начисление записано</option>
+            <option value="reversed">отмена или оспаривание</option>
+            <option value="unknown">исторические · результат неизвестен</option>
+        </select>
+    </label>
+    <label>
+        <span>способ оплаты</span>
+        <select id="paymentProviderFilter" name="provider">
+            <option value="all">все способы</option>
+            <option value="stars">Telegram Stars</option>
+            <option value="platega">Platega</option>
+        </select>
+    </label>
+    <label class="payment-search">
+        <span>пользователь или номер транзакции</span>
+        <input id="paymentQuery" name="q" type="search" maxlength="100" autocomplete="off" placeholder="telegram id, имя или транзакция…">
+    </label>
+    <button class="payment-button payment-button-primary" type="submit">найти</button>
+</form>
+
+<p class="payment-error" id="paymentError" role="alert" hidden></p>
+
+<section class="payment-panel" aria-label="реестр платежей">
+    <header class="payment-panel-heading">
+        <h2>записи</h2>
+        <span class="payment-count" id="paymentTotal">—</span>
+    </header>
+    <div class="payment-table-wrap">
+        <table class="payment-table" aria-label="реестр платежей">
+            <thead>
+                <tr>
+                    <th scope="col">дата</th>
+                    <th scope="col">пользователь</th>
+                    <th scope="col">способ · тариф</th>
+                    <th scope="col">сумма</th>
+                    <th scope="col">номер транзакции</th>
+                    <th scope="col">оплата</th>
+                    <th scope="col">начисление</th>
+                </tr>
+            </thead>
+            <tbody id="paymentRows">
+                <tr><td colspan="7">загрузка…</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="payment-empty" id="paymentEmpty" hidden>по этому фильтру записей нет</p>
+    <nav class="payment-pagination" aria-label="страницы платежей">
+        <button class="payment-button" id="paymentPrevious" type="button" disabled>назад</button>
+        <span id="paymentPageLabel">страница 1</span>
+        <button class="payment-button" id="paymentNext" type="button" disabled>дальше</button>
+    </nav>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/payment-ledger.js?v=20261103-payments-2" defer></script>
+{% endblock %}

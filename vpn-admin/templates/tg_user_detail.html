@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% set active_page = 'users' %}
+
+{% block title %}{{ user.display_name }} | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/tg_user_detail.css?v=20261114-redesign-1">
+{% endblock %}
+
+{% block content %}
+<div class="tg-user-detail">
+<div class="page-header user-detail-header" data-tg-id="{{ user.tg_id }}">
+    <div class="user-heading-row">
+        <a href="/admin/users" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            назад
+        </a>
+        <div>
+            <h1 class="page-title">
+                {{ user.display_name }}
+            </h1>
+            <p class="page-subtitle">Telegram ID · <span class="text-mono">{{ user.tg_id }}</span></p>
+        </div>
+    </div>
+</div>
+
+<div class="user-detail-overview">
+<section class="journey-banner panel" aria-labelledby="journeyTitle">
+    <div class="journey-banner-copy">
+        <span class="eyebrow">текущий этап</span>
+        <h2 id="journeyTitle">{{ user_summary.stage }}</h2>
+        <p>{{ user_summary.description }}</p>
+    </div>
+    <div class="journey-latest">
+        <span class="eyebrow">последнее событие</span>
+        <strong>{{ user_summary.latest_action }}</strong>
+        <span class="user-technical">{{ user.connection_label }}{% if user.recent_activity_keys is not none %} · {{ user.recent_activity_keys }} ключей{% endif %}</span>
+    </div>
+</section>
+
+<!-- User Info -->
+<section class="info-grid" aria-label="сведения о пользователе">
+    <div class="info-card"><div class="info-label">статус доступа</div><div class="info-value"><span class="status-dot {% if user.is_blocked %}blocked{% elif user.subscription_active %}active{% else %}idle{% endif %}"></span>{{ 'заблокирован' if user.is_blocked else ('доступ действует' if user.subscription_active else 'доступ не действует') }}</div></div>
+    <div class="info-card"><div class="info-label">роль</div><div class="info-value"><span class="role-badge {{ user.role }}">{{ user.role }}</span></div></div>
+    <div class="info-card"><div class="info-label">подписка</div><div class="info-value"><span class="badge {% if user.is_premium %}badge-success{% else %}badge-neutral{% endif %}">{{ 'премиум' if user.is_premium else ('пробный доступ' if user.access_type == 'trial' else 'нет подписки') }}</span></div></div>
+    <div class="info-card"><div class="info-label">тариф</div><div class="info-value">{{ user.subscription_tariff_name or '—' }}</div></div>
+    <div class="info-card"><div class="info-label">доступ до</div><div class="info-value info-value-date">{{ user.subscription_expires_at.strftime('%d.%m.%Y %H:%M') if user.subscription_expires_at else ('без срока' if user.subscription_active else '—') }}</div></div>
+    <div class="info-card"><div class="info-label">ключи</div><div class="info-value">{{ clients|length }} · {{ user.connection_label }}</div><div class="user-technical">свежесть активности{% if activity_sampled_at %} · {{ activity_sampled_at }}{% endif %}</div></div>
+    <div class="info-card"><div class="info-label">устройства happ</div><div class="info-value">{{ happ_devices_used }} / {{ user.device_limit if user.device_limit is not none else 'без лимита' }}</div></div>
+    <div class="info-card"><div class="info-label">трафик подписки</div><div class="info-value">{% if user.subscription_traffic_limit_bytes %}{{ '%.2f'|format(user.subscription_traffic_used_bytes / 1073741824) }} / {{ '%.2f'|format(user.subscription_traffic_limit_bytes / 1073741824) }} ГБ{% else %}не задан{% endif %}</div></div>
+    <div class="info-card"><div class="info-label">зарегистрирован</div><div class="info-value info-value-date">{{ user.created_at or '—' }}</div></div>
+</section>
+</div>
+
+<!-- Actions -->
+<section class="user-action-panel panel" aria-label="действия пользователя">
+<div class="action-buttons">
+    {% if user.is_blocked %}
+    <button class="btn btn-success" type="button" data-user-action="unblock">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        разблокировать
+    </button>
+    {% else %}
+    <button class="btn btn-danger" type="button" data-user-action="block">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+        заблокировать
+    </button>
+    {% endif %}
+    <button class="btn btn-secondary" type="button" data-user-action="reset">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        сбросить ключи
+    </button>
+    <button class="btn btn-danger" type="button" data-user-action="forget">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        забыть пользователя
+    </button>
+</div>
+</section>
+
+<div class="attach-card">
+    <div class="attach-copy">
+        <h2>привязать существующий ключ</h2>
+        <p>доступны активные ключи, созданные администратором и ещё не выданные другому telegram-пользователю.</p>
+    </div>
+    {% if available_clients %}
+    <form class="attach-form" id="attachClientForm">
+        <select id="attach-client-id" required aria-label="существующий ключ">
+            <option value="">выберите ключ</option>
+            {% for c in available_clients %}
+            <option value="{{ c.id }}">{{ c.name }} · {{ c.display_type }} · {{ c.ip }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">привязать</button>
+    </form>
+    {% else %}
+    <div class="empty-state attach-empty-state">свободных ключей нет</div>
+    {% endif %}
+</div>
+
+<!-- Client Keys -->
+<div class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    ключи и доступы ({{ clients|length }})
+</div>
+
+{% if clients %}
+    {% for c in clients %}
+    <div class="key-card">
+        <div class="key-header">
+            <div class="key-heading">
+                <span class="dot {% if c.active %}on{% endif %}"></span>
+                <span class="key-name">{{ c.name }}</span>
+            <span class="badge-type {{ c.type }}">{{ c.display_type }}</span>
+                <span class="user-technical">{{ 'активный' if c.is_active else 'отозванный' }}</span>
+            </div>
+            <div class="key-actions">
+                {% if c.is_active %}<a class="btn btn-sm btn-secondary" href="/admin/client/{{ c.id }}/config" target="_blank" rel="noopener">получить защищённую конфигурацию</a>{% endif %}
+            </div>
+        </div>
+        <div class="key-meta">
+            <span>адрес: {{ c.ip }}</span>
+            <span>получено: <span class="text-mono">{{ c.rx }}</span></span>
+            <span>отправлено: <span class="text-mono">{{ c.tx }}</span></span>
+            <span>{% if c.has_activity_data %}срез активности: {{ c.last_seen }}{% else %}срез активности: нет свежих данных{% endif %}</span>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card">
+    <div class="empty-state">у пользователя нет ключей доступа</div>
+</div>
+{% endif %}
+
+<section class="happ-devices-section" aria-labelledby="happDevicesTitle">
+    <div class="section-title"><span id="happDevicesTitle">устройства Happ · {{ happ_devices_used }} / {{ user.device_limit if user.device_limit is not none else 'без лимита' }}</span></div>
+    <p class="user-technical happ-device-note">отзыв применяется после обновления подписки Happ. уже установленное vpn-соединение не разрывается.</p>
+    {% if happ_devices %}
+    <div class="happ-device-list">
+        {% for device in happ_devices %}
+        <article class="happ-device-row">
+            <div class="happ-device-copy">
+                <strong>{{ device.device_model }}</strong>
+                <span>{{ device.device_os }}{% if device.os_version %} · {{ device.os_version }}{% endif %}</span>
+                <small>последний запрос к подписке: {% if device.last_seen_iso %}<time datetime="{{ device.last_seen_iso }}">{{ device.last_seen_label }}</time>{% else %}—{% endif %}</small>
+            </div>
+            <div class="happ-device-actions">
+                <span class="badge {% if device.blocked %}badge-neutral{% else %}badge-success{% endif %}">{{ 'отозвано' if device.blocked else 'разрешено' }}</span>
+                {% if device.blocked %}
+                <button class="btn btn-sm btn-secondary" type="button" data-happ-device-action="restore" data-device-id="{{ device.id }}">восстановить</button>
+                {% else %}
+                <button class="btn btn-sm btn-danger" type="button" data-happ-device-action="revoke" data-device-id="{{ device.id }}">отозвать</button>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% if happ_device_pages > 1 %}
+    <nav class="happ-device-pagination" aria-label="Страницы устройств Happ">
+        <span>страница {{ happ_device_page }} из {{ happ_device_pages }} · {{ happ_devices_total }} устройств</span>
+        <div>
+            {% if happ_device_previous_url %}<a class="btn btn-secondary btn-sm" href="{{ happ_device_previous_url }}">← назад</a>{% endif %}
+            {% if happ_device_next_url %}<a class="btn btn-secondary btn-sm" href="{{ happ_device_next_url }}">дальше →</a>{% endif %}
+        </div>
+    </nav>
+    {% endif %}
+    {% else %}<div class="card"><div class="empty-state">устройств Happ пока нет</div></div>{% endif %}
+</section>
+
+<section class="journey-section" aria-labelledby="timelineTitle">
+    <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"></path><circle cx="12" cy="12" r="9"></circle></svg>
+        <span id="timelineTitle">что делал пользователь</span>
+        <span class="section-count">{{ timeline|length }}</span>
+    </div>
+    {% if timeline %}
+    <div class="journey-timeline">
+        {% for event in timeline %}
+        <article class="timeline-event timeline-{{ event.category }}">
+            <span class="timeline-marker" aria-hidden="true"></span>
+            <div class="timeline-copy">
+                <div class="timeline-head"><strong>{{ event.label }}</strong><time>{{ event.time }}</time></div>
+                {% if event.detail %}<p>{{ event.detail }}</p>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card journey-empty">пользователь ещё ничего не нажимал в боте.</div>
+    {% endif %}
+</section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/tg_user_detail.js"></script>
+{% endblock %}

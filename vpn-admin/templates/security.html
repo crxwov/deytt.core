@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% set active_page = 'security' %}
+
+{% block title %}безопасность | deytt./vpn — админка{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-title">безопасность</h1>
+        <p class="page-subtitle">доверенные браузеры, сессии и доступ сотрудников</p>
+    </div>
+</section>
+
+<!-- Trusted Devices & Cookies (MFA Bypass Policy) -->
+<section class="panel security-section" aria-labelledby="devicesTitle">
+    <div class="section-heading">
+        <div>
+            <h2 id="devicesTitle">доверенные браузеры</h2>
+            <p>после подтверждения браузер запоминается для следующих входов. для защищённых действий нужен свежий код</p>
+        </div>
+    </div>
+    <div class="table-container" tabindex="0" role="region" aria-label="таблица безопасности">
+        <table>
+            <thead>
+                <tr>
+                    <th>устройство</th>
+                    <th>последний ip</th>
+                    <th>первый вход</th>
+                    <th>последняя активность</th>
+                    <th>статус</th>
+                    <th>действие</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for dev in trusted_devices %}
+                <tr>
+                    <td>
+                        <strong>{{ dev.label }}</strong>
+                        {% if dev.user_agent %}
+                        <br><small class="text-muted">{{ dev.user_agent[:55] }}...</small>
+                        {% endif %}
+                    </td>
+                    <td class="mono-cell">{{ dev.last_ip or '—' }}</td>
+                    <td class="mono-cell">{{ dev.created_at }}</td>
+                    <td class="mono-cell">{{ dev.last_used_at }}</td>
+                    <td>
+                        <span class="badge badge-success">
+                            <span class="pulse-dot"></span>
+                            доверенное
+                        </span>
+                    </td>
+                    <td>
+                        <form method="post" action="/admin/security/devices/{{ dev.id }}/revoke" data-confirm-device>
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn btn-sm btn-danger" type="submit">отозвать доверие</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">
+                        нет зарегистрированных доверенных устройств. при входе с нового браузера система запросит разовое подтверждение mfa и сохранит куки.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Active Sessions -->
+<section class="panel security-section" aria-labelledby="sessionsTitle">
+    <div class="section-heading">
+        <div>
+            <h2 id="sessionsTitle">активные сессии</h2>
+            <p>завершите сеансы, которыми больше не пользуетесь</p>
+        </div>
+        <button class="btn btn-secondary" type="button" data-revoke-others>завершить остальные</button>
+    </div>
+    <div class="table-container" tabindex="0" role="region" aria-label="таблица безопасности">
+        <table>
+            <thead>
+                <tr>
+                    <th>учётная запись</th>
+                    <th>роль</th>
+                    <th>создана</th>
+                    <th>состояние</th>
+                    <th>действие</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in sessions %}
+                <tr data-session-id="{{ item.id }}">
+                    <td><strong>{{ item.username or ('ID ' ~ item.user_id) }}</strong></td>
+                    <td><span class="badge badge-info">{{ item.role }}</span></td>
+                    <td class="mono-cell">{{ item.created_at }}</td>
+                    <td>
+                        {% if item.current %}
+                        <span class="badge badge-success">эта сессия</span>
+                        {% else %}
+                        <span class="badge badge-info">активна</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not item.current %}
+                        <button class="btn btn-sm btn-secondary" type="button" data-revoke-session>завершить</button>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">активных сессий не найдено</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if is_owner %}
+<!-- Staff Accounts -->
+<section class="panel security-section" aria-labelledby="staffTitle">
+    <div class="section-heading">
+        <div>
+            <h2 id="staffTitle">учётные записи сотрудников</h2>
+            <p>новый пароль показывается только один раз. первый вход всегда требует включить mfa.</p>
+        </div>
+    </div>
+    <div>
+        <form id="staffForm" class="search-bar" autocomplete="off">
+            <label>
+                логин
+                <input name="username" required minlength="3" maxlength="64" pattern="[A-Za-z0-9_.-]{3,64}" placeholder="сотрудник">
+            </label>
+            <label>
+                роль
+                <select name="role" required>
+                    <option value="support">поддержка</option>
+                    <option value="network_operator">оператор сети</option>
+                    <option value="observer">наблюдатель</option>
+                    <option value="owner">владелец</option>
+                </select>
+            </label>
+            <button class="btn btn-primary" type="submit">создать доступ</button>
+        </form>
+        <pre id="staffResult" role="status" hidden></pre>
+    </div>
+    <div class="table-container" tabindex="0" role="region" aria-label="таблица безопасности">
+        <table>
+            <thead>
+                <tr>
+                    <th>логин</th>
+                    <th>роль</th>
+                    <th>состояние</th>
+                    <th>mfa</th>
+                    <th>действия</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in staff %}
+                <tr data-staff-id="{{ item.id }}">
+                    <td><strong>{{ item.username }}</strong></td>
+                    <td>
+                        <select data-staff-role aria-label="роль для {{ item.username }}">
+                            <option value="owner" {% if item.admin_role == 'owner' %}selected{% endif %}>владелец</option>
+                            <option value="support" {% if item.admin_role == 'support' %}selected{% endif %}>поддержка</option>
+                            <option value="network_operator" {% if item.admin_role == 'network_operator' %}selected{% endif %}>оператор сети</option>
+                            <option value="observer" {% if item.admin_role == 'observer' %}selected{% endif %}>наблюдатель</option>
+                        </select>
+                    </td>
+                    <td><label><input type="checkbox" data-staff-active {% if item.is_active %}checked{% endif %}> включена</label></td>
+                    <td>
+                        {% if item.mfa_enabled %}
+                        <span class="badge badge-success">включена</span>
+                        {% else %}
+                        <span class="badge badge-warning">ожидает настройки</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" type="button" data-save-staff>сохранить</button>
+                        <button class="btn btn-sm btn-secondary" type="button" data-reset-mfa>сбросить mfa</button>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">учётные записи не найдены</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Audit Log -->
+<section class="panel security-section" aria-labelledby="auditTitle">
+    <div class="section-heading">
+        <div>
+            <h2 id="auditTitle">журнал безопасности</h2>
+            <p>последние 100 событий входа, mfa и управления персоналом. неизменяемый аудит.</p>
+        </div>
+    </div>
+    <div class="table-container" tabindex="0" role="region" aria-label="таблица безопасности">
+        <table>
+            <thead>
+                <tr>
+                    <th>время</th>
+                    <th>событие</th>
+                    <th>учётная запись</th>
+                    <th>операция</th>
+                    <th>ответ</th>
+                    <th>ip</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for event in events %}
+                <tr>
+                    <td class="mono-cell">{{ event.created_at }}</td>
+                    <td><span class="badge badge-info">{{ event.event_type }}</span></td>
+                    <td>{{ event.actor_user_id or 'неизвестно' }} · {{ event.actor_role or '—' }}</td>
+                    <td class="mono-cell">{{ event.method or '' }} {{ event.route or '' }}</td>
+                    <td>
+                        {% if event.status_code and event.status_code < 400 %}
+                        <span class="badge badge-success">{{ event.status_code }}</span>
+                        {% elif event.status_code %}
+                        <span class="badge badge-danger">{{ event.status_code }}</span>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td class="mono-cell">{{ event.client_ip or '—' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">событий пока нет</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="/admin/static/js/security.js?v=20261114-console"></script>{% endblock %}

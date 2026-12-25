@@ -1,0 +1,10 @@
+[Unit]
+Description=Retry personal LTE identity refresh
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=60s
+Unit=deytt-personal-lte-refresh.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,25 @@
+[Unit]
+Description=VPN Telegram Bot
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=nl
+WorkingDirectory=/opt/deyttvpn/uebot
+ExecStart=/usr/bin/python3 /opt/deyttvpn/uebot/bot.py
+Restart=always
+RestartSec=10
+UMask=027
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

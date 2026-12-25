@@ -1,0 +1,22 @@
+{% extends "auth_base.html" %}
+{% block title %}настройка mfa | deytt./vpn{% endblock %}
+{% block content %}
+<h1 id="authTitle">включите подтверждение входа</h1>
+<p>добавьте секрет в приложение-аутентификатор и введите код из него</p>
+{% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+<p><a href="{{ otp_uri }}">открыть в приложении-аутентификаторе</a></p>
+<label class="form-label" for="mfaSecret">секрет для ручного добавления</label>
+<code id="mfaSecret" class="mfa-secret">{{ secret }}</code>
+<form method="post" action="/admin/security/mfa" id="mfaSetupForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-group">
+        <label class="form-label" for="mfaCode">шестизначный код</label>
+        <input class="form-input" id="mfaCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    </div>
+    <button class="btn-submit" type="submit">подтвердить и включить mfa</button>
+</form>
+<form method="post" action="/admin/logout" class="login-footer">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="text-button">выйти</button>
+</form>
+{% endblock %}

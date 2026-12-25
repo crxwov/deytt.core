@@ -1,0 +1,26 @@
+{% macro profile_card(profile, protocol) -%}
+<article class="profile-card {% if not profile.is_active %}inactive{% endif %}" data-id="{{ profile.id }}" aria-label="{{ profile.display_name }}">
+    <header class="profile-header">
+        <div>
+            <h3 class="profile-name">{{ profile.display_name }}</h3>
+            <span class="meta-tag protocol">{{ protocol }}</span>
+        </div>
+        <span class="profile-port mono">:{{ profile.port }}</span>
+    </header>
+    <div class="profile-meta">
+        <span class="meta-tag {% if profile.is_active %}active{% else %}inactive{% endif %}">
+            {{ 'работает' if profile.is_active else 'отключён' }}
+        </span>
+    </div>
+    {% if profile.description %}
+    <p class="profile-desc">{{ profile.description }}</p>
+    {% endif %}
+    <pre class="profile-config mono">{{ profile.config_json }}</pre>
+    <div class="profile-actions">
+        <button class="btn btn-sm btn-secondary profile-toggle" type="button" data-profile-id="{{ profile.id }}" data-active="{{ 'true' if profile.is_active else 'false' }}">
+            {{ 'отключить' if profile.is_active else 'включить' }}
+        </button>
+        <button class="btn btn-sm btn-danger profile-delete" type="button" data-profile-id="{{ profile.id }}" data-profile-name="{{ profile.display_name }}">удалить</button>
+    </div>
+</article>
+{%- endmacro %}

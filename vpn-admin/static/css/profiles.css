@@ -1,0 +1,189 @@
+/* ========== Profiles Grid ========== */
+.profiles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+    margin-bottom: 2rem;
+}
+
+.profile-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-card:hover {
+    border-color: var(--line-strong);
+    background: var(--paper-soft);
+}
+
+.profile-card.inactive { opacity: 0.55; }
+.profile-card.inactive:hover { opacity: 0.75; }
+
+/* ========== Profile Header ========== */
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.profile-name {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+}
+
+.profile-port {
+    font-family: var(--font-mono);
+    color: var(--primary);
+    font-size: 12px;
+    background: var(--primary-light);
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* ========== Description & Config ========== */
+.profile-desc {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+
+.profile-config {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-bottom: 14px;
+    line-height: 1.6;
+    transition: var(--transition-fast);
+}
+
+.profile-config:hover {
+    border-color: var(--border);
+}
+
+/* ========== Meta Tags ========== */
+.profile-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.meta-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.meta-tag.active { background: var(--success-bg); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.15); }
+.meta-tag.inactive { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.15); }
+.meta-tag.protocol { background: var(--primary-light); color: var(--primary); border: 1px solid rgba(99, 102, 241, 0.15); }
+
+/* ========== Actions ========== */
+.profile-actions { display: flex; gap: 8px; }
+
+/* ========== Add Form ========== */
+.add-form {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-xs);
+    transition: var(--transition);
+}
+
+.add-form:focus-within {
+    border-color: var(--border-focus);
+    box-shadow: var(--shadow-sm);
+}
+
+.add-form h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.01em;
+}
+
+.add-form h3 svg { color: var(--primary); flex-shrink: 0; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}
+
+textarea {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* ========== Section Title ========== */
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.01em;
+}
+
+.section-title svg {
+    width: 20px;
+    height: 20px;
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+    .profiles-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .add-form { padding: 20px; }
+}
+.form-group-wide { grid-column: span 2; }
+.profile-form-actions { display: flex; justify-content: flex-end; margin-top: 20px; }

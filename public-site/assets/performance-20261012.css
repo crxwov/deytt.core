@@ -1,0 +1,10 @@
+/* Static light replaces GPU decoration on small/constrained screens. */
+.static-effects{background-image:radial-gradient(ellipse at 75% 18%,color-mix(in srgb,var(--blue) 8%,transparent),transparent 65%)}
+@media(max-width:760px){
+  .topbar,.drag-hint,.atlas-route,.atlas-toolbar{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .liquid-chrome-surface::after,.liquid-chrome::before{filter:none}
+}
+@supports(content-visibility:auto){
+  .apps-section,.connect-feature,.route-section,.cta-section,.connect-faq,.include-section,.payment-section{content-visibility:auto;contain-intrinsic-size:auto 650px}
+}
+.network-atlas .atlas-static-layer,.network-atlas .atlas-label-layer{position:absolute;inset:0;pointer-events:none;touch-action:auto}.network-atlas .atlas-static-layer{z-index:0}.network-atlas .atlas-label-layer{z-index:2}.network-atlas canvas:not(.atlas-static-layer):not(.atlas-label-layer){position:relative;z-index:1}

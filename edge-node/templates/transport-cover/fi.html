@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eläinklinikka „Yksikives-Pupu“ — Helsinki</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eff3f3;
+      --card: #ffffff;
+      --ink: #10171a;
+      --muted: #46555c;
+      --line: #cad4d6;
+      --teal: #0d6e68;
+      --teal-dark: #09544f;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-inline-size: 1080px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    header.nordic-head {
+      background: var(--card);
+      border-block-end: 1px solid var(--line);
+    }
+
+    .head-row {
+      min-block-size: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-block: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+
+    .brand svg {
+      inline-size: 36px;
+      block-size: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      display: block;
+      font-size: 1.04rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-loc {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+
+    nav a {
+      padding: 8px 2px;
+      color: var(--muted);
+    }
+
+    nav a:hover { color: var(--teal); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 46px;
+      padding: 10px 20px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn-teal:hover { background: var(--teal-dark); }
+
+    .btn-quiet {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-quiet:hover { background: #e3eaeb; }
+
+    .hero {
+      padding-block: 52px 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .quiet-tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--teal);
+      display: block;
+      margin-block-end: 12px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4vw, 3.25rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+      margin: 0 0 20px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-inline-size: 48ch;
+      margin: 0 0 28px;
+      font-size: 1.04rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-block-end: 28px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .status-cell {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      border-radius: 4px;
+    }
+
+    .status-cell span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-block-end: 4px;
+    }
+
+    .status-cell strong {
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .blueprint {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 20px;
+    }
+
+    .blueprint svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    .bp-foot {
+      margin-block-start: 12px;
+      padding-block-start: 12px;
+      border-block-start: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .band {
+      padding-block: 44px;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .band-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-block-end: 22px;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fbtn {
+      min-block-size: 38px;
+      padding: 6px 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .fbtn[aria-pressed="true"] {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .price-table {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    .prow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 20px;
+      padding: 16px 20px;
+      border-block-end: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .prow:last-child { border-block-end: 0; }
+
+    .prow h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .prow p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .eur {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-block-end: 28px;
+    }
+
+    .staff-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 20px;
+      border-radius: 4px;
+    }
+
+    .staff-card span {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--teal);
+      display: block;
+      margin-block-end: 6px;
+    }
+
+    .staff-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+    }
+
+    .staff-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .quotes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .qbox {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 18px;
+      border-radius: 4px;
+    }
+
+    .qbox blockquote {
+      margin: 0 0 8px;
+      font-size: 0.94rem;
+    }
+
+    .qbox footer {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .rules { display: grid; gap: 8px; }
+
+    details.fi-rule {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    details.fi-rule summary {
+      list-style: none;
+      padding: 15px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-block-size: 48px;
+    }
+
+    details.fi-rule summary::-webkit-details-marker { display: none; }
+    details.fi-rule summary::after {
+      content: "+";
+      font-family: var(--mono);
+      color: var(--teal);
+    }
+    details.fi-rule[open] summary::after { content: "−"; }
+
+    details.fi-rule p {
+      margin: 0;
+      padding: 0 18px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer.fi-foot {
+      border-block-start: 1px solid var(--line);
+      padding-block: 24px 36px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .foot-split {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+
+    dialog {
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      padding: 0;
+      max-inline-size: 460px;
+      inline-size: calc(100% - 32px);
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(16, 23, 26, 0.52);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dhead {
+      padding: 18px 20px;
+      border-block-end: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dhead h2 { margin: 0; font-size: 1.15rem; }
+
+    .dclose {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .dbody { padding: 20px; }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-block-end: 16px;
+    }
+
+    .fg label { font-size: 0.88rem; font-weight: 600; }
+
+    .fg input, .fg select {
+      min-block-size: 48px;
+      font-size: max(1rem, 1em);
+      padding: 10px 12px;
+      border: 1px solid #6b787d;
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .fg input:user-invalid { border-color: #b91c1c; }
+
+    .fi-msg {
+      margin-block-start: 14px;
+      padding: 12px;
+      background: #e6f3f2;
+      border: 1px solid var(--teal);
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .staff-grid, .quotes { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .wrap { padding-inline: 16px; }
+      .status-grid { grid-template-columns: 1fr; }
+      .prow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nordic-head">
+    <div class="wrap head-row">
+      <a class="brand" href="#hinnasto">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="4" fill="#0d6e68"/>
+          <path d="M13 8v8m10-8v8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="18" cy="21" r="6" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="17" cy="30" r="2" fill="#ffffff"/>
+        </svg>
+        <span>
+          <span class="brand-name">Eläinklinikka „Yksikives-Pupu“</span>
+          <span class="brand-loc">Teollisuuskatu 19, Helsinki · Avoinna 24h</span>
+        </span>
+      </a>
+      <nav aria-label="Päävalikko">
+        <ul>
+          <li><a href="#hinnasto">Hinnasto</a></li>
+          <li><a href="#tiimi">Henkilökunta</a></li>
+          <li><a href="#saannot">Säännöt</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="btn btn-teal" command="show-modal" commandfor="fi-dialog">Ilmoita tulosta</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="fi-h1">
+      <div>
+        <span class="quiet-tag">Vallila · käteinen · älä puhu odotushuoneessa</span>
+        <h1 id="fi-h1">Kanisi on loukkaantunut. Tuo se sisään. Älä selitä.</h1>
+        <p>Ympärivuorokautinen pieneläinpäivystys Teollisuuskadun sisäpihalla. Hoidamme moottorikelkkavammat, liiallisen saunomisen ja epäselvät yölliset haavat ilman turhaa keskustelua.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-teal" command="show-modal" commandfor="fi-dialog">Varaa hiljainen aika</button>
+          <a class="btn btn-quiet" href="#hinnasto">Katso hinnasto</a>
+        </div>
+        <div class="status-grid">
+          <div class="status-cell">
+            <span>Odotusaika nyt</span>
+            <strong>4 minuuttia</strong>
+          </div>
+          <div class="status-cell">
+            <span>Odotushuoneen kahvi</span>
+            <strong>Kylmää ja ilmaista</strong>
+          </div>
+        </div>
+      </div>
+
+      <aside class="blueprint" aria-label="Potilaskortti">
+        <svg viewBox="0 0 380 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="380" height="240" fill="#f7f9f9"/>
+          <path d="M16 16h348v208H16z" fill="none" stroke="#cad4d6" stroke-width="1.2"/>
+          <path d="M162 42c-6 0-8 24-2 46m50-48c10 0 12 24 4 46" fill="none" stroke="#10171a" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="190" cy="112" r="26" fill="#ffffff" stroke="#10171a" stroke-width="2.2"/>
+          <line x1="178" y1="108" x2="184" y2="108" stroke="#10171a" stroke-width="2"/>
+          <line x1="196" y1="108" x2="202" y2="108" stroke="#10171a" stroke-width="2"/>
+          <line x1="184" y1="122" x2="196" y2="122" stroke="#10171a" stroke-width="2"/>
+          <path d="M148 150h84l10 42H138z" fill="#e6efef" stroke="#0d6e68" stroke-width="2"/>
+          <path d="M160 150v42m60-42v42" stroke="#0d6e68" stroke-width="1.5"/>
+          <path d="M126 62c-6 10 6 18 0 28m128-28c-6 10 6 18 0 28" fill="none" stroke="#93a7ab" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="186" cy="204" r="6" fill="#0d6e68"/>
+          <text x="28" y="42" font-family="monospace" font-size="10" fill="#46555c">Potilas: Kani #1</text>
+          <text x="28" y="58" font-family="monospace" font-size="10" fill="#0d6e68">Saunatila: normaali</text>
+          <text x="242" y="210" font-family="monospace" font-size="10" fill="#46555c">Hiljaisuus 100 %</text>
+        </svg>
+        <div class="bp-foot">
+          <span>Kuvakortti: Vallila yövuoro</span>
+          <span>Kilpi ovessa: ei ole</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="band" id="hinnasto" aria-labelledby="fi-h2">
+      <div class="band-head">
+        <div>
+          <h2 id="fi-h2">Toimenpidehinnasto</h2>
+          <p class="sub">Maksu käteisellä tiskillä. Kuitti poltetaan pyydettäessä.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Suodata palvelut">
+          <button type="button" class="fbtn" data-fi="all" aria-pressed="true">Kaikki</button>
+          <button type="button" class="fbtn" data-fi="night" aria-pressed="false">Yö &amp; trauma</button>
+          <button type="button" class="fbtn" data-fi="quiet" aria-pressed="false">Hiljainen</button>
+        </div>
+      </div>
+
+      <div class="price-table" id="fi-list">
+        <article class="prow" data-cat="night">
+          <div>
+            <h3>Moottorikelkkavamman korjaus (omistajan mukaan kani ajoi)</h3>
+            <p>Lastoitus, haavan liimaus ja kaksi minuuttia syyttävää hiljaisuutta.</p>
+          </div>
+          <span class="eur">90 €</span>
+        </article>
+        <article class="prow" data-cat="night">
+          <div>
+            <h3>Saunahalvaus &amp; kuumuusshokki</h3>
+            <p>Jäävesikylpy, suolaliuos ja ystävällinen huomautus siitä, että 115 °C on jänikselle liikaa.</p>
+          </div>
+          <span class="eur">75 €</span>
+        </article>
+        <article class="prow" data-cat="quiet">
+          <div>
+            <h3>Mikrosirun poisto (ei kysymyksiä)</h3>
+            <p>Kani ei ole koskaan ollut kenenkään muun omistuksessa. Asia on loppuun käsitelty.</p>
+          </div>
+          <span class="eur">130 €</span>
+        </article>
+        <article class="prow" data-cat="quiet">
+          <div>
+            <h3>Kastraatio puolialennuksella (50 %)</h3>
+            <p>Nimikkohoitomme. Jos puolet työstä jäi jo asfalttiin, maksat vain toisen puolen.</p>
+          </div>
+          <span class="eur">45 €</span>
+        </article>
+        <article class="prow" data-cat="night">
+          <div>
+            <h3>Rauhoitus „Marraskuun pimeys“</h3>
+            <p>Eläin nukahtaa neljässä sekunnissa ja herää, kun Suomi voittaa seuraavan jääkiekkomitalin.</p>
+          </div>
+          <span class="eur">55 €</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="tiimi" aria-labelledby="fi-team-h2">
+      <h2 id="fi-team-h2" style="margin-block-end: 18px;">Henkilökunta &amp; palaute</h2>
+      <div class="staff-grid">
+        <article class="staff-card">
+          <span>ELÄINLÄÄKÄRI</span>
+          <h3>Mikko Korhonen</h3>
+          <p>Sanoo keskimäärin 14 sanaa päivässä. Yleisimmät niistä ovat „se selvisi“ ja „käteinen käy“.</p>
+        </article>
+        <article class="staff-card">
+          <span>YÖHOITAJA</span>
+          <h3>Aino Virtanen</h3>
+          <p>Piti hengissä kolme mäyrää ja yhden erittäin vihaisen metsäjäniksen saman sähkökatkon aikana.</p>
+        </article>
+      </div>
+
+      <div class="quotes">
+        <article class="qbox">
+          <blockquote>„Kukaan ei puhunut minulle 40 minuuttiin. Kani tuli ulos ehjänä. Paras kokemus elämässäni.“</blockquote>
+          <footer>Jari P. · Kallio</footer>
+        </article>
+        <article class="qbox">
+          <blockquote>„Lasku oli kohtuullinen eikä kukaan kysynyt, miksi kanilla oli moottoriöljyä korvissa.“</blockquote>
+          <footer>Sanna L. · Espoo</footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="saannot" aria-labelledby="fi-rules-h2">
+      <h2 id="fi-rules-h2" style="margin-block-end: 18px;">Klinikan säännöt</h2>
+      <div class="rules">
+        <details class="fi-rule" name="fi-faq">
+          <summary>Saako odotushuoneessa jutella muiden kanssa?</summary>
+          <p>Ei. Pidä vähintään kahden metrin etäisyys ja tuijota lattiaa.</p>
+        </details>
+        <details class="fi-rule" name="fi-faq">
+          <summary>Käykö kortti tai MobilePay?</summary>
+          <p>Ei. Käteinen pöydälle, katse pois.</p>
+        </details>
+        <details class="fi-rule" name="fi-faq">
+          <summary>Voinko tuoda kanin kello 03:30?</summary>
+          <p>Kyllä. Käytä metallista sivuovea roska-astian vieressä.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fi-foot">
+    <div class="wrap foot-split">
+      <span>© 2026 Eläinklinikka „Yksikives-Pupu“ · Teollisuuskatu 19, Helsinki</span>
+      <span>Ei ajanvarausjonotusta · Kamera pois käytöstä</span>
+    </div>
+  </footer>
+
+  <dialog id="fi-dialog" closedby="any" aria-labelledby="fi-dlg-title">
+    <div class="dhead">
+      <h2 id="fi-dlg-title">Ilmoita saapumisesta</h2>
+      <button type="button" class="dclose" command="close" commandfor="fi-dialog" aria-label="Sulje">×</button>
+    </div>
+    <div class="dbody">
+      <form id="fi-form">
+        <div class="fg">
+          <label for="fi-name">Nimi tai nimimerkki</label>
+          <input id="fi-name" name="name" type="text" autocomplete="name" required placeholder="Esim. Pekka">
+        </div>
+        <div class="fg">
+          <label for="fi-phone">Puhelinnumero</label>
+          <input id="fi-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+358 40 ...">
+        </div>
+        <div class="fg">
+          <label for="fi-cause">Syy</label>
+          <select id="fi-cause" name="cause">
+            <option value="sauna">Liiallinen löyly</option>
+            <option value="kelkka">Kelkkatörmäys</option>
+            <option value="hiljaa">En halua kertoa</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-teal" style="inline-size: 100%;">Lähetä ilmoitus</button>
+      </form>
+      <div class="fi-msg" id="fi-msg" role="status" aria-live="polite" hidden></div>
+    </div>
+  </dialog>
+
+  <script>
+    document.querySelectorAll('[data-fi]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.fi;
+        document.querySelectorAll('[data-fi]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        document.querySelectorAll('#fi-list .prow').forEach((row) => {
+          row.hidden = f !== 'all' && row.dataset.cat !== f;
+        });
+      });
+    });
+
+    const fiDlg = document.getElementById('fi-dialog');
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll('[command="show-modal"]').forEach((b) => b.addEventListener('click', () => fiDlg.showModal()));
+      document.querySelectorAll('[command="close"]').forEach((b) => b.addEventListener('click', () => fiDlg.close()));
+    }
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, d) => {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let downOut = false;
+      fiDlg.addEventListener('pointerdown', (e) => { downOut = outside(e, fiDlg); });
+      fiDlg.addEventListener('pointerup', (e) => { if (downOut && outside(e, fiDlg)) fiDlg.close(); });
+    }
+
+    const fiForm = document.getElementById('fi-form');
+    const fiMsg = document.getElementById('fi-msg');
+    fiForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const who = new FormData(fiForm).get('name') || 'Asiakas';
+      fiMsg.hidden = false;
+      fiMsg.textContent = `Ilmoitus kirjattu (${who}). Sivuovi avataan 10 minuutin kuluttua. Älä koputa kovaa.`;
+      fiForm.reset();
+    });
+  </script>
+</body>
+</html>

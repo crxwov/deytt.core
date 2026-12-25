@@ -1,0 +1,12 @@
+{
+  "name": "deytt-cabinet-effects",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "ogl": "1.0.11"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

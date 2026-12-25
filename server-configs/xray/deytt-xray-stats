@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+[ "$#" = 1 ] || exit 64
+xray=/usr/local/bin/xray
+case "$1" in
+    main)
+        socket=/run/deytt-xray-api/handler.sock
+        port=10085
+        if [ -f /opt/deytt-edge/docker-compose.yml ] && [ ! -S "$socket" ]; then
+            cd /opt/deytt-edge
+            if stats=$(docker compose exec -T xray xray api statsquery \
+                    --server=unix:///tmp/deytt-xray-handler.sock -t=2 -pattern 'user>>>' 2>/dev/null); then
+                printf '%s\n' "$stats"
+                exit 0
+            fi
+        fi
+        ;;
+    lte)
+        socket=/run/deytt-personal-lte/handler.sock
+        port=10086
+        ;;
+    *) exit 64 ;;
+esac
+
+server="127.0.0.1:$port"
+if [ -S "$socket" ]; then
+    server="unix://$socket"
+fi
+exec "$xray" api statsquery "--server=$server" -pattern 'user>>>'

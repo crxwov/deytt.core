@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set active_page = 'tariffs' %}
+{% macro device_label(count) -%}
+{{ count }} {{ 'устройство' if count % 10 == 1 and count % 100 != 11 else 'устройства' if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14) else 'устройств' }}
+{%- endmacro %}
+
+{% block title %}тарифы | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/admin/static/css/tariff-catalog.css?v=20261130-grid">
+{% endblock %}
+
+{% block content %}
+<header class="page-header tariff-heading">
+    <div>
+
+        <h1 class="page-title">тарифы</h1>
+        <p class="page-subtitle">цены новых подписок в боте и на сайте</p>
+    </div>
+    <p class="tariff-status" id="tariffStatus" role="status" aria-live="polite">загрузка каталога…</p>
+</header>
+
+<p class="tariff-note">уже выставленные счета сохраняют цену</p>
+
+<form class="tariff-editor" id="tariffForm" hidden>
+    <div class="tariff-table-wrap">
+        <table class="tariff-table">
+            <caption class="visually-hidden">цены готовых тарифов и custom для разного числа устройств</caption>
+            <thead><tr><th scope="col">тариф</th><th scope="col">₽ / месяц</th><th scope="col">stars / месяц</th></tr></thead>
+            <tbody>
+            <tr class="tariff-group-row"><th colspan="3" scope="rowgroup">готовые тарифы</th></tr>
+            {% for code in ('start', 'plus', 'pro', 'family', 'max', 'ultra') %}
+                <tr>
+                    <th scope="row"><span class="tariff-name">deytt./{{ code }}</span><small>{{ device_label({'start': 1, 'plus': 3, 'pro': 5, 'family': 10, 'max': 20, 'ultra': 30}[code]) }}</small></th>
+                    <td><label class="visually-hidden" for="preset-{{ code }}-rubles">{{ code }}: цена в рублях</label><input id="preset-{{ code }}-rubles" name="preset-{{ code }}-rubles" data-price="presets.{{ code }}.rubles" type="number" min="1" max="1000000" step="1" inputmode="numeric" autocomplete="off" required></td>
+                    <td><label class="visually-hidden" for="preset-{{ code }}-stars">{{ code }}: цена в Stars</label><input id="preset-{{ code }}-stars" name="preset-{{ code }}-stars" data-price="presets.{{ code }}.stars" type="number" min="1" max="1000000" step="1" inputmode="numeric" autocomplete="off" required></td>
+                </tr>
+            {% endfor %}
+            <tr class="tariff-group-row"><th colspan="3" scope="rowgroup">custom · цена за месяц</th></tr>
+            {% for devices in range(1, 31) %}
+                <tr>
+                    <th scope="row"><span class="tariff-name">{{ device_label(devices) }}</span>{% if devices in (1, 3, 5, 10, 20, 30) %}<small>совпадает с готовым тарифом</small>{% endif %}</th>
+                    {% for currency in ('rubles', 'stars') %}
+                    <td>
+                        {% if devices in (1, 3, 5, 10, 20, 30) %}
+                            <output class="tariff-anchor" id="custom-{{ devices }}-{{ currency }}"></output>
+                        {% else %}
+                            <label class="visually-hidden" for="custom-{{ devices }}-{{ currency }}">{{ device_label(devices) }}: {{ 'рубли' if currency == 'rubles' else 'Stars' }}</label>
+                            <input id="custom-{{ devices }}-{{ currency }}" name="custom-{{ devices }}-{{ currency }}" data-price="custom.{{ devices }}.{{ currency }}" type="number" min="1" max="1000000" step="1" inputmode="numeric" autocomplete="off" required>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <footer class="tariff-actions">
+        <span id="tariffRevision" class="tariff-revision"></span>
+        <button class="btn btn-primary" id="saveTariffs" type="submit">сохранить цены</button>
+    </footer>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/tariff-catalog.js?v=20261130-grid" defer></script>
+{% endblock %}

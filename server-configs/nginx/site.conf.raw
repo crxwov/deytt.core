@@ -1,0 +1,103 @@
+server {
+    server_name deyttrealy.duckdns.org;
+
+    location = / {
+        return 302 /admin/;
+    }
+
+    # Fallback: внутренние пути админки без префикса
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # Админка: срезаем /admin prefix
+    location /admin/ {
+        proxy_pass http://127.0.0.1:8000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # Подписки, health, статика — без среза
+    location /sub/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+    location = /health {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+    location /static/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # Xray VLESS+XHTTP (exact match — rewrite to add trailing slash)
+    location = /api/v2/stream-events {
+        access_log off;
+        rewrite ^(.*)$ $1/ break;
+        proxy_pass http://127.0.0.1:20443;
+        proxy_hide_header X-Padding;
+        proxy_intercept_errors on;
+        error_page 400 =404 @deytt_xhttp_not_found;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;
+        chunked_transfer_encoding on;
+    }
+
+    location @deytt_xhttp_not_found {
+        return 404;
+    }
+
+    # Xray VLESS+XHTTP
+    location /api/v2/stream-events/ {
+        access_log off;
+        proxy_pass http://127.0.0.1:20443;
+        proxy_hide_header X-Padding;
+        proxy_intercept_errors on;
+        error_page 400 =404 @deytt_xhttp_not_found;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;
+        chunked_transfer_encoding on;
+    }
+
+    listen 443 ssl; # managed by Certbot
+    http2 on;
+    ssl_certificate /etc/letsencrypt/live/deyttrealy.duckdns.org/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/deyttrealy.duckdns.org/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+server {
+    if ($host = deyttrealy.duckdns.org) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    server_name deyttrealy.duckdns.org;
+    return 404; # managed by Certbot
+}

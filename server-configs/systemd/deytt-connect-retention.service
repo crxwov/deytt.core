@@ -1,0 +1,6 @@
+[Unit]
+Description=Prune old Connect mirror releases
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/prune_connect_releases.py --apply

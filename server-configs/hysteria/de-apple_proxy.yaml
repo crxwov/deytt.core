@@ -1,0 +1,36 @@
+listen: :8443
+tls:
+  cert: /etc/letsencrypt/live/de.deytt.space/fullchain.pem
+  key: /etc/letsencrypt/live/de.deytt.space/privkey.pem
+auth:
+  type: http
+  http:
+    url: https://deytt.space/api/hysteria-auth
+masquerade:
+  type: file
+  file:
+    dir: /var/www/deytt-transport-cover
+trafficStats:
+  listen: 127.0.0.1:10001
+
+# -- Performance tuning ------------------------------------------------------
+quic:
+  initStreamReceiveWindow: 8388608
+  maxStreamReceiveWindow: 8388608
+  initConnReceiveWindow: 20971520
+  maxConnReceiveWindow: 20971520
+  maxIdleTimeout: 60s
+  keepAlivePeriod: 15s
+  disablePathMTUDiscovery: false
+bandwidth:
+  up: 500 mbps
+  down: 500 mbps
+resolver:
+  type: udp
+  udp:
+    addr: 1.1.1.1:53
+    timeout: 2s
+sniff:
+  enable: true
+  tcpPorts: 80,443
+  udpPorts: '443'

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% set active_page = 'clients' %}
+
+{% block title %}ключи | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/clients-v4.css?v=20261102-admin-v8">
+    <link rel="stylesheet" href="/admin/static/css/clients-v7.css?v=20261114-redesign-1">
+{% endblock %}
+
+{% block content %}
+<div class="clients-page">
+<div class="page-header">
+    <div class="header-left">
+        <h1 class="page-title">ключи доступа</h1>
+        <p class="page-subtitle">VPN-профили AmneziaWG, Happ-подписки (VLESS, Trojan, Hysteria 2) и Telegram MTProxy.</p>
+    </div>
+    <div class="header-actions">
+        <a href="/admin/clients/export.csv" class="btn btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>экспорт csv</span>
+        </a>
+    </div>
+</div>
+
+<dl class="clients-summary" aria-label="сводка доступов">
+    <div><dt>в сети</dt><dd id="onlineCount">{{ user_groups|selectattr("online")|list|length }}</dd><span>активных подключений</span></div>
+    <div><dt>владельцы</dt><dd>{{ user_groups|length }}</dd><span>с выданными доступами</span></div>
+    <div><dt>доступы</dt><dd id="keyCount">{{ user_groups|sum(attribute="key_count") }}</dd><span>профилей и ссылок</span></div>
+</dl>
+
+<section class="clients-controls panel" aria-label="поиск, фильтры и выпуск доступа">
+<div class="search-bar clients-toolbar">
+    <div class="search-input-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" aria-label="поиск доступов" placeholder="имя, владелец, протокол или ip" autocomplete="off">
+    </div>
+    <select id="filterType" aria-label="фильтр по типу доступа" class="modern-select">
+        <option value="">все доступы</option>
+        <option value="wireguard">AmneziaWG</option>
+        <option value="hysteria">Hysteria 2</option>
+        <option value="mtproxy">MTProxy</option>
+    </select>
+    <select id="filterStatus" aria-label="фильтр по статусу подключения" class="modern-select">
+        <option value="">все статусы</option>
+        <option value="online">в сети</option>
+        <option value="offline">не в сети</option>
+    </select>
+    <details class="cleanup-menu">
+        <summary class="cleanup-summary">очистка</summary>
+        <div class="cleanup-dropdown">
+            <button class="btn-mass hold-button" type="button" data-hold-button data-mass-delete="inactive">удалить отключённые<span class="hold-progress"></span></button>
+            <button class="btn-mass hold-button" type="button" data-hold-button data-mass-delete="offline_long">удалить неиспользованные<span class="hold-progress"></span></button>
+        </div>
+    </details>
+</div>
+
+<!-- Add Client Form (Clean Expandable Panel) -->
+<details class="create-panel">
+    <summary class="create-panel-summary">
+        <div class="summary-info">
+            <strong>добавить доступ</strong>
+            <small>выпустить ключ AmneziaWG или Happ-подписку</small>
+        </div>
+        <span class="summary-plus">+</span>
+    </summary>
+    <form class="form-box" method="post" action="/admin/client/add" id="addClientForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="client-name-field">
+            <label for="clientName">имя ключа</label>
+            <input type="text" name="name" id="clientName" placeholder="например, pixel-8" required autocomplete="off">
+        </div>
+        <div class="client-type-field">
+            <label for="clientTypeSelect">тип</label>
+            <select name="client_type" id="clientTypeSelect">
+                <option value="wireguard">AmneziaWG</option>
+                <option value="hysteria">Hysteria2</option>
+            </select>
+        </div>
+        <div class="profile-select-wrap" id="awgProfileWrap">
+            <label for="awgProfileSelect">профиль обхода</label>
+            <select name="profile_id" id="awgProfileSelect">
+                {% for p in awg_profiles %}
+                {% if p.name == 'default' %}<option value="{{ p.id }}" data-desc="{{ p.description or '' }}">{{ p.display_name }}{% if p.port %} (:{{ p.port }}){% endif %}</option>{% endif %}
+                {% endfor %}
+            </select>
+            <div class="profile-desc-hint" id="awgProfileHint"></div>
+        </div>
+        <button class="btn btn-primary add-client-submit" type="submit">добавить</button>
+    </form>
+</details>
+</section>
+
+<!-- One owner card; every VPN and MTProxy key lives inside its detail layer. -->
+<div class="user-access-grid" id="userAccessGrid">
+    {% for group in user_groups %}
+    <article class="user-card" data-search="{{ group.search|e }}" data-online="{{ 'true' if group.online else 'false' }}" data-protocols="{{ group.protocols|map(attribute='key')|join(' ') }}">
+        <button class="user-card-toggle" type="button" aria-expanded="false">
+            <span class="user-card-identity">
+                <span class="user-avatar">{{ (group.owner|replace('@', '')|trim)[:1]|upper }}</span>
+                <span>
+                    <strong>{{ group.owner }}</strong>
+                    {% if group.first_name and group.username %}<small>{{ group.first_name }} · @{{ group.username|replace('@', '') }}</small>
+                    {% elif group.tg_id %}<small>telegram id {{ group.tg_id }}</small>
+                    {% else %}<small>служебная запись</small>{% endif %}
+                </span>
+            </span>
+            <span class="user-card-summary">
+                <span class="user-card-status">
+                    <i class="dot {% if group.online %}on{% endif %}"></i>
+                    <span class="user-card-state">{{ 'в сети' if group.online else 'не в сети' }}</span>
+                </span>
+                <span class="user-card-count">{{ group.key_count }} {{ 'ключ' if group.key_count == 1 else 'ключей' }}</span>
+                <span class="user-card-chevron" aria-hidden="true">⌄</span>
+            </span>
+        </button>
+        <div class="user-card-body" hidden>
+            <div class="user-card-protocols">
+                {% for protocol in group.protocols %}
+                <span class="protocol-badge protocol-{{ protocol.key }}">{{ protocol.label }}</span>
+                {% endfor %}
+            </div>
+            {% if group.clients %}
+            <div class="access-key-list">
+                {% for c in group.clients %}
+                <div class="access-key" role="button" tabindex="0" data-search="{{ c.name }} {{ c.ip }} {{ c.protocol_labels }}" data-client-id="{{ c.id }}" data-name="{{ c.name|e }}" data-type="{{ c.type|e }}" data-config="{{ c.config|e }}" data-active="{{ 'true' if c.active else 'false' }}" data-rx="{{ c.rx|e }}" data-tx="{{ c.tx|e }}" data-last="{{ c.last_seen|e }}" data-ip="{{ c.ip|e }}" data-protocols="{{ c.protocol_labels|e }}">
+                    <span class="access-key-main">
+                        <i class="dot {% if c.active %}on{% endif %}"></i>
+                        <strong>{{ c.name }}</strong>
+                        <span class="access-key-protocols">{{ c.protocol_labels }}</span>
+                    </span>
+                    <span class="access-key-stats">
+                        <span class="text-mono client-ip-cell">{{ c.ip }}</span>
+                        <span class="text-mono client-traffic-cell">↓ {{ c.rx }}</span>
+                        <span class="text-mono client-traffic-cell">↑ {{ c.tx }}</span>
+                        <span class="client-activity-cell">{{ c.last_seen }}</span>
+                    </span>
+                    <span class="access-key-open">открыть →</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if group.proxies %}
+            <div class="proxy-key-list">
+                <div class="detail-label">telegram-прокси</div>
+                {% for proxy in group.proxies %}
+                <div class="proxy-key-row" data-proxy-id="{{ proxy.id }}">
+                    <span>
+                        <strong>{{ proxy.name }}</strong>
+                        <small>{{ proxy.server_name or 'узел не указан' }} · {{ proxy.mode|upper }}</small>
+                    </span>
+                    <span class="text-mono">{{ proxy.traffic_fmt }} · {{ proxy.activity_fmt }}</span>
+                    <span class="proxy-key-actions">
+                        <button class="btn btn-secondary btn-sm" type="button" data-copy-value="{{ proxy.link|e }}">ссылка</button>
+                        <button class="btn btn-secondary btn-sm" type="button" data-copy-value="{{ proxy.tme_link|e }}">t.me</button>
+                        <button class="btn btn-danger btn-sm proxy-revoke hold-button" type="button" data-hold-button data-proxy-id="{{ proxy.id }}" data-name="{{ proxy.name|e }}">отозвать<span class="hold-progress"></span></button>
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+{% if not user_groups %}
+<div class="empty-state"><p>пока нет активных доступов</p></div>
+{% endif %}
+
+<!-- Client Modal -->
+<div class="client-modal-overlay" id="modal" data-hysteria-format="?format=hysteria">
+    <div class="modal-box access-drawer">
+        <div class="modal-head">
+            <h2 id="mName">client</h2>
+            <button class="close-btn" id="mClose" aria-label="Закрыть">&times;</button>
+        </div>
+        <div class="info-grid">
+            <div class="info-item"><div class="info-label">протоколы подписки</div><div class="info-value" id="mType">-</div></div>
+            <div class="info-item"><div class="info-label">статус</div><div class="info-value" id="mStatus">-</div></div>
+            <div class="info-item"><div class="info-label">получено</div><div class="info-value" id="mRx">-</div></div>
+            <div class="info-item"><div class="info-label">отправлено</div><div class="info-value" id="mTx">-</div></div>
+            <div class="info-item info-item-wide"><div class="info-label">последняя активность</div><div class="info-value" id="mLast">-</div></div>
+        </div>
+        <div id="configContainer"></div>
+        <div class="modal-actions" id="mActs"></div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/clients.js?v=20261102-admin-step-up-1"></script>
+{% endblock %}

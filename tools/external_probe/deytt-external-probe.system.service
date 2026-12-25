@@ -1,0 +1,28 @@
+[Unit]
+Description=DEYTT external VPN reachability probe
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=deytt-probe
+Group=deytt-probe
+WorkingDirectory=/opt/deyttvpn
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/bin
+Environment=XRAY_BIN=/usr/local/libexec/deytt-external-probe/bin/xray
+Environment=HYSTERIA_BIN=/usr/local/libexec/deytt-external-probe/bin/hysteria
+ExecStartPre=/usr/bin/test -r /home/deploy/.config/deytt-external-probe/probe.env
+ExecStartPre=/usr/bin/test -x /usr/local/libexec/deytt-external-probe-awg
+ExecStart=/usr/bin/python3 -B /opt/deyttvpn/tools/external_probe/deytt_external_probe.py /home/deploy/.config/deytt-external-probe/probe.env
+Restart=always
+RestartSec=3
+UMask=0077
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+# sudo raises privilege only for the separately allowlisted AWG helper.
+NoNewPrivileges=no
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,64 @@
+deytt./vpn Source-Available License
+Copyright (c) 2026 crxwov (deytt.). All rights reserved.
+
+================================================================================
+ENGLISH
+================================================================================
+
+This software and its associated documentation files (the "Software") are made
+available for viewing and local evaluation only.
+
+1. PERMITTED USES
+   You are granted a limited, non-exclusive, non-transferable, revocable license
+   to:
+   - view and study the source code;
+   - build and test the Software locally for personal evaluation or educational
+     purposes.
+
+2. PROHIBITED USES (WITHOUT PRIOR WRITTEN PERMISSION)
+   Unless you have obtained explicit prior written permission from the copyright
+   holder, you may NOT:
+   - use the Software, in whole or in part, in your own or any third-party
+     projects;
+   - launch, host, deploy, or operate a VPN, proxy, or similar network service
+     based on this Software;
+   - resell, sublicense, distribute, or redistribute the Software or any
+     compiled builds, modified versions, or derivative works;
+   - use any trademarks, logos, brand names, or visual identity belonging to
+     the copyright holder (including "deytt.", "deytt./vpn", "deytt./connect",
+     and associated artwork).
+
+3. NO WARRANTY & LIMITATION OF LIABILITY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF,
+   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+================================================================================
+РУССКИЙ
+================================================================================
+
+Данное программное обеспечение и сопутствующая документация («ПО»)
+предоставляются исключительно для ознакомления и локальной проверки.
+
+1. РАЗРЕШАЕТСЯ
+   - просматривать и изучать исходный код;
+   - собирать и тестировать ПО локально в личных или учебных целях.
+
+2. ЗАПРЕЩАЕТСЯ (БЕЗ ПРЕДВАРИТЕЛЬНОГО ПИСЬМЕННОГО РАЗРЕШЕНИЯ ПРАВООБЛАДАТЕЛЯ)
+   - использовать исходный код (полностью или частично) в собственных или
+     сторонних проектах;
+   - запускать, размещать или эксплуатировать собственный VPN-, прокси- или
+     аналогичный сервис на основе данного кода;
+   - перепродавать, сублицензировать или распространять исходный код, сборки
+     либо модифицированные версии;
+   - использовать фирменную символику, названия, логотипы и визуальные материалы
+     правообладателя (включая «deytt.», «deytt./vpn», «deytt./connect»).
+
+3. ОТСУТСТВИЕ ГАРАНТИЙ
+   ПО предоставляется по принципу «КАК ЕСТЬ» («AS IS»), без каких-либо гарантий.
+   Правообладатель не несёт ответственности за любой прямой или косвенный ущерб,
+   возникший в результате использования ПО.

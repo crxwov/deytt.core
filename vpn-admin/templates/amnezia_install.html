@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="подключение deytt. в amnezia по серверам">
+  <title>подключить deytt. в amnezia</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08090d;
+      --shell-bg: #111418;
+      --card-bg: #161a22;
+      --card-border: #232830;
+      --card-hover: #2d3542;
+      --ink: #f2f4f7;
+      --muted: #8b94a3;
+      --muted-dark: #525c6e;
+      --cyan: #38bdf8;
+      --cyan-hover: #0ea5e9;
+      --cyan-glow: rgba(56, 189, 248, 0.18);
+      --green: #3fcf82;
+      --sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.12), transparent),
+        radial-gradient(circle at 100% 100%, rgba(63, 207, 130, 0.05), transparent),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    a, button { -webkit-tap-highlight-color: transparent; }
+    button, input { font: inherit; }
+
+    .shell {
+      width: min(1080px, 100%);
+      min-height: min(680px, calc(100svh - 48px));
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      background: rgba(17, 20, 24, 0.92);
+      box-shadow: 0 24px 70px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+      flex: 1;
+    }
+
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .shell { border-radius: 20px; }
+      .utility { border-left: none !important; border-top: 1px solid var(--card-border); }
+    }
+
+    /* Hero section */
+    .hero {
+      padding: clamp(24px, 5vw, 44px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      width: fit-content;
+    }
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseAnim 2s infinite ease-in-out;
+    }
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4.5vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    h1 span {
+      color: var(--cyan);
+      margin-left: 4px;
+    }
+
+    /* Version selector */
+    .version-tabs {
+      display: inline-flex;
+      background: #0d1015;
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      width: fit-content;
+      gap: 4px;
+    }
+    .version-tab {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .version-tab:hover {
+      color: var(--ink);
+    }
+    .version-tab.active {
+      background: #232830;
+      color: var(--cyan);
+      font-weight: 600;
+      border: 1px solid var(--card-border);
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: clamp(13px, 1.6vw, 14.5px);
+      line-height: 1.55;
+    }
+
+    /* Server list */
+    .server-list-header {
+      font-size: 11px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .server-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .server-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+    .server-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: #1c212b;
+    }
+    .server-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .server-card-info .kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--cyan);
+    }
+    .server-card-info h2 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .server-card-info .profile {
+      font-size: 10px;
+      color: var(--muted-dark);
+      font-family: var(--mono);
+    }
+    .btn-server-open {
+      padding: 6px 12px;
+      background: #232830;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      shrink: 0;
+    }
+    .btn-server-open:hover {
+      background: var(--cyan);
+      color: #08090d;
+      border-color: var(--cyan);
+    }
+
+    /* Primary single action button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 26px;
+      background: var(--cyan);
+      color: #08090d;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 16px;
+      text-decoration: none;
+      box-shadow: 0 12px 30px var(--cyan-glow);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: none;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .btn-primary:hover {
+      background: var(--cyan-hover);
+      transform: translateY(-1px);
+    }
+    .btn-primary.is-disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      background: #232830;
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    /* Fallback details */
+    details.fallback {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "↓";
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+    details[open] summary::after {
+      transform: rotate(180deg);
+      color: var(--cyan);
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      background: #0d1015;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--cyan);
+      outline: none;
+    }
+    .url-input:focus {
+      border-color: var(--cyan);
+    }
+    .btn-copy {
+      padding: 10px 18px;
+      background: #232830;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      shrink: 0;
+    }
+    .btn-copy:hover {
+      background: #2d3542;
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .btn-copy.is-copied {
+      background: rgba(63, 207, 130, 0.15);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Modal Dialog */
+    dialog.server-dialog {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      border: none;
+      background: transparent;
+      padding: 20px;
+      max-width: 500px;
+      width: calc(100% - 32px);
+      z-index: 1000;
+    }
+    dialog.server-dialog::backdrop {
+      background: rgba(8, 9, 13, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .dialog-panel {
+      background: #111418;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .dialog-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: #1c212b;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      transition: all 0.2s;
+    }
+    .dialog-close:hover {
+      color: var(--ink);
+      border-color: var(--cyan);
+    }
+    .dialog-eyebrow {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .dialog-panel h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .dialog-copy {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .dialog-panel .server-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      background: var(--cyan);
+      color: #08090d;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .dialog-panel .server-primary:hover {
+      background: var(--cyan-hover);
+    }
+    .dialog-fallback {
+      background: #0d1015;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fallback-title {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .dialog-fallback p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .fallback-link {
+      font-size: 11px;
+      color: var(--cyan);
+      text-decoration: underline;
+      margin-top: 4px;
+    }
+
+    /* Assurance & Route */
+    .assurances {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .assurances span {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .route {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .route-step {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .route-step b {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .route-step span {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    .route-step b.ready {
+      color: var(--green);
+    }
+    .route-arrow {
+      color: var(--muted-dark);
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+
+    /* Utility */
+    .utility {
+      padding: clamp(24px, 5vw, 44px);
+      background: #0d1015;
+      border-left: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .utility-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .utility-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .utility h2 {
+      font-size: clamp(22px, 3vw, 26px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .utility-copy {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .downloads {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .download-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--ink);
+      transition: all 0.2s;
+    }
+    .download-card:hover {
+      background: #1c212b;
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateX(3px);
+    }
+    .download-card b {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .download-card span {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--cyan);
+    }
+
+    .utility-note {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .utility-note strong {
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .utility-note p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .utility-footer {
+      font-size: 11px;
+      color: var(--muted-dark);
+      font-family: var(--mono);
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+    .utility-footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .utility-footer a:hover {
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="title-block">
+          <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>deytt. / {{ version_label or 'amneziawg 3.1' }}</div>
+          <h1 id="page-title">amnezia.<span>подключил — и забыл.</span></h1>
+          
+          <div class="version-tabs">
+            <a href="?version=31" class="version-tab {% if version == '31' or not version %}active{% endif %}">amneziawg 3.1</a>
+            <a href="?version=15" class="version-tab {% if version == '15' %}active{% endif %}">amneziawg 1.5 (keenetic / роутеры)</a>
+          </div>
+
+          {% if ready %}
+          <p class="lead">выберите нужный сервер. для каждого создан свой ключ и отдельный импорт в Amnezia.</p>
+          {% else %}
+          <p class="lead">сначала получите конфигурацию в личном кабинете, затем вернитесь сюда.</p>
+          {% endif %}
+        </div>
+
+        {% if ready %}
+        {% if server_links %}
+        <div class="server-section">
+          <div class="server-list-header">серверы для импорта ({{ version_label }})</div>
+          <div class="server-grid">
+            {% for server in server_links %}
+            <article class="server-card">
+              <div class="server-card-info">
+                <span class="kicker">{{ server.short_label }}</span>
+                <h2>{{ server.label }}</h2>
+                <span class="profile">{{ server.profile_name }}</span>
+              </div>
+              <button class="btn-server-open dialog-trigger" type="button" data-dialog-open="server-dialog-{{ server.id }}" aria-controls="server-dialog-{{ server.id }}" aria-haspopup="dialog">
+                {{ server.action_label }} ↗
+              </button>
+
+              <dialog class="server-dialog" id="server-dialog-{{ server.id }}" aria-labelledby="server-dialog-title-{{ server.id }}">
+                <div class="dialog-panel">
+                  <button class="dialog-close" type="button" data-dialog-close aria-label="закрыть">×</button>
+                  <p class="dialog-eyebrow">{{ server.short_label }} · {{ version_label }}</p>
+                  <h2 id="server-dialog-title-{{ server.id }}">{{ server.label }}</h2>
+                  <p class="dialog-copy">добавьте отдельную конфигурацию этого сервера в Amnezia VPN.</p>
+                  <a class="server-primary" href="{{ server.open_url }}">открыть в Amnezia ↗</a>
+                  
+                  <div class="dialog-fallback fallback">
+                    <p class="fallback-title">если добавляете вручную</p>
+                    <p>скопируйте эту строку и вставьте её в приложении Amnezia: нажмите «Добавить», вставьте ссылку и подтвердите.</p>
+                    <div class="manual-row">
+                      <input class="url-input" type="text" value="{{ server.vpn_url }}" readonly aria-label="ссылка импорта {{ server.label }}">
+                      <button class="btn-copy" type="button" data-copy-url>копировать</button>
+                    </div>
+                    {% if server.download_url %}
+                    <a class="fallback-link" href="{{ server.download_url }}" download>скачать конфиг {{ server.short_label }} (.conf)</a>
+                    {% endif %}
+                  </div>
+                </div>
+              </dialog>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% else %}
+        <div class="actions">
+          <a class="btn-primary" href="{{ open_url }}" id="open-amnezia">
+            <span>открыть в Amnezia</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <details class="fallback" open>
+            <summary>если добавляете вручную</summary>
+            <div style="margin-top: 10px;">
+              <p style="font-size: 12px; color: var(--muted); line-height: 1.5;">скопируйте эту строку и вставьте её прямо в приложении Amnezia VPN.</p>
+              <div class="manual-row">
+                <input class="url-input" type="text" value="{{ vpn_url }}" readonly aria-label="ссылка импорта AmneziaVPN">
+                <button class="btn-copy" type="button" data-copy-url>копировать</button>
+              </div>
+            </div>
+          </details>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="actions">
+          <span class="btn-primary is-disabled" aria-disabled="true">конфиг ещё не выпущен</span>
+        </div>
+        {% endif %}
+
+        <div class="assurances" aria-label="особенности подключения">
+          <span>{{ version_label or 'amneziawg 3.1' }} профиль</span>
+          <span>отдельный ключ на сервер</span>
+          <span>ручной импорт — если нужно</span>
+        </div>
+
+        <div class="route" aria-label="маршрут подключения">
+          <div class="route-step">
+            <b>deytt.</b>
+            <span>конфиг</span>
+          </div>
+          <span class="route-arrow">→</span>
+          <div class="route-step">
+            <b>amnezia.</b>
+            <span>импорт</span>
+          </div>
+          <span class="route-arrow">→</span>
+          <div class="route-step">
+            <b class="ready">готово</b>
+            <span>защищено</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="utility" aria-labelledby="install-title">
+        <div class="utility-header">
+          <p class="utility-label">если приложения ещё нет</p>
+          <h2 id="install-title">установить amnezia</h2>
+          <p class="utility-copy">установите приложение AmneziaVPN и вернитесь к кнопке нужного сервера.</p>
+        </div>
+
+        <div class="downloads">
+          <a class="download-card" href="https://apps.apple.com/app/amneziavpn/id1600529900" target="_blank" rel="noopener noreferrer">
+            <b>iPhone · iPad · Mac</b>
+            <span>app store ↗</span>
+          </a>
+          <a class="download-card" href="https://play.google.com/store/apps/details?id=org.amnezia.vpn" target="_blank" rel="noopener noreferrer">
+            <b>Android</b>
+            <span>google play ↗</span>
+          </a>
+          <a class="download-card" href="https://github.com/amnezia-vpn/amnezia-client/releases" target="_blank" rel="noopener noreferrer">
+            <b>Windows · Linux</b>
+            <span>релизы ↗</span>
+          </a>
+        </div>
+
+        {% if ready %}
+        <div class="utility-note">
+          <strong>каждый сервер — отдельная конфигурация</strong>
+          <p>можно добавить только Нидерланды, а потом вернуться и добавить остальные нужные локации.</p>
+        </div>
+        {% endif %}
+
+        <div class="utility-footer">
+          поддержка: <a href="https://t.me/deytt_support" target="_blank" rel="noopener noreferrer">@deytt_support</a>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("[data-dialog-open]").forEach((trigger) => {
+        const dialog = document.getElementById(trigger.dataset.dialogOpen);
+        if (!dialog) return;
+
+        let previousFocus;
+        const closeDialog = () => {
+          if (typeof dialog.close === "function" && dialog.open) dialog.close();
+          else dialog.removeAttribute("open");
+          previousFocus?.focus();
+        };
+
+        trigger.addEventListener("click", () => {
+          previousFocus = document.activeElement;
+          if (typeof dialog.showModal === "function") dialog.showModal();
+          else dialog.setAttribute("open", "");
+          dialog.querySelector("[data-dialog-close]")?.focus();
+        });
+        dialog.querySelectorAll("[data-dialog-close]").forEach((button) => {
+          button.addEventListener("click", closeDialog);
+        });
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) closeDialog();
+        });
+        dialog.addEventListener("cancel", (event) => {
+          event.preventDefault();
+          closeDialog();
+        });
+      });
+
+      document.querySelectorAll("[data-copy-url]").forEach((copyButton) => {
+        const container = copyButton.closest(".fallback") || copyButton.closest(".manual-row");
+        const urlInput = container ? container.querySelector(".url-input") : null;
+        if (!urlInput) return;
+
+        let resetTimer;
+        const showCopied = () => {
+          copyButton.classList.add("is-copied");
+          copyButton.textContent = "скопировано ✓";
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            copyButton.classList.remove("is-copied");
+            copyButton.textContent = "копировать";
+          }, 2200);
+        };
+
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(urlInput.value);
+            showCopied();
+          } catch {
+            urlInput.focus();
+            urlInput.select();
+            const ok = document.execCommand("copy");
+            if (ok) showCopied();
+          }
+        });
+
+        urlInput.addEventListener("click", () => {
+          urlInput.select();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% set active_page = 'ops' %}
+
+{% block title %}операции | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/ops.css?v=20261114-network-redesign">
+{% endblock %}
+
+{% block content %}
+<div class="ops-page">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">операционный контур</h1>
+            <p class="page-subtitle">состояние сервисов, проверки и безопасные операции vpn-инфраструктуры</p>
+        </div>
+        {% if can_manage_ops %}
+        <nav class="header-actions" aria-label="быстрые переходы">
+            <a class="btn btn-primary" href="/admin/clients">ключи</a>
+            <a class="btn btn-secondary" href="/admin/users">пользователи</a>
+            <a class="btn btn-secondary" href="/admin/logs">журнал</a>
+            <a class="btn btn-secondary" href="/admin/clients/export.csv">экспорт csv</a>
+        </nav>
+        {% else %}
+        <p class="ops-readonly-note">доступен только просмотр состояния</p>
+        {% endif %}
+    </header>
+
+    <div class="ops-overview">
+        <section class="panel ops-runtime" aria-labelledby="opsRuntimeTitle">
+            <header class="ops-section-title">
+                <div>
+                    <p class="ops-kicker">системные показатели</p>
+                    <h2 id="opsRuntimeTitle">ресурсы узла</h2>
+                </div>
+                <span class="status-pill" id="opsStatus">проверка</span>
+            </header>
+            <dl class="health-list">
+                <div class="health-row"><dt>процессор</dt><dd id="opsCpu">—</dd></div>
+                <div class="health-row"><dt>память</dt><dd id="opsRam">—</dd></div>
+                <div class="health-row"><dt>диск</dt><dd id="opsDisk">—</dd></div>
+                <div class="health-row"><dt>работа системы</dt><dd id="opsUptime">—</dd></div>
+                <div class="health-row"><dt>нагрузка · 1 / 5 / 15 мин</dt><dd id="opsLoad">—</dd></div>
+            </dl>
+        </section>
+
+        <section class="ops-summary" aria-label="сводка инфраструктуры">
+            <div class="signal-strip">
+                <div class="signal-item"><span class="signal-label">пользователи</span><strong class="signal-value">{{ total_users }}</strong></div>
+                <div class="signal-item"><span class="signal-label">заблокированы</span><strong class="signal-value">{{ blocked_users }}</strong></div>
+                <div class="signal-item"><span class="signal-label">активные ключи</span><strong class="signal-value">{{ active_clients }}</strong></div>
+                <div class="signal-item"><span class="signal-label">awg / hysteria</span><strong class="signal-value">{{ awg_clients }} / {{ hysteria_clients }}</strong></div>
+                <div class="signal-item"><span class="signal-label">серверы</span><strong class="signal-value">{{ server_count }}</strong></div>
+            </div>
+
+            <section class="panel ops-check-panel" aria-labelledby="opsChecksTitle">
+                <header class="ops-section-title">
+                    <div>
+                        <p class="ops-kicker">без изменений конфигурации</p>
+                        <h2 id="opsChecksTitle">проверка готовности</h2>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="healthCheckBtn" type="button">проверить</button>
+                </header>
+                <div class="health-checks" id="healthChecks" aria-live="polite">
+                    <div class="health-check"><span class="health-check-dot" aria-hidden="true"></span><strong>подготовка</strong><span class="health-check-detail">запускаются проверки</span></div>
+                </div>
+                <p class="text-muted text-sm health-latency" id="healthLatency">проверка не изменяет настройки сервера</p>
+            </section>
+        </section>
+    </div>
+
+    {% if can_manage_ops %}
+    <section class="ops-section" aria-labelledby="opsActionsTitle">
+        <header class="ops-section-title">
+            <div>
+                <p class="ops-kicker">доступно администраторам</p>
+                <h2 id="opsActionsTitle">рабочие операции</h2>
+            </div>
+            <span class="text-muted text-sm">выполняются через очередь заданий</span>
+        </header>
+        <div class="ops-grid">
+            <article class="panel ops-card">
+                <div class="ops-card-head">
+                    <div><p class="ops-kicker">xray</p><h3 class="ops-title">синхронизация клиентов</h3></div>
+                    <span class="ops-card-state">фоновое задание</span>
+                </div>
+                <p class="ops-desc">обновляет список активных клиентов на xray-узлах после изменений ключей.</p>
+                <button class="btn btn-primary" id="syncXrayBtn" type="button">запустить синхронизацию</button>
+            </article>
+
+            <article class="panel ops-card">
+                <div class="ops-card-head"><div><p class="ops-kicker">клиенты</p><h3 class="ops-title">ключи и доступы</h3></div></div>
+                <p class="ops-desc">поиск пользователей, выпуск awg и hysteria-ключей, конфиги и массовые действия.</p>
+                <a class="btn btn-secondary" href="/admin/clients">открыть ключи</a>
+            </article>
+
+            <article class="panel ops-card">
+                <div class="ops-card-head"><div><p class="ops-kicker">серверы</p><h3 class="ops-title">узлы и службы</h3></div></div>
+                <p class="ops-desc">состояние регионов и управление разрешёнными службами без ручного входа по ssh.</p>
+                <a class="btn btn-secondary" href="/admin/servers">открыть серверы</a>
+            </article>
+
+            <article class="panel ops-card">
+                <div class="ops-card-head"><div><p class="ops-kicker">поддержка</p><h3 class="ops-title">проверка пользователя</h3></div></div>
+                <p class="ops-desc">telegram id, действия в боте, состояние ключей и сброс доступа.</p>
+                <a class="btn btn-secondary" href="/admin/users">открыть пользователей</a>
+            </article>
+        </div>
+    </section>
+
+    <section class="ops-section availability-entry" aria-labelledby="availabilityEntryTitle">
+        <header class="ops-section-title">
+            <div>
+                <p class="ops-kicker">внешние проверки</p>
+                <h2 id="availabilityEntryTitle">доступность vpn-профилей</h2>
+            </div>
+        </header>
+        <div class="panel availability-entry-layout">
+            <p>ноутбук поднимает опубликованный профиль и проверяет внешний https-запрос через туннель. в мониторинге видны свежесть отчёта, задержка и результат по каждой цели.</p>
+            <a class="btn btn-secondary" href="/admin/availability">открыть мониторинг</a>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/chart.umd.min.js"></script>
+<script src="/admin/static/js/ops.js?v=20261102-admin-v8"></script>
+{% endblock %}

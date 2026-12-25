@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% set active_page = 'support' %}
+
+{% block title %}обращения | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/admin/static/css/support.css?v=20261114-redesign-1">
+{% endblock %}
+
+{% block content %}
+<div class="support-page">
+<header class="page-header support-heading">
+    <div>
+        <p class="support-eyebrow">помощь пользователям</p>
+        <h1 class="page-title">обращения</h1>
+        <p class="page-subtitle">переписка из бота и приложения в одной очереди</p>
+    </div>
+    <p id="supportStatus" class="support-status" role="status" aria-live="polite">загрузка обращений…</p>
+</header>
+
+<form id="supportFilters" class="support-filters" action="/admin/support" method="get">
+    <label>
+        <span>состояние</span>
+        <select name="status" id="supportStatusFilter">
+            <option value="open">открытые</option>
+            <option value="closed">закрытые</option>
+            <option value="all">все обращения</option>
+        </select>
+    </label>
+    <label class="support-search">
+        <span>поиск</span>
+        <input id="supportQuery" name="q" type="search" maxlength="100" placeholder="telegram id, имя или текст обращения…" autocomplete="off">
+    </label>
+    <button class="support-button support-button-primary" type="submit">найти</button>
+</form>
+
+<p id="supportError" class="support-error" role="alert" hidden></p>
+
+<div class="support-workspace">
+    <section class="support-queue panel" aria-labelledby="supportQueueTitle">
+        <div class="support-section-heading">
+            <h2 id="supportQueueTitle">очередь</h2>
+            <span id="supportTotal" class="support-count">—</span>
+        </div>
+        <ol id="supportTicketList" class="support-ticket-list" aria-label="список обращений"></ol>
+        <p id="supportListEmpty" class="support-empty" hidden>по этому фильтру обращений нет</p>
+        <nav class="support-pagination" aria-label="страницы обращений">
+            <button id="supportPrevious" class="support-button" type="button" disabled>назад</button>
+            <span id="supportPageLabel">страница 1</span>
+            <button id="supportNext" class="support-button" type="button" disabled>дальше</button>
+        </nav>
+    </section>
+
+    <section class="support-thread panel" aria-labelledby="supportThreadSectionTitle">
+        <h2 id="supportThreadSectionTitle" class="sr-only">история обращения</h2>
+        <div id="supportThreadEmpty" class="support-thread-empty">
+            <span class="support-thread-mark" aria-hidden="true">↳</span>
+            <h2>выберите обращение</h2>
+            <p>здесь появятся история сообщений и действия по обращению</p>
+        </div>
+        <div id="supportThreadView" hidden>
+            <header class="support-thread-header">
+                <div>
+                    <p class="support-eyebrow">обращение <span id="supportTicketNumber"></span></p>
+                    <h2 id="supportUserTitle">пользователь</h2>
+                    <p id="supportUserMeta" class="support-user-meta"></p>
+                </div>
+                <button id="supportClose" class="support-button support-button-danger" type="button" hidden>закрыть</button>
+            </header>
+
+            <ol id="supportMessages" class="support-messages" aria-label="переписка" tabindex="0"></ol>
+            <p id="supportDeliveryHint" class="support-delivery-hint" hidden>
+                доставка одного или нескольких ответов не подтверждена. сначала сверьте чат пользователя в telegram.
+            </p>
+
+            <form id="supportReplyForm" class="support-reply-form">
+                <label for="supportReplyText">ответ пользователю</label>
+                <textarea id="supportReplyText" name="text" rows="4" maxlength="4000" required placeholder="напишите ответ простым текстом…"></textarea>
+                <div class="support-reply-footer">
+                <span>до 4000 символов · ответ отправится в telegram</span>
+                    <button id="supportSend" class="support-button support-button-primary" type="submit">отправить ответ</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+<script src="/admin/static/js/support.js?v=20261103-support-1" defer></script>
+</div>
+{% endblock %}

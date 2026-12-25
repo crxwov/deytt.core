@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% set active_page = 'telemetry' %}
+
+{% block title %}телеметрия | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/telemetry.css?v=20261114-network-redesign">
+{% endblock %}
+
+{% block content %}
+<div class="telemetry-page">
+    <header class="page-header telemetry-header">
+        <div>
+            <p class="telemetry-eyebrow">источники и история</p>
+            <h1 class="page-title">телеметрия</h1>
+            <p class="page-subtitle">данные о трафике, авторизованных устройствах, ошибках и выпусках</p>
+        </div>
+        <p class="telemetry-status" id="telemetryStatus" role="status" aria-live="polite">загрузка источников</p>
+    </header>
+
+    <form class="panel telemetry-filters" id="telemetryFilters" action="/admin/telemetry" method="get">
+        <div class="telemetry-filter-fields">
+            <label>
+                <span>период трафика</span>
+                <select id="telemetryPeriod" name="period">
+                    <option value="24h">24 часа · по минутам</option>
+                    <option value="7d" selected>7 дней · по часам</option>
+                    <option value="90d">90 дней · по часам</option>
+                    <option value="24m">24 месяца · по дням</option>
+                </select>
+            </label>
+            <label>
+                <span>telegram id пользователя</span>
+                <input id="telemetryUser" name="tg_id" type="number" inputmode="numeric" min="1" step="1" placeholder="например, 1234567890123" autocomplete="off">
+            </label>
+        </div>
+        <button class="btn btn-primary" type="submit">обновить данные</button>
+        <p class="telemetry-filter-error" id="telemetryFilterError" role="alert" hidden></p>
+    </form>
+
+    <p class="telemetry-note telemetry-coverage" id="telemetryCoverage">
+        график складывает счётчики источников; один поток на нескольких узлах может учитываться повторно. пустой интервал не подтверждает нулевой трафик.
+    </p>
+
+    <section class="panel telemetry-panel" aria-labelledby="trafficTitle">
+        <header class="telemetry-section-heading">
+            <div><p class="telemetry-eyebrow">счётчики протоколов</p><h2 id="trafficTitle">трафик</h2></div>
+            <span class="telemetry-meta" id="trafficFreshness">ожидание снимка</span>
+        </header>
+        <div class="telemetry-traffic-grid">
+            <div class="telemetry-chart-region">
+                <p class="telemetry-chart-summary" id="trafficSummary">данные собираются из счётчиков протоколов</p>
+                <div class="telemetry-chart-wrap">
+                    <canvas id="trafficChart" role="img" aria-label="график входящих и исходящих байтов по времени" aria-describedby="trafficSummary"></canvas>
+                    <p class="telemetry-empty" id="trafficEmpty" hidden></p>
+                </div>
+                <div class="telemetry-legend" aria-label="направление трафика">
+                    <span><i class="telemetry-swatch telemetry-swatch-rx" aria-hidden="true"></i>rx счётчика</span>
+                    <span><i class="telemetry-swatch telemetry-swatch-tx" aria-hidden="true"></i>tx счётчика</span>
+                </div>
+            </div>
+            <section class="telemetry-sources" aria-labelledby="trafficSourcesTitle">
+                <header class="telemetry-block-heading">
+                    <h3 id="trafficSourcesTitle">источники за период</h3>
+                    <p class="telemetry-note">идентификаторы сборщиков; привязка к отдельным vps недоступна</p>
+                </header>
+                <div class="table-container telemetry-table-wrap" tabindex="0" role="region" aria-label="источники трафика за период">
+                    <table class="telemetry-table">
+                        <thead><tr><th scope="col">источник</th><th scope="col">rx</th><th scope="col">tx</th></tr></thead>
+                        <tbody id="trafficSources"><tr><td colspan="3">загрузка</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <section class="panel telemetry-panel" aria-labelledby="appsTitle">
+        <header class="telemetry-section-heading">
+            <div><p class="telemetry-eyebrow">клиенты ./connect</p><h2 id="appsTitle">устройства и ошибки</h2></div>
+            <span class="telemetry-meta" id="appEventWindow">ошибки хранятся 30 дней</span>
+        </header>
+        <div class="telemetry-apps-grid">
+            <section aria-labelledby="appDevicesTitle">
+                <header class="telemetry-block-heading">
+                    <h3 id="appDevicesTitle">устройства с авторизацией</h3>
+                    <p class="telemetry-note">число известных устройств, не число установок</p>
+                </header>
+                <div class="table-container telemetry-table-wrap" tabindex="0" role="region" aria-label="устройства с авторизацией">
+                    <table class="telemetry-table">
+                        <thead><tr><th scope="col">платформа</th><th scope="col">известно</th><th scope="col">видели за 30 дней</th></tr></thead>
+                        <tbody id="appDevices"><tr><td colspan="3">загрузка</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            <section aria-labelledby="appErrorsTitle">
+                <header class="telemetry-block-heading">
+                    <h3 id="appErrorsTitle">повторяющиеся ошибки</h3>
+                    <p class="telemetry-note" id="appEventSummary">события появятся после выпуска клиентов с передачей диагностики</p>
+                </header>
+                <div class="table-container telemetry-table-wrap" tabindex="0" role="region" aria-label="повторяющиеся ошибки приложений">
+                    <table class="telemetry-table">
+                        <thead><tr><th scope="col">платформа · версия</th><th scope="col">код</th><th scope="col">события</th><th scope="col">последнее</th></tr></thead>
+                        <tbody id="appErrorGroups"><tr><td colspan="4">загрузка</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <details class="telemetry-details">
+            <summary>последние ошибки · до 50 событий</summary>
+            <div class="table-container telemetry-table-wrap" tabindex="0" role="region" aria-label="последние ошибки приложений">
+                <table class="telemetry-table">
+                    <thead><tr><th scope="col">время</th><th scope="col">пользователь</th><th scope="col">платформа · версия</th><th scope="col">код</th></tr></thead>
+                    <tbody id="recentAppErrors"><tr><td colspan="4">загрузка</td></tr></tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+
+    <section class="panel telemetry-panel" aria-labelledby="releasesTitle">
+        <header class="telemetry-section-heading">
+            <div><p class="telemetry-eyebrow">источник: github releases</p><h2 id="releasesTitle">выпуски ./connect</h2></div>
+            <span class="telemetry-meta" id="releaseFreshness">ожидание github</span>
+        </header>
+        <p class="telemetry-note">счётчик относится к отдельному файлу github, включая .sha256. загрузки с зеркала deytt.space сюда не входят. digest показан как опубликован источником и здесь не проверяется.</p>
+        <div class="table-container telemetry-table-wrap" tabindex="0" role="region" aria-label="файлы выпусков ./connect">
+            <table class="telemetry-table telemetry-release-table">
+                <thead><tr><th scope="col">выпуск</th><th scope="col">платформа</th><th scope="col">файл</th><th scope="col">загрузки github</th><th scope="col">sha-256 digest</th></tr></thead>
+                <tbody id="releaseAssets"><tr><td colspan="5">загрузка</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/chart.umd.min.js"></script>
+<script src="/admin/static/js/telemetry.js?v=20261114-network-redesign"></script>
+{% endblock %}

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>deytt. — открытый vpn нового поколения | ./connect</title>
+  
+  <meta name="description" content="скоростной open-source vpn-клиент ./connect для windows и android: раздельная маршрутизация без отключения банков, обход белых списков, чистый доступ к gemini и протоколы hysteria 2, amneziawg.">
+  <link rel="canonical" href="https://deytt.space/">
+  <meta name="theme-color" content="#08090d">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://deytt.space/">
+  <meta property="og:title" content="deytt. — открытый vpn нового поколения | ./connect">
+  <meta property="og:description" content="клиент ./connect для windows и android, обход белых списков, gemini и раздельная маршрутизация.">
+  <meta property="og:image" content="https://deytt.space/og-cover.png">
+
+  <!-- Clean web fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="assets/deytt-v3.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "deytt./connect",
+    "operatingSystem": "Windows 10+, Android 8.0+",
+    "applicationCategory": "SecurityApplication",
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "RUB",
+      "lowPrice": "59",
+      "highPrice": "299"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Single quiet background ambient wash -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="./" class="brand-link" aria-label="deytt главная">
+        <span>deytt</span><span class="brand-dot">.</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#network">атлас сети</a></li>
+        <li><a href="#routing">раздельная маршрутизация</a></li>
+        <li><a href="#features">протоколы</a></li>
+        <li><a href="#connect">клиент ./connect</a></li>
+        <li><a href="#pricing">тарифы</a></li>
+        <li><a href="#faq">faq</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#connect" class="btn-nav-ghost">
+          скачать ./connect
+        </a>
+        <a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer" class="btn-nav-solid">
+          подключить vpn
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        
+        <div class="hero-meta-badge">
+          <span class="status-dot-inline"></span>
+          <span>клиент v0.11.118 · windows &amp; android · открытый код gpl-3.0</span>
+        </div>
+
+        <h1 class="hero-title">
+          открытый vpn и протоколы нового поколения.
+        </h1>
+
+        <p class="hero-subtitle">
+          быстрый open-source клиент <b>deytt./connect</b> с атласом маршрутов. раздельная маршрутизация без выключения банков, обход белых списков операторов и свободный доступ к google gemini.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#connect" class="btn-primary">
+            скачать ./connect
+          </a>
+          <a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            подключить в telegram
+          </a>
+          <a href="https://github.com/crxwov/deytt.connect" target="_blank" rel="noopener noreferrer" class="btn-text-link">
+            исходный код на github →
+          </a>
+        </div>
+
+        <!-- Metric Proof Bar -->
+        <div class="hero-proof-bar">
+          <div class="proof-item">
+            <span>средняя задержка:</span>
+            <span class="proof-val">32–74 мс</span>
+          </div>
+          <span class="proof-sep">/</span>
+          <div class="proof-item">
+            <span>обход белых списков:</span>
+            <span class="proof-val">+10 гб</span>
+          </div>
+          <span class="proof-sep">/</span>
+          <div class="proof-item">
+            <span>доступ к ai:</span>
+            <span class="proof-val">gemini &amp; claude</span>
+          </div>
+          <span class="proof-sep">/</span>
+          <div class="proof-item">
+            <span>локации:</span>
+            <span class="proof-val">nl · de · fi · it · ru</span>
+          </div>
+        </div>
+
+        <!-- Network Atlas Dashboard -->
+        <div id="network" class="network-dashboard">
+          <div class="dashboard-header">
+            <div class="dashboard-title-group">
+              <div class="window-dots" aria-hidden="true">
+                <span class="window-dot"></span>
+                <span class="window-dot"></span>
+                <span class="window-dot"></span>
+              </div>
+              <span class="dashboard-label">deytt./atlas · мониторинг шлюзов</span>
+            </div>
+            <div style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-status);">
+              ● сеть стабильна
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Canvas Area -->
+            <div class="canvas-area">
+              <div class="route-selector-tray" role="group" aria-label="выбор сервера">
+                <button type="button" class="route-pill-btn active" data-route="de">
+                  <span>франкфурт (de)</span>
+                  <span class="pill-ms">74 мс</span>
+                </button>
+                <button type="button" class="route-pill-btn" data-route="nl">
+                  <span>амстердам (nl)</span>
+                  <span class="pill-ms">68 мс</span>
+                </button>
+                <button type="button" class="route-pill-btn" data-route="fi">
+                  <span>хельсинки (fi)</span>
+                  <span class="pill-ms">32 мс</span>
+                </button>
+                <button type="button" class="route-pill-btn" data-route="it">
+                  <span>милан (it)</span>
+                  <span class="pill-ms">82 мс</span>
+                </button>
+                <button type="button" class="route-pill-btn" data-route="ru">
+                  <span>санкт-петербург (ru)</span>
+                  <span class="pill-ms">14 мс</span>
+                </button>
+              </div>
+
+              <canvas id="routeCanvas"></canvas>
+            </div>
+
+            <!-- Telemetry Sidebar -->
+            <aside class="telemetry-sidebar">
+              <div class="telemetry-block">
+                <div class="telemetry-top">
+                  <span class="status-chip">
+                    <span class="status-dot-inline"></span>
+                    подключено
+                  </span>
+                  <span class="protocol-tag" id="hudProtocol">hysteria 2 · quic</span>
+                </div>
+
+                <div class="telemetry-node-title" id="hudRouteName">Франкфурт (de)</div>
+                <div class="telemetry-node-sub" id="hudRouteDetails">Германия · Основной европейский шлюз</div>
+
+                <div class="metrics-pair">
+                  <div class="metric-cell">
+                    <div class="metric-label">задержка</div>
+                    <div class="metric-value">
+                      <span id="hudPing">74</span>
+                      <span class="metric-unit">мс</span>
+                    </div>
+                  </div>
+                  <div class="metric-cell">
+                    <div class="metric-label">скорость</div>
+                    <div class="metric-value">
+                      <span id="hudSpeed">85</span>
+                      <span class="metric-unit">мбит/с</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="protocol-indicator">
+                  <span>шифрование</span>
+                  <span style="font-family: var(--font-mono); color: var(--text-primary);">cha-cha20 / tls 1.3</span>
+                </div>
+              </div>
+
+              <div class="split-mini-card">
+                <div class="split-mini-title">раздельная маршрутизация</div>
+                <div class="split-line-row">
+                  <span>банки, госуслуги, яндекс</span>
+                  <span class="tag-direct">напрямую</span>
+                </div>
+                <div class="split-line-row">
+                  <span>youtube, gemini, зарубежный веб</span>
+                  <span class="tag-tunnel">через deytt</span>
+                </div>
+              </div>
+
+              <a href="#connect" class="btn-sidebar-download">
+                скачать клиент ./connect
+              </a>
+            </aside>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Split Routing Section -->
+    <section id="routing" class="section-spacer">
+      <div class="container">
+        <div class="split-spotlight">
+          <div class="spotlight-text">
+            <span class="section-label">интеллектуальный шлюз</span>
+            <h3>забудьте о бесконечных переключениях vpn туда и обратно.</h3>
+            <p>
+              вам больше не нужно отключать vpn, чтобы оплатить покупку в приложении банка, вызвать такси или зайти на госуслуги. отечественный трафик идёт напрямую, а весь внешний интернет — через защищенный туннель.
+            </p>
+            <ul class="spotlight-points">
+              <li>
+                <span>—</span>
+                <span><strong>скорость провайдера:</strong> российские сайты открываются моментально без задержек.</span>
+              </li>
+              <li>
+                <span>—</span>
+                <span><strong>автоматическая защита:</strong> заблокированные ресурсы и зарубежные медиа идут через шифрованный канал.</span>
+              </li>
+              <li>
+                <span>—</span>
+                <span><strong>без настроек:</strong> всё включено по умолчанию в клиенте ./connect и в ключах для сторонних программ.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="split-visual-table">
+            <div class="route-lane">
+              <div class="route-lane-head">
+                <div class="lane-name">
+                  <span style="color: var(--accent-status);">●</span>
+                  прямой трафик (без vpn)
+                </div>
+                <span class="lane-status-badge badge-direct">напрямую</span>
+              </div>
+              <div class="lane-items">
+                госуслуги · сбербанк · т-банк · яндекс · vk · кинопоиск · ozon · маркетплейсы
+              </div>
+            </div>
+
+            <div class="route-lane">
+              <div class="route-lane-head">
+                <div class="lane-name">
+                  <span style="color: var(--accent-sky);">●</span>
+                  защищённый туннель deytt.
+                </div>
+                <span class="lane-status-badge badge-vpn">hysteria 2 / amneziawg</span>
+              </div>
+              <div class="lane-items">
+                youtube 4k · google gemini · instagram · chatgpt · x / twitter · международные медиа
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section-spacer">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-label">надежность и технологии</span>
+          <h2 class="section-title">протоколы, устойчивые к блокировкам.</h2>
+          <p class="section-desc">
+            мы не используем устаревшие протоколы. архитектура deytt создана для стабильной работы в условиях жесткой цензуры и DPI-фильтрации.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-box">
+            <div class="feature-icon-glyph">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h4>обход белых списков</h4>
+            <p>
+              когда операторы отключают всё, кроме разрешённых списков, deytt сохраняет связь благодаря специальным обфусцированным шлюзам. каждому пользователю начислено 10 гб трафика для этого режима.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-icon-glyph">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h4>доступ к gemini и ai</h4>
+            <p>
+              европейские серверы настроены для работы с google gemini, chatgpt и claude. чистые ip-адреса без ограничений по региону и постоянных проверок cloudflare.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-icon-glyph">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h4>hysteria 2 &amp; amneziawg</h4>
+            <p>
+              hysteria 2 на базе udp-quic пробивает потерю пакетов на мобильных сетях, а amneziawg маскирует заголовки пакетов, обходя автоматический сигнатурный анализ провайдеров.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-icon-glyph">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h4>100% open source</h4>
+            <p>
+              исходный код клиента deytt./connect полностью открыт и опубликован на github под лицензией gpl-3.0. в приложении нет рекламы, скрытых трекеров и сторонних метрик.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-icon-glyph">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h4>5 ключевых локаций</h4>
+            <p>
+              собственный серверный флот: нидерланды, германия, финляндия, италия (новая локация на всех тарифах) и россия. гигабитные аплинки с автобалансировкой нагрузки.
+            </p>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-icon-glyph">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h4>политика no-logs</h4>
+            <p>
+              серверы работают в оперативной памяти без сохранения истории подключений, ip-адресов и dns-запросов. ваша конфиденциальность гарантирована архитектурно.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Showcase: ./connect (Windows & Android) -->
+    <section id="connect" class="section-spacer">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-label">приложения</span>
+          <h2 class="section-title">deytt./connect для windows и android.</h2>
+          <p class="section-desc">
+            нативное приложение с webgl-атласом маршрутов, liquidglass дизайном и авторизацией через telegram в один клик.
+          </p>
+        </div>
+
+        <div class="apps-showcase">
+          <div class="apps-tab-row" role="tablist">
+            <button type="button" class="app-tab-btn active" data-tab="windows">
+              windows клиент
+            </button>
+            <button type="button" class="app-tab-btn" data-tab="android">
+              android клиент
+            </button>
+          </div>
+
+          <!-- Windows Tab -->
+          <div id="tab-windows" class="app-pane active">
+            <div class="app-info-col">
+              <h3>десктопный клиент для windows 10 и 11.</h3>
+              <p>
+                современный интерфейс на webview2 с webgl-атласом маршрутов и изолированной системной службой для максимальной безопасности.
+              </p>
+              <ul class="app-checklist">
+                <li>
+                  <span>—</span>
+                  <span><strong>интерактивный атлас:</strong> 3d-карта подключений и пинга в реальном времени.</span>
+                </li>
+                <li>
+                  <span>—</span>
+                  <span><strong>вход через telegram:</strong> быстрая привязка по коду без ручной настройки конфигов.</span>
+                </li>
+                <li>
+                  <span>—</span>
+                  <span><strong>системный kill switch:</strong> предотвращение утечки ip при смене сети.</span>
+                </li>
+              </ul>
+
+              <div class="download-action-tray">
+                <a href="https://deytt.space/connect/releases/deytt-connect-0.11.118.msi" class="btn-dl-main">
+                  скачать .msi (64-bit)
+                </a>
+                <a href="https://deytt.space/connect/releases/deytt-connect-0.11.118-portable.zip" class="btn-dl-sub">
+                  портативный .zip
+                </a>
+                <a href="https://github.com/crxwov/deytt.connect/releases" target="_blank" rel="noopener noreferrer" class="btn-dl-sub">
+                  зеркало github
+                </a>
+              </div>
+            </div>
+
+            <div class="app-preview-card">
+              <img src="assets/connect-desktop-current-20261103.png" alt="интерфейс deytt./connect для windows" loading="lazy">
+            </div>
+          </div>
+
+          <!-- Android Tab -->
+          <div id="tab-android" class="app-pane">
+            <div class="app-info-col">
+              <h3>лёгкий клиент для android смартфонов.</h3>
+              <p>
+                удобное мобильное приложение с поддержкой разделения трафика по приложениям и быстрым переключением в шторке.
+              </p>
+              <ul class="app-checklist">
+                <li>
+                  <span>—</span>
+                  <span><strong>выбор приложений:</strong> указывайте, какие именно программы должны идти через vpn.</span>
+                </li>
+                <li>
+                  <span>—</span>
+                  <span><strong>все протоколы:</strong> vless, trojan, hysteria 2 и amneziawg в одном приложении.</span>
+                </li>
+                <li>
+                  <span>—</span>
+                  <span><strong>быстрое подключение:</strong> включение в один тап из системной шторки уведомлений.</span>
+                </li>
+              </ul>
+
+              <div class="download-action-tray">
+                <a href="https://deytt.space/connect/releases/app-universal-release.apk" class="btn-dl-main">
+                  скачать .apk (прямой сервер)
+                </a>
+                <a href="https://github.com/crxwov/deytt.connect/releases" target="_blank" rel="noopener noreferrer" class="btn-dl-sub">
+                  зеркало github
+                </a>
+              </div>
+            </div>
+
+            <div class="app-preview-card">
+              <img src="assets/connect-android-current-20261103.png" alt="интерфейс deytt./connect для android" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ecosystem Section -->
+    <section class="section-spacer">
+      <div class="container">
+        <div class="ecosystem-row">
+          <div class="eco-box">
+            <span class="section-label">управление подпиской</span>
+            <h4>telegram бот и веб-кабинет.</h4>
+            <p>
+              проверка остатка трафика, моментальное продление подписки, выдача конфигураций для любых сторонних приложений (happ, v2ray, sing-box, shadowrocket) и встроенный mtproto прокси прямо для telegram.
+            </p>
+
+            <div class="theme-selector-demo">
+              <div class="theme-demo-label">3 темы оформления интерфейса в боте:</div>
+              <div class="theme-demo-options">
+                <div class="theme-pill theme-pill-1">светлая</div>
+                <div class="theme-pill theme-pill-2">тёмная</div>
+                <div class="theme-pill theme-pill-3">киберпанк</div>
+              </div>
+            </div>
+
+            <a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display: inline-flex;">
+              открыть @deyttbot →
+            </a>
+          </div>
+
+          <div class="eco-box" style="padding: 0; overflow: hidden; background: #08090d; display: flex; align-items: center; justify-content: center;">
+            <img src="assets/cabinet-phone-clean.png" alt="веб-кабинет deytt" style="width: 100%; height: auto; display: block; object-fit: contain;" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="section-spacer">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-label">стоимость</span>
+          <h2 class="section-title">прозрачные тарифы.</h2>
+          <p class="section-desc">
+            все 5 локаций (включая италию), обход белых списков и неограниченный трафик включены в каждую подписку.
+          </p>
+        </div>
+
+        <div class="billing-switcher" role="group" aria-label="период подписки">
+          <button type="button" class="billing-btn active" data-period="1">1 месяц</button>
+          <button type="button" class="billing-btn" data-period="3">
+            3 месяца <span class="discount-tag">-10%</span>
+          </button>
+          <button type="button" class="billing-btn" data-period="12">
+            1 год <span class="discount-tag">-25%</span>
+          </button>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Start -->
+          <div class="price-card">
+            <div class="card-top">
+              <div class="card-plan-name">start</div>
+              <div class="card-plan-dev">1 устройство</div>
+            </div>
+
+            <div class="price-digits-row">
+              <span class="price-rub">₽</span>
+              <span class="price-num plan-price-amount" data-plan="start">59</span>
+              <span class="price-sub">/ мес</span>
+            </div>
+
+            <ul class="price-features">
+              <li>— все 5 локаций (nl, de, fi, it, ru)</li>
+              <li>— hysteria 2, amneziawg, vless</li>
+              <li>— раздельная маршрутизация</li>
+              <li>— доступ к gemini и ai</li>
+              <li>— базовая поддержка</li>
+            </ul>
+
+            <a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer" class="btn-price btn-price-ghost">
+              выбрать start
+            </a>
+          </div>
+
+          <!-- Plus (Popular) -->
+          <div class="price-card featured">
+            <span class="popular-badge">популярный</span>
+            <div class="card-top">
+              <div class="card-plan-name">plus</div>
+              <div class="card-plan-dev">3 устройства</div>
+            </div>
+
+            <div class="price-digits-row">
+              <span class="price-rub">₽</span>
+              <span class="price-num plan-price-amount" data-plan="plus">107</span>
+              <span class="price-sub">/ мес</span>
+            </div>
+
+            <ul class="price-features">
+              <li>— телефон, ноутбук и планшет</li>
+              <li>— обход белых списков (+30 гб)</li>
+              <li>— приоритетный скоростной канал</li>
+              <li>— все протоколы и локации</li>
+              <li>— раздельная маршрутизация</li>
+            </ul>
+
+            <a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer" class="btn-price btn-price-solid">
+              подключить plus
+            </a>
+          </div>
+
+          <!-- Pro -->
+          <div class="price-card">
+            <div class="card-top">
+              <div class="card-plan-name">pro</div>
+              <div class="card-plan-dev">5 устройств</div>
+            </div>
+
+            <div class="price-digits-row">
+              <span class="price-rub">₽</span>
+              <span class="price-num plan-price-amount" data-plan="pro">179</span>
+              <span class="price-sub">/ мес</span>
+            </div>
+
+            <ul class="price-features">
+              <li>— для семьи или команды</li>
+              <li>— обход белых списков (+30 гб)</li>
+              <li>— максимальный приоритет скорости</li>
+              <li>— выделенный mtproto для telegram</li>
+              <li>— приоритетная поддержка 24/7</li>
+            </ul>
+
+            <a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer" class="btn-price btn-price-ghost">
+              выбрать pro
+            </a>
+          </div>
+
+          <!-- Custom -->
+          <div class="price-card">
+            <div class="card-top">
+              <div class="card-plan-name">custom</div>
+              <div class="card-plan-dev">от 1 до ∞ устройств</div>
+            </div>
+
+            <div class="price-digits-row">
+              <span class="price-rub">₽</span>
+              <span class="price-num plan-price-amount" data-plan="custom">299</span>
+              <span class="price-sub">/ мес</span>
+            </div>
+
+            <ul class="price-features">
+              <li>— конструктор устройств в боте</li>
+              <li>— подключение роутеров и серверов</li>
+              <li>— срок подписки от 1 до 36 мес</li>
+              <li>— индивидуальный шлюз</li>
+            </ul>
+
+            <a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer" class="btn-price btn-price-ghost">
+              собрать в боте
+            </a>
+          </div>
+        </div>
+
+        <div class="payment-methods-strip">
+          способы оплаты: сбп (по qr-коду) · банковские карты мир, visa, mastercard · криптовалюта (usdt, ton, btc)
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section-spacer">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-label">вопросы и ответы</span>
+          <h2 class="section-title">часто задаваемые вопросы.</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-row open">
+            <button type="button" class="faq-trigger">
+              <span>будут ли работать сбербанк, госуслуги и российские сайты?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              да, абсолютно. в deytt./connect и во всех наших конфигурациях включена раздельная маршрутизация. отечественные сервисы открываются напрямую через вашего провайдера на полной скорости, а зарубежные и заблокированные сайты идут через защищенный туннель. отключать vpn вручную не требуется.
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-trigger">
+              <span>что такое «обход белых списков» и как начисляются 30 гб?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              это специализированный режим для ситуаций, когда мобильные операторы блокируют весь внешний интернет, пропуская только доверенные белые списки. каждому пользователю с активной подпиской начисляется 30 гб выделенного защищенного трафика в месяц.
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-trigger">
+              <span>можно ли использовать deytt на ios, macos или роутере?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              да. наш бот @deyttbot выдает ключи и подписки для сторонних приложений: happ, sing-box, v2ray, shadowrocket, а также amneziawg. вы можете настроить iphone, macbook или домашний роутер keenetic/mikrotik.
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-trigger">
+              <span>почему google gemini и нейросети работают стабильно?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              мы следим за репутацией ip-адресов наших европейских выходов и настраиваем надежные dns-резолверы, благодаря чему google gemini, chatgpt и claude открываются без региональных блокировок.
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-trigger">
+              <span>чем deytt./connect отличается от обычных vpn-сервисов?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              клиент deytt./connect полностью открыт (open source), не содержит аналитики и рекламы, поддерживает современные протоколы hysteria 2 и amneziawg и оснащен интерактивным атласом маршрутов.
+            </div>
+          </div>
+
+          <div class="faq-row">
+            <button type="button" class="faq-trigger">
+              <span>как оплатить подписку и как быстро выдается ключ?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              оплата происходит автоматически в боте @deyttbot через сбп, банковской картой рф или криптовалютой. ключи активируются моментально сразу после оплаты.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h5 style="font-family: var(--font-brand); font-size: 1.15rem; margin-bottom: 8px;">deytt<span class="brand-dot">.</span></h5>
+          <p style="font-size: 0.86rem; color: var(--text-secondary); max-width: 300px; line-height: 1.55; margin-bottom: 14px;">
+            открытая экосистема свободного интернета. надежные европейские шлюзы, современные протоколы и уважение к приватности.
+          </p>
+          <div style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-status);">
+            ● все 5 узлов сети активны
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h5>продукт</h5>
+          <ul class="footer-links">
+            <li><a href="#network">атлас сети</a></li>
+            <li><a href="#connect">скачать ./connect</a></li>
+            <li><a href="#routing">раздельная маршрутизация</a></li>
+            <li><a href="#pricing">тарифы</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>экосистема</h5>
+          <ul class="footer-links">
+            <li><a href="https://t.me/deyttbot" target="_blank" rel="noopener noreferrer">telegram бот @deyttbot</a></li>
+            <li><a href="https://t.me/deytt_support" target="_blank" rel="noopener noreferrer">поддержка</a></li>
+            <li><a href="https://t.me/deytt_u" target="_blank" rel="noopener noreferrer">канал @deytt_u</a></li>
+            <li><a href="https://github.com/crxwov/deytt.connect" target="_blank" rel="noopener noreferrer">github репозиторий</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>локации</h5>
+          <ul class="footer-links">
+            <li><a href="#network">германия (de)</a></li>
+            <li><a href="#network">нидерланды (nl)</a></li>
+            <li><a href="#network">финляндия (fi)</a></li>
+            <li><a href="#network">италия (it)</a></li>
+            <li><a href="#network">россия (ru)</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-row">
+        <div>© 2026 deytt. открытый код под лицензией gpl-3.0.</div>
+        <div style="font-family: var(--font-mono);">operational · hysteria 2 · amneziawg</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/deytt-atlas.js"></script>
+</body>
+</html>

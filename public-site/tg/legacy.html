@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f8ff">
+  <meta name="description" content="deytt./vpn · кабинет — управление подпиской, ключами и оплатами в Telegram Mini App.">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://deytt.space/tg/">
+  <script>
+    try {
+      if (localStorage.getItem("deytt-cabinet-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", "#0b101a");
+      }
+    } catch (e) {}
+  </script>
+  <link rel="preload" href="../assets/cabinet-inter-regular.83685be886.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/cabinet-brand.359cbe22de.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/cabinet-access-20261014.26f82887c6.css">
+  <link rel="license" href="../assets/cabinet-inter-OFL.txt">
+  <link rel="license" href="../assets/cabinet-brand-OFL.txt">
+  <link rel="license" href="../assets/cabinet-effects-LICENSE.txt">
+  <script src="../assets/cabinet-effects-20261014.0bdca07ccc.js" defer></script>
+  <style>
+    @font-face {
+      font-family: "Cabinet Brand";
+      src: url("../assets/cabinet-brand.359cbe22de.woff2") format("woff2");
+      font-weight: 700;
+      font-display: swap;
+    }
+    .tg-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #000000;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 340ms cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 340ms cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tg-splash.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.02);
+    }
+    .splash-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .splash-terminal {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-family: "Cabinet Brand", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 700;
+      font-size: 58px;
+      line-height: 1;
+      color: #000000;
+      letter-spacing: -0.02em;
+      transition: letter-spacing 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (max-width: 380px) {
+      .splash-terminal { font-size: 48px; }
+    }
+    .splash-text {
+      display: inline-flex;
+      align-items: baseline;
+    }
+    .splash-char {
+      display: none;
+      transform-origin: 50% 90%;
+      will-change: transform, opacity;
+      transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .splash-terminal.has-dot .splash-char-dot {
+      display: inline-block;
+      transform: translateY(3px) rotate(-2deg);
+      animation: key-strike-dot 100ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .splash-terminal.has-slash .splash-char-slash {
+      display: inline-block;
+      transform: translateY(-3px) rotate(2deg);
+      animation: key-strike-slash 100ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .splash-terminal.has-d .splash-char-d {
+      display: inline-block;
+      transform: translateY(2px) rotate(-1.5deg);
+      animation: key-strike-d 100ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    @keyframes key-strike-dot {
+      0% { transform: translateY(-5px) scale(1.22); }
+      50% { transform: translateY(4px) scale(0.96) rotate(-2.5deg); }
+      100% { transform: translateY(3px) scale(1) rotate(-2deg); }
+    }
+    @keyframes key-strike-slash {
+      0% { transform: translateY(-7px) scale(1.22); }
+      50% { transform: translateY(-2px) scale(0.96) rotate(2.5deg); }
+      100% { transform: translateY(-3px) scale(1) rotate(2deg); }
+    }
+    @keyframes key-strike-d {
+      0% { transform: translateY(-5px) scale(1.22); }
+      50% { transform: translateY(3px) scale(0.96) rotate(-2deg); }
+      100% { transform: translateY(2px) scale(1) rotate(-1.5deg); }
+    }
+    .splash-cursor {
+      display: inline-block;
+      width: 3.5px;
+      height: 0.76em;
+      background: #000000;
+      border-radius: 1.5px;
+      margin-left: 4px;
+      vertical-align: -0.04em;
+      opacity: 1;
+      transition: opacity 160ms ease;
+    }
+    @keyframes cursor-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .splash-terminal.is-waiting .splash-cursor {
+      animation: cursor-blink 650ms steps(1) infinite;
+    }
+    .splash-terminal.is-aligned {
+      letter-spacing: -0.065em;
+    }
+    .splash-terminal.is-aligned .splash-char {
+      transform: translate(0, 0) rotate(0deg) scale(1) !important;
+    }
+    .splash-terminal.is-aligned .splash-cursor {
+      opacity: 0 !important;
+      animation: none !important;
+    }
+    html[data-theme="dark"] .tg-splash {
+      background: #000000;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .splash-terminal {
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .splash-cursor {
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" class="tg-splash" aria-hidden="true">
+    <div class="splash-inner">
+      <div class="splash-terminal" id="splash-terminal">
+        <span class="splash-text">
+          <span class="splash-char splash-char-dot" id="sc-dot">.</span>
+          <span class="splash-char splash-char-slash" id="sc-slash">/</span>
+          <span class="splash-char splash-char-d" id="sc-d">d</span>
+        </span>
+        <span class="splash-cursor" id="sc-cursor"></span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById("splash");
+      var terminal = document.getElementById("splash-terminal");
+      if (!splash || !terminal) return;
+
+      var tDot = 140;
+      var tSlash = 320;
+      var tD = 500;
+      var minTypingTime = 680;
+      var isAppReady = false;
+      var typingDone = false;
+      var onReadyCb = null;
+      var isFinished = false;
+
+      function finish() {
+        if (isFinished) return;
+        isFinished = true;
+        terminal.classList.remove("is-waiting");
+        terminal.classList.add("is-aligned");
+        setTimeout(function () {
+          splash.classList.add("is-done");
+          if (typeof onReadyCb === "function") {
+            try { onReadyCb(); } catch (e) {}
+            onReadyCb = null;
+          }
+          setTimeout(function () {
+            if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+          }, 380);
+        }, 220);
+      }
+
+      function stepDot() { terminal.classList.add("has-dot"); }
+      function stepSlash() { terminal.classList.add("has-slash"); }
+      function stepD() { terminal.classList.add("has-d"); }
+      function stepComplete() {
+        typingDone = true;
+        if (isAppReady) {
+          finish();
+        } else {
+          terminal.classList.add("is-waiting");
+        }
+      }
+
+      setTimeout(stepDot, tDot);
+      setTimeout(stepSlash, tSlash);
+      setTimeout(stepD, tD);
+      setTimeout(stepComplete, minTypingTime);
+
+      setTimeout(function () {
+        if (!isFinished) finish();
+      }, 7000);
+
+      window.__splash = {
+        ready: function (cb) {
+          isAppReady = true;
+          if (cb) onReadyCb = cb;
+          if (typingDone) {
+            finish();
+          }
+        }
+      };
+    })();
+  </script>
+
+  <header class="topbar-wrap shell tg-topbar">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title"></div>
+      <nav class="nav" aria-label="оформление">
+        <button class="theme-toggle" id="theme-toggle" aria-pressed="false" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="tg-shell" id="app">
+    <div class="tg-boot" id="boot">
+      <p class="eyebrow">deytt./vpn · кабинет</p>
+      <div class="skeleton l"></div>
+      <div class="skeleton m"></div>
+      <div class="skeleton s"></div>
+    </div>
+  </main>
+
+  <script id="telegram-sdk" src="https://telegram.org/js/telegram-web-app.js" async></script>
+  <script src="../assets/cabinet-access-20261014.662fff2be8.js"></script>
+</body>
+</html>

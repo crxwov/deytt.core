@@ -1,0 +1,26 @@
+[Unit]
+Description=DEYTT RU Hysteria UDP relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/deytt/udp_relay.py --listen-port 9443 --upstream-host ru.deytt.space --upstream-port 8443
+Restart=always
+RestartSec=2
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

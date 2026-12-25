@@ -1,0 +1,17 @@
+[Unit]
+Description=Personal LTE XHTTP inbound
+After=network.target xray.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/deytt/personal-lte.env
+RuntimeDirectory=deytt-personal-lte
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/python3 /usr/local/lib/deytt/personal_lte.py generate
+ExecStart=/usr/local/bin/xray run -config /run/deytt-personal-lte/config.json
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+[Unit]
+Description=VPN Admin Panel
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=nl
+WorkingDirectory=/opt/deyttvpn/vpn-admin
+ExecStart=/home/deploy/.local/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=10
+UMask=027
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=read-only
+ReadWritePaths=/opt/deyttvpn/vpn-admin/logs
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

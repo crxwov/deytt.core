@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [ "$#" -ne 1 ] || [[ ! "$1" =~ ^/tmp/xray-config\.[a-f0-9]{32}\.pending\.json$ ]]; then
+    exit 64
+fi
+
+exec /usr/bin/python3 /usr/local/libexec/deytt-edge-xray-config-guard.py \
+    --candidate "$1" --live /usr/local/etc/xray/config.json --mode docker

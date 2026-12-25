@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#151b1d">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}deytt./vpn — админка{% endblock %}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script src="/admin/static/js/theme.js?v=20261114-console"></script>
+    <link rel="stylesheet" href="/admin/static/css/admin-v8.css?v=20261114-console">
+    {% block head %}{% endblock %}
+    {% block page_styles %}{% endblock %}
+</head>
+<body>
+    {% set _admin_session = request.scope.get('state', {}).get('admin_session') %}
+    {% set _admin_role = _admin_session.role if _admin_session else 'owner' %}
+    {% set _role_labels = {'owner': 'владелец', 'admin': 'администратор', 'support': 'поддержка', 'network_operator': 'сетевой оператор', 'observer': 'наблюдатель'} %}
+    {% set _nav_groups = [
+        ('управление', [
+            ('dashboard', '/admin/dashboard', 'обзор', 'overview', 'главная системные показатели'),
+            ('clients', '/admin/clients', 'ключи доступа', 'access', 'vpn конфигурации'),
+            ('users', '/admin/users', 'пользователи', 'users', 'клиенты telegram'),
+            ('renewals', '/admin/renewals', 'продления', 'renewals', 'подписки истекают')
+        ]),
+        ('сеть', [
+            ('servers', '/admin/servers', 'серверы', 'servers', 'узлы регионы'),
+            ('availability', '/admin/availability', 'доступность', 'availability', 'проверки задержка'),
+            ('telemetry', '/admin/telemetry', 'телеметрия', 'telemetry', 'трафик приложения'),
+            ('ops', '/admin/ops', 'операции', 'operations', 'сервисы синхронизация'),
+            ('profiles', '/admin/profiles', 'профили', 'profiles', 'маршрутизация'),
+            ('tg_proxies', '/admin/tg-proxies', 'telegram-прокси', 'proxies', 'mtproxy')
+        ]),
+        ('обслуживание', [
+            ('support', '/admin/support', 'обращения', 'support', 'поддержка заявки'),
+            ('notifications', '/admin/notifications', 'уведомления', 'bell', 'рассылка'),
+            ('payments', '/admin/payments', 'платежи', 'payments', 'оплаты реестр'),
+            ('tariffs', '/admin/tariffs', 'тарифы', 'tariffs', 'стоимость подписки'),
+            ('promos', '/admin/promos', 'промокоды', 'promos', 'скидки'),
+            ('marketing', '/admin/marketing', 'кампании', 'campaigns', 'pinterest маркетинг')
+        ]),
+        ('администрирование', [
+            ('logs', '/admin/logs', 'журнал', 'journal', 'история действий'),
+            ('security', '/admin/security', 'безопасность', 'shield', 'mfa сессии сотрудники')
+        ])
+    ] %}
+    {% set _limited_pages = {
+        'support': ['support', 'users', 'security'],
+        'network_operator': ['servers', 'security'],
+        'observer': ['ops', 'security']
+    } %}
+    {% set _visible_pages = none if _admin_role in ('owner', 'admin') else _limited_pages.get(_admin_role, ['security']) %}
+    <a class="skip-link" href="#main-content">к содержимому</a>
+    <header class="workspace-bar">
+        <button class="mobile-menu-toggle icon-button" id="mobileMenuToggle" type="button" aria-label="открыть меню" aria-expanded="false" aria-controls="sidebar">
+            <svg class="nav-icon" aria-hidden="true"><use href="#nav-menu"></use></svg>
+        </button>
+        <a class="workspace-identity" href="/admin/">
+            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h6a4 4 0 0 1 4 4v8M5 18h3v-6h7m3 6h2"/></svg>
+            <span>deytt<span>./vpn</span></span>
+        </a>
+        <div class="workspace-tools">
+            <button class="command-trigger" id="commandTrigger" type="button" aria-label="поиск раздела" aria-haspopup="dialog" aria-controls="commandOverlay" aria-keyshortcuts="Control+K Meta+K">
+                <svg class="nav-icon" aria-hidden="true"><use href="#nav-search"></use></svg>
+                <span>найти раздел</span><kbd>Ctrl K</kbd>
+            </button>
+            <a class="operator-chip" href="/admin/security" aria-label="безопасность · {{ _role_labels.get(_admin_role, _admin_role) }}">
+                <svg class="nav-icon" aria-hidden="true"><use href="#nav-shield"></use></svg>
+                <span>{{ _role_labels.get(_admin_role, _admin_role) }}</span>
+            </a>
+        </div>
+    </header>
+    <div class="mobile-overlay" id="mobileMenuOverlay" aria-hidden="true"></div>
+    <div class="layout">
+        {% include "includes/sidebar.html" %}
+        <main class="main-content" id="main-content" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% include "includes/overlays.html" %}
+    <script src="/admin/static/js/base.js?v=20261114-console"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

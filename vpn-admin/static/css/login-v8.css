@@ -1,0 +1,27 @@
+.login-stage { display: grid; min-height: 100vh; min-height: 100dvh; place-items: center; padding: 24px 16px; }
+.auth-frame { width: min(100%, 470px); overflow: hidden; background: var(--paper); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.auth-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 24px; background: var(--void); border-bottom: 1px solid var(--line); }
+.auth-content { padding: clamp(19px, 5vw, 34px); }
+.auth-content h1 { margin: 0 0 16px; font-size: 29px; }
+.auth-content p { color: var(--copy); }
+.auth-content form:not(.login-footer) { display: grid; gap: 13px; }
+.auth-content .form-group { display: grid; gap: 5px; }
+.auth-content .form-input { min-height: 46px; background: var(--canvas); font-size: 16px; }
+.form-input-mono, .mfa-secret { font-family: var(--mono); }
+.auth-content .form-hint { margin: 0; font-size: 12px; color: var(--muted); }
+.auth-content .auth-alert, .auth-content .alert-error { padding: 9px 11px; border-radius: var(--radius-xs); }
+.auth-content .alert-error { color: var(--danger); }
+.auth-content .alert-info { color: var(--info); }
+.auth-content a:not(.btn-submit) { color: var(--blue); }
+.btn-primary-submit, .btn-submit {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px;
+    min-height: 44px; margin-top: 5px; padding: 10px 13px; color: var(--primary-ink); background: var(--blue);
+    border: 0; border-radius: var(--radius-sm); font-weight: 650; text-decoration: none; cursor: pointer;
+}
+.btn-primary-submit:hover, .btn-submit:hover { background: var(--blue-deep); }
+.btn-primary-submit:disabled { opacity: .6; cursor: progress; }
+.mfa-secret { display: block; padding: 10px; margin: 5px 0 16px; background: var(--canvas); overflow-wrap: anywhere; user-select: all; }
+.mfa-recovery-codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; padding: 0; margin: 18px 0; list-style: none; }
+.mfa-recovery-codes li { padding: 7px 9px; background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-xs); overflow-wrap: anywhere; }
+.login-footer { margin-top: 12px; }
+.text-button { min-height: 40px; background: transparent; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }

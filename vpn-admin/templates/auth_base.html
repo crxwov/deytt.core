@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#151b1d">
+    <title>{% block title %}вход | deytt./vpn{% endblock %}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script src="/admin/static/js/theme.js?v=20261114-console"></script>
+    <link rel="stylesheet" href="/admin/static/css/admin-v8.css?v=20261114-console">
+    <link rel="stylesheet" href="/admin/static/css/login-v8.css?v=20261114-console">
+</head>
+<body class="auth-page">
+    <main class="login-stage">
+        <section class="auth-frame" aria-labelledby="authTitle">
+            <header class="auth-bar">
+                <div class="workspace-identity">
+                    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h6a4 4 0 0 1 4 4v8M5 18h3v-6h7m3 6h2"/></svg>
+                    <span>deytt<span>./vpn</span></span>
+                </div>
+                <button class="icon-button" id="loginThemeToggle" type="button" aria-label="светлая тема">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M2 12h2m16 0h2M5 19l1.5-1.5m11-11L19 5"/></svg>
+                </button>
+            </header>
+            <div class="auth-content">
+                {% block content %}{% endblock %}
+            </div>
+        </section>
+    </main>
+    <script src="/admin/static/js/login.js?v=20261114-console"></script>
+</body>
+</html>

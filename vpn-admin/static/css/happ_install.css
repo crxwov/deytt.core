@@ -1,0 +1,61 @@
+:root {
+  --bg: #08090d;
+  --shell-bg: #111418;
+  --card-bg: #161a22;
+  --card-border: #232830;
+  --card-hover: #2d3542;
+  --ink: #f2f4f7;
+  --muted: #8b94a3;
+  --muted-dark: #525c6e;
+  --cyan: #38bdf8;
+  --cyan-hover: #0ea5e9;
+  --cyan-glow: rgba(56, 189, 248, 0.18);
+  --green: #3fcf82;
+  --sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.12), transparent),
+    radial-gradient(circle at 100% 100%, rgba(63, 207, 130, 0.05), transparent),
+    var(--bg);
+  overflow-x: hidden;
+}
+
+.shell {
+  width: min(1040px, 100%);
+  min-height: min(640px, calc(100svh - 48px));
+  border: 1px solid var(--card-border);
+  border-radius: 28px;
+  background: rgba(17, 20, 24, 0.92);
+  box-shadow: 0 24px 70px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+  flex: 1;
+}
+
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; }
+  .shell { border-radius: 20px; }
+}

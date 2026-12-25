@@ -1,0 +1,53 @@
+main.main-content .marketing-header{align-items:flex-end;margin-bottom:30px}
+main.main-content .marketing-header h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.055em;line-height:1.05;margin:8px 0 10px}
+main.main-content .marketing-header p{max-width:650px;color:var(--text-secondary);font-size:13px;line-height:1.55}
+main.main-content .marketing-limit{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);color:var(--text-secondary);font-size:11px;line-height:1.4}
+main.main-content .marketing-limit strong{font:600 30px var(--font-mono);color:var(--primary)}
+main.main-content .marketing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+main.main-content .marketing-grid>.card{min-width:0;height:100%;padding:20px;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-lg)}
+main.main-content .card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:42px;margin-bottom:20px}
+main.main-content .card-heading>div{display:flex;gap:10px;align-items:flex-start;min-width:0}
+main.main-content .card-heading h2{font-size:17px;line-height:1.15;letter-spacing:-.02em}
+main.main-content .card-heading>span{font-size:11px;color:var(--text-secondary);text-align:right;line-height:1.35;max-width:120px}
+main.main-content .step-index,main.main-content .eyebrow{font:600 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+main.main-content .status-dot{font:600 9px var(--font-mono);color:var(--success);text-transform:uppercase;white-space:nowrap}
+main.main-content .auto-campaign-note{font-size:11px;line-height:1.55;color:var(--text-secondary);padding:12px;border-left:2px solid var(--primary);background:var(--primary-light);margin-bottom:18px}
+main.main-content .campaign-form label{display:grid;gap:7px;font-size:11px;color:var(--text-secondary);margin-bottom:14px}
+main.main-content .campaign-form input,main.main-content .export-controls input{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:10px 11px;background:var(--bg-subtle);color:var(--text);font:inherit;outline:none}
+main.main-content .campaign-form input:focus,main.main-content .export-controls input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+main.main-content .form-note,main.main-content .export-hint{font-size:11px;color:var(--text-muted);line-height:1.55;margin-top:12px}
+main.main-content .dropzone{min-height:210px;border:1px dashed var(--line-strong);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:20px;background:var(--paper-soft);cursor:pointer;text-align:center;transition:var(--transition);position:relative}
+main.main-content .dropzone:hover,main.main-content .dropzone:focus-within{border-color:var(--primary);background-color:var(--surface-active)}
+main.main-content .dropzone.is-dragging{border-color:var(--primary);background:var(--surface-active)}
+main.main-content .dropzone input[type=file]{display:none!important}
+main.main-content .drop-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--primary-light);color:var(--primary);font-size:29px;line-height:1}
+main.main-content .dropzone strong{font-size:13px;color:var(--text)}
+main.main-content .dropzone small{max-width:220px;font-size:10px;color:var(--text-muted);line-height:1.45}
+main.main-content .upload-list{display:grid;gap:6px;margin-top:12px;max-height:90px;overflow:auto}
+main.main-content .upload-list>span{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-secondary)}
+main.main-content .upload-list>span>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main.main-content .upload-list.is-uploading{opacity:.55}
+main.main-content .secondary-button,main.main-content .primary-button,main.main-content .row-select{appearance:none;border:0;border-radius:var(--radius);padding:11px 13px;font:600 11px var(--font-sans);cursor:pointer;transition:var(--transition);display:flex;justify-content:space-between;align-items:center}
+main.main-content .primary-button{width:100%;margin-top:16px;background:var(--primary);color:#ffffff}
+main.main-content .primary-button:hover{background:var(--primary-hover)}
+main.main-content .secondary-button{width:100%;background:var(--primary-light);color:var(--primary);border:1px solid var(--border-focus);margin-top:16px}
+main.main-content .secondary-button:disabled,main.main-content .primary-button:disabled{opacity:1;background:var(--bg-muted);border:1px solid var(--border);color:var(--text-muted);box-shadow:none;cursor:not-allowed;transform:none}
+main.main-content .export-controls{display:grid;grid-template-columns:minmax(80px,110px);gap:12px}
+main.main-content .export-controls label{display:grid;gap:7px;font-size:11px;color:var(--text-secondary)}
+main.main-content .campaigns-section{margin-top:34px}
+main.main-content .section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}
+main.main-content .section-heading h2{font-size:21px;letter-spacing:-.03em;margin-top:6px}
+main.main-content .section-heading>span{font-size:11px;color:var(--text-muted)}
+main.main-content .campaign-list{display:grid;gap:8px}
+main.main-content .campaign-row{display:grid;grid-template-columns:1fr auto auto;gap:20px;align-items:center;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs)}
+main.main-content .campaign-row>div:first-child{display:grid;gap:4px;min-width:0}
+main.main-content .campaign-row strong{font-size:13px;color:var(--text)}
+main.main-content .campaign-row span{font-size:11px;color:var(--text-muted)}
+main.main-content .campaign-metric{display:grid;gap:2px;text-align:right}
+main.main-content .campaign-metric strong{font:600 18px var(--font-mono);color:var(--primary)}
+main.main-content .campaign-metric span{font-size:11px;color:var(--text-muted)}
+main.main-content .row-select{background:transparent;color:var(--primary);border:1px solid var(--border);padding:8px 10px}
+main.main-content .empty-state{padding:26px;border:1px dashed var(--border);border-radius:var(--radius-lg);color:var(--text-muted);font-size:12px}
+@media(max-width:1050px){main.main-content .marketing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main.main-content .marketing-grid>.card:last-child{grid-column:1/-1}}
+@media(max-width:680px){main.main-content .marketing-header,main.main-content .section-heading{align-items:flex-start;flex-direction:column}main.main-content .marketing-limit{width:100%}main.main-content .marketing-grid{grid-template-columns:1fr}main.main-content .marketing-grid>.card:last-child{grid-column:auto}main.main-content .campaign-row{grid-template-columns:1fr auto}main.main-content .row-select{grid-column:1/-1;justify-content:center}main.main-content .campaign-metric{grid-column:2;grid-row:1}}
+@media(prefers-reduced-motion:reduce){main.main-content .dropzone.is-dragging,main.main-content .primary-button:hover{transform:none}}

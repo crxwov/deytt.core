@@ -1,0 +1,70 @@
+# Local secrets (keep example files versioned)
+.env
+.env.*
+!.env.example
+secrets.enc.yaml
+.sops.yaml
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local agent instructions, roadmaps, and tooling
+AGENTS.md
+ROADMAP*.md
+.agents/
+.claude/
+.cbmignore
+skills-lock.json
+
+# Python bytecode, environments, and tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage/
+htmlcov/
+
+# Builds and generated artifacts
+build/
+dist/
+.eggs/
+*.egg
+.playwright-cli/
+.playwright-mcp/
+
+# Runtime state
+*.log
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Editors and operating systems
+.miniapp-qa/
+/tools/miniapp-effects/node_modules/
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Generated live VPN state must never be committed.
+server-configs/amneziawg/awg*.conf
+!server-configs/amneziawg/awg.conf.example
+
+node_modules/
+dist/
+.vite/
+.codebase-memory/
+.codex-attachments/

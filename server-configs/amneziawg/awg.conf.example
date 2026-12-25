@@ -1,0 +1,21 @@
+# Documentation-only AmneziaWG server template.
+# Render real values outside Git and keep live peer blocks on the server.
+
+[Interface]
+Address = REPLACE_WITH_INTERFACE_ADDRESS
+ListenPort = REPLACE_WITH_LISTEN_PORT
+PrivateKey = REPLACE_WITH_PRIVATE_KEY
+Jc = REPLACE_WITH_JC
+Jmin = REPLACE_WITH_JMIN
+Jmax = REPLACE_WITH_JMAX
+S1 = REPLACE_WITH_S1
+S2 = REPLACE_WITH_S2
+S3 = REPLACE_WITH_S3
+S4 = REPLACE_WITH_S4
+H1 = REPLACE_WITH_H1
+H2 = REPLACE_WITH_H2
+H3 = REPLACE_WITH_H3
+H4 = REPLACE_WITH_H4
+I1 = REPLACE_WITH_I1
+
+# Peers are generated operational state and must not be committed.

@@ -1,0 +1,47 @@
+<aside class="sidebar" id="sidebar">
+    <svg class="nav-icon-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="nav-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></symbol>
+        <symbol id="nav-access" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 2 2-3 3-2-2-3.5 3.5"/></symbol>
+        <symbol id="nav-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="nav-renewals" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+        <symbol id="nav-promos" viewBox="0 0 24 24"><path d="m20 13-7 7L3 10V4h6l11 9Z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+        <symbol id="nav-campaigns" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 13z"/><path d="M11 15.2 13 21H8l-2-7.1M21 10a4 4 0 0 1 0 6"/></symbol>
+        <symbol id="nav-payments" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+        <symbol id="nav-profiles" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h4a4 4 0 0 1 4 4v6a4 4 0 0 0 4 4M5 7v10"/></symbol>
+        <symbol id="nav-proxies" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+        <symbol id="nav-servers" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
+        <symbol id="nav-availability" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+        <symbol id="nav-support" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4.7a2.5 2.5 0 0 1-2-2.3z"/><path d="M8 8h8M8 12h5"/></symbol>
+        <symbol id="nav-telemetry" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></symbol>
+        <symbol id="nav-operations" viewBox="0 0 24 24"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 10h6m2-2h6m2 8h6"/></symbol>
+        <symbol id="nav-journal" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+        <symbol id="nav-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+        <symbol id="nav-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
+        <symbol id="nav-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+        <symbol id="nav-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+        <symbol id="nav-shield" viewBox="0 0 24 24"><path d="M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="nav-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></symbol>
+        <symbol id="nav-tariffs" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 4h8m-8 4h3"/></symbol>
+    </svg>
+    <nav class="sidebar-nav" aria-label="разделы админки">
+        {% for group, items in _nav_groups %}
+            {% if _visible_pages is none or items|map(attribute=0)|select('in', _visible_pages)|list %}
+            <div class="nav-group">
+                <div class="nav-section">{{ group }}</div>
+                {% for page, url, label, icon, keywords in items if _visible_pages is none or page in _visible_pages %}
+                <a href="{{ url }}" class="nav-item{% if active_page == page %} active{% endif %}"{% if active_page == page %} aria-current="page"{% endif %}>
+                    <svg class="nav-icon" aria-hidden="true"><use href="#nav-{{ icon }}"></use></svg><span>{{ label }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endfor %}
+    </nav>
+    <div class="sidebar-footer">
+        <button class="theme-toggle icon-button" id="themeToggle" type="button" aria-label="светлая тема" title="светлая тема"><svg class="nav-icon" aria-hidden="true"><use href="#nav-theme"></use></svg></button>
+        <form action="/admin/logout" method="post" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ _admin_session.csrf if _admin_session else '' }}">
+            <button type="submit" class="logout-btn"><svg class="nav-icon" aria-hidden="true"><use href="#nav-logout"></use></svg>выйти</button>
+        </form>
+    </div>
+</aside>

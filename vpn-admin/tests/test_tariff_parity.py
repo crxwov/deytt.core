@@ -1,0 +1,53 @@
+"""Копия каталога тарифов в vpn-admin не должна разъезжаться с uebot."""
+
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_admin_tariff_catalog_is_byte_identical_to_bot():
+    bot_file = REPO_ROOT / "uebot" / "tariff_catalog.py"
+    admin_file = REPO_ROOT / "vpn-admin" / "app" / "tariff_catalog.py"
+    assert bot_file.read_bytes() == admin_file.read_bytes(), (
+        "app/tariff_catalog.py — зеркало uebot/tariff_catalog.py для цен "
+        "кабинета; обновите копию вместе с оригиналом"
+    )
+
+
+def test_miniapp_pricing_matches_bot_amounts(monkeypatch):
+    """Цены кабинета обязаны совпадать с ценой, которую подтвердит бот."""
+    import os
+    import sys
+
+    bot_paths = REPO_ROOT / "uebot"
+    monkeypatch.setenv("BOT_TOKEN", "dummy")
+    monkeypatch.setenv("ADMIN_TG_ID", "0")
+    for key in ("PRICE_START_STARS", "PRICE_PLUS_STARS", "PRICE_PRO_STARS",
+                "PRICE_ULTRA_STARS"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.syspath_prepend(str(bot_paths))
+    try:
+        import config as bot_config  # noqa: WPS433
+        import importlib
+        pricing_mod = bot_paths / "handlers" / "_subscription" / "pricing.py"
+        spec = importlib.util.spec_from_file_location("bot_pricing", pricing_mod)
+        bot_pricing = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bot_pricing)
+    finally:
+        sys.path.remove(str(bot_paths))
+
+    from app import miniapp_pricing
+
+    assert miniapp_pricing.TARIFFS == bot_config.TARIFFS
+    assert miniapp_pricing.CUSTOM_TARIFFS_BY_DEVICES == bot_config.CUSTOM_TARIFFS_BY_DEVICES
+
+    for code in (
+        "start", "plus", "pro", "ultra",
+        "custom_3_6", "custom_10_36",
+        "custom_add_devices_2_5_45", "custom_add_time_4_12",
+    ):
+        assert miniapp_pricing.resolve_tariff(code) == bot_pricing._tariff(code), code
+
+    assert miniapp_pricing.resolve_tariff("custom_add_devices_9_31_10") is None
+    assert miniapp_pricing.resolve_tariff("nope") is None
+    assert os.environ.get("BOT_TOKEN") == "dummy"

@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% set active_page = 'tg_proxies' %}
+
+{% block title %}telegram-прокси | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/tg_proxies.css?v=20261114-console">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">telegram-прокси</h1>
+        <p class="page-subtitle">персональные mtproto-ключи: выдача, отзыв, лимиты против раздачи</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-secondary" id="syncAllButton" type="button">синхронизировать всё</button>
+        <button class="btn btn-secondary" id="refreshStatsButton" type="button">обновить статистику</button>
+    </div>
+</div>
+
+<div class="signal-strip">
+    <div class="signal-item">
+        <div class="signal-label">активных ключей</div>
+        <div class="signal-value">{{ proxies | selectattr('status', 'equalto', 'active') | list | length }}</div>
+    </div>
+    <div class="signal-item">
+        <div class="signal-label">подключений сейчас</div>
+        <div class="signal-value">{{ proxies | selectattr('curr_connects', 'gt', 0) | map(attribute='curr_connects') | sum }}</div>
+    </div>
+    <div class="signal-item">
+        <div class="signal-label">узлов mtproxy</div>
+        <div class="signal-value">{{ nodes | selectattr('enabled') | list | length }}</div>
+    </div>
+    <div class="signal-item">
+        <div class="signal-label">всего трафика</div>
+        <div class="signal-value">{{ total_traffic_fmt }}</div>
+    </div>
+</div>
+
+<div class="tgproxy-layout">
+    <section class="panel tgproxy-panel">
+        <div class="tgproxy-panel-head">
+            <div>
+                <h2>серверы прокси</h2>
+                <p>публичный endpoint движка, порт и fake-tls домен по умолчанию</p>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="tgproxy-table nodes-table">
+                <thead>
+                    <tr>
+                        <th>узел</th>
+                        <th>endpoint</th>
+                        <th>порт</th>
+                        <th>tls-домен</th>
+                        <th>ключей</th>
+                        <th>состояние</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for node in nodes %}
+                    <tr data-node-id="{{ node.id }}">
+                        <td class="node-name">{{ node.name }}</td>
+                        <td><input class="node-endpoint" type="text" value="{{ node.endpoint }}" placeholder="{{ node.endpoint_placeholder }}" maxlength="255"></td>
+                        <td><input class="node-port" type="number" min="1" max="65535" value="{{ node.port }}" style="width:84px"></td>
+                        <td><input class="node-tls" type="text" value="{{ node.tls_domain }}" placeholder="www.example.com" maxlength="255"></td>
+                        <td class="mono">{{ node.key_count }}</td>
+                        <td>
+                            {% if not node.enabled %}
+                                <span class="badge badge-neutral">выключен</span>
+                            {% elif node.installed_at %}
+                                <span class="badge badge-success">установлен</span>
+                            {% else %}
+                                <span class="badge badge-warning">ждёт установки</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="promo-actions">
+                                <button class="btn btn-secondary node-save" type="button">сохранить</button>
+                                {% if not node.installed_at %}
+                                <button class="btn btn-primary node-bootstrap" type="button">установить движок</button>
+                                {% endif %}
+                                {% if node.enabled %}
+                                <button class="btn btn-secondary node-sync" type="button">перезалить конфиг</button>
+                                <button class="btn btn-danger node-disable" type="button">выключить</button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="tgproxy-hint">перед выдачей ключей откройте порт узла в firewall/nginx и выполните «установить движок» — админка ставит mtprotoproxy и systemd-юнит по ssh.</p>
+    </section>
+
+    <section class="panel tgproxy-panel" aria-labelledby="proxyListTitle">
+        <div class="tgproxy-panel-head">
+            <div>
+                <h2 id="proxyListTitle">выданные ключи</h2>
+                <p>отзыв исключает секрет из конфига; новые подключения с ключом отсекаются сразу</p>
+            </div>
+            <span class="badge badge-info">{{ proxies | length }} записей</span>
+        </div>
+        {% if proxies %}
+        <div class="table-container">
+            <table class="tgproxy-table keys-table">
+                <thead>
+                    <tr>
+                        <th>пользователь</th>
+                        <th>ссылка прокси</th>
+                        <th>узел</th>
+                        <th>подключения</th>
+                        <th>трафик</th>
+                        <th>активность</th>
+                        <th>состояние</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for proxy in proxies %}
+                    <tr data-proxy-id="{{ proxy.id }}" {% if created_id == proxy.id %}class="row-new"{% endif %}>
+                        <td>
+                            <div class="user-cell">
+                                <strong>{{ proxy.user_fmt }}</strong>
+                                <span class="mono muted">{{ proxy.tg_id }} · {{ proxy.name }}</span>
+                                {% if proxy.note %}<span class="proxy-note">{{ proxy.note }}</span>{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="link-cell">
+                                <span class="proxy-link mono">{{ proxy.link_short }}</span>
+                                <button class="promo-copy link-copy" type="button" data-link="{{ proxy.link }}" title="скопировать tg://">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9v7z"></path></svg>
+                                </button>
+                                <a class="tme-link" href="{{ proxy.tme_link }}" target="_blank" rel="noopener" title="открыть https://t.me/proxy">t.me</a>
+                            </div>
+                        </td>
+                        <td class="mono small">{{ proxy.endpoint }}:{{ proxy.port }}<br><span class="muted">{{ proxy.server_name or '—' }} · {{ proxy.mode }}</span></td>
+                        <td>
+                            <span class="mono">{{ proxy.curr_connects }} / {{ proxy.max_conns }}</span>
+                            {% if proxy.curr_connects >= proxy.max_conns and proxy.status == 'active' %}
+                            <span class="badge badge-warning" title="достигнут лимит одновременных подключений — признак раздачи">лимит</span>
+                            {% endif %}
+                        </td>
+                        <td class="mono small">{{ proxy.traffic_fmt }}<br><span class="muted">{{ proxy.quota_fmt }}</span></td>
+                        <td class="small">{{ proxy.activity_fmt }}{% if proxy.expires_fmt %}<br><span class="muted">до {{ proxy.expires_fmt }}</span>{% endif %}</td>
+                        <td>
+                            {% if proxy.status == 'active' %}
+                                {% if proxy.expired %}<span class="badge badge-warning">истёк</span>
+                                {% else %}<span class="badge badge-success">активен</span>{% endif %}
+                            {% else %}
+                                <span class="badge badge-neutral">отозван</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="promo-actions">
+                                {% if proxy.status == 'active' %}
+                                <button class="btn btn-danger proxy-revoke" type="button" data-name="{{ proxy.name }}">отозвать</button>
+                                {% else %}
+                                <button class="btn btn-secondary proxy-restore" type="button">вернуть</button>
+                                {% endif %}
+                                <details class="proxy-edit">
+                                    <summary class="btn btn-secondary">лимиты</summary>
+                                    <div class="edit-popover">
+                                        <label>подключений<input type="number" min="1" max="512" value="{{ proxy.max_conns }}" field="max_conns"></label>
+                                        <label>квота, ГБ<input type="number" min="0" step="0.5" value="{{ proxy.quota_gb }}" field="quota_gb"></label>
+                                        <label>срок, дней<input type="number" min="0" max="3650" value="{{ proxy.expires_days or 0 }}" field="expires_days"></label>
+                                        <label>заметка<input type="text" maxlength="255" value="{{ proxy.note }}" field="note"></label>
+                                        <button class="btn btn-primary proxy-save" type="button">сохранить</button>
+                                    </div>
+                                </details>
+                                <button class="btn btn-secondary proxy-delete" type="button" data-name="{{ proxy.name }}">удалить</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="promo-empty">
+            <strong>ключей ещё нет</strong>
+            включите узел и создайте первый прокси справа
+        </div>
+        {% endif %}
+    </section>
+
+    <aside class="panel promo-form">
+        <h2>создать ключ прокси</h2>
+        <p class="promo-form-intro">секрет генерируется сервером, повтор невозможно</p>
+        <form id="proxyForm" class="promo-form-grid" autocomplete="off">
+            <div class="promo-field">
+                <label for="proxyTgId">пользователь</label>
+                <input id="proxyTgId" name="tg_id" list="tgUserList" inputmode="numeric" placeholder="tg id" required>
+                <datalist id="tgUserList">
+                    {% for user in users %}
+                    <option value="{{ user.tg_id }}">{{ (user.username or user.first_name) or user.tg_id }}</option>
+                    {% endfor %}
+                </datalist>
+                <small>telegram id из базы бота</small>
+            </div>
+            <div class="promo-field">
+                <label for="proxyServer">узел</label>
+                {% set enabled_nodes = nodes | selectattr('enabled') | list %}
+                <select id="proxyServer" name="server_id" required>
+                    <option value="" disabled {% if enabled_nodes %}hidden{% endif %}>— выберите узел —</option>
+                    {% for node in nodes %}
+                        {% if node.enabled %}
+                        <option value="{{ node.id }}" data-tls="{{ '1' if (node.tls_domain or default_tls_domain) else '0' }}">{{ node.name }} · {{ node.endpoint or node.endpoint_placeholder }}:{{ node.port }}</option>
+                        {% else %}
+                        <option value="{{ node.id }}" disabled title="узел не включён в раздачу">{{ node.name }} — не включён</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                {% if not enabled_nodes %}
+                <small class="node-form-hint">нет включённых узлов: заполните таблицу «серверы прокси» выше и нажмите «сохранить»</small>
+                {% endif %}
+            </div>
+            <div class="promo-field">
+                <label for="proxyMode">режим ссылки</label>
+                <select id="proxyMode" name="mode">
+                    <option value="tls">fake-tls (ee…)</option>
+                    <option value="secure">secure (dd…)</option>
+                    <option value="classic">classic (raw)</option>
+                </select>
+                <small>tls требует домена на узле; секрет один и тот же</small>
+            </div>
+            <div class="promo-field">
+                <label for="proxyConns">макс. подключений</label>
+                <input id="proxyConns" name="max_conns" type="number" min="1" max="512" value="{{ default_max_conns }}">
+                <small>лимит tcp-сессий на ключ; выше — отсекание (защита от раздачи)</small>
+            </div>
+            <div class="promo-field">
+                <label for="proxyQuota">квота трафика, ГБ</label>
+                <input id="proxyQuota" name="quota_gb" type="number" min="0" step="0.5" placeholder="безлимит">
+            </div>
+            <div class="promo-field">
+                <label for="proxyExpires">срок, дней</label>
+                <input id="proxyExpires" name="expires_days" type="number" min="0" max="3650" placeholder="бессрочно">
+            </div>
+            <div class="promo-field">
+                <label for="proxyNote">заметка</label>
+                <input id="proxyNote" name="note" maxlength="255" placeholder="например: тариф plus">
+            </div>
+            <button class="btn btn-primary" type="submit" id="createProxyButton">выдать ключ</button>
+        </form>
+        {% if default_tls_domain %}
+        <p class="tgproxy-hint">tls-домен по умолчанию: <span class="mono">{{ default_tls_domain }}</span></p>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/tg_proxies.js?v=20260913-mtproxy-v1"></script>
+{% endblock %}

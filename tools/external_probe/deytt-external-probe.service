@@ -1,0 +1,17 @@
+[Unit]
+Description=DEYTT external VPN reachability probe
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/deytt-external-probe/deytt_external_probe.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=%h/.config/deytt-external-probe
+
+[Install]
+WantedBy=default.target

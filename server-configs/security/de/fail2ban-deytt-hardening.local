@@ -1,0 +1,32 @@
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1
+banaction = nftables
+banaction_allports = nftables[type=allports]
+
+[sshd]
+enabled = true
+backend = systemd
+port = ssh
+maxretry = 3
+findtime = 10m
+bantime = -1
+
+[deytt-nginx-scanners]
+enabled = true
+backend = auto
+logpath = /var/log/nginx/bot-blocked.log
+filter = deytt-nginx-scanners
+banaction = nftables[type=allports]
+maxretry = 2
+findtime = 10m
+bantime = -1
+
+[deytt-admin-ban]
+enabled = true
+backend = systemd
+journalmatch = _SYSTEMD_UNIT=vpn-admin.service
+filter = deytt-admin-ban
+banaction = nftables[type=allports]
+maxretry = 1
+findtime = 10m
+bantime = -1

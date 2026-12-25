@@ -1,0 +1,93 @@
+/* Content rhythm shared by the public pages. The header has its own glass surface. */
+main .dither-canvas,main .ferrofluid-canvas,main .starry-sky{display:none}
+.eyebrow::before,.eyebrow::after,.signal-dot{display:none;content:none}.eyebrow{margin-bottom:14px}
+.page-hero,.speed-hero{padding:44px 0 36px;background:transparent;min-height:0}
+.page-hero-grid,.speed-heading{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:40px;align-items:center}
+.page-hero h1,.speed-heading h1{font-family:var(--display);font-size:clamp(34px,4.5vw,58px);font-weight:700;line-height:1.15;letter-spacing:-.055em}
+.page-hero h1 .accent,.speed-heading h1 span{color:var(--ink)}
+.eyebrow,.section-label{letter-spacing:0;text-transform:none}
+.hero-note,.speed-heading__note{font-size:15px;line-height:1.65;max-width:430px;margin:0;color:var(--copy)}
+.connect-banner{padding:22px 0;margin:0 auto 32px;border:0;border-block:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.connect-banner h2{font-family:var(--body);font-size:22px;line-height:1.25;letter-spacing:-.025em}
+.connect-banner .section-label{margin-bottom:7px;color:var(--muted)}
+.connect-banner p:not(.section-label){margin-top:7px;max-width:580px;font-size:13px}
+.connect-platform-links{margin-top:8px;gap:16px}
+.download-primary,.button{min-height:46px;border-radius:12px;box-shadow:none;font-size:13px;letter-spacing:0}
+.download-primary{background:var(--blue-deep)}
+.tariff-console{grid-template-columns:1fr 1fr;border-radius:20px;box-shadow:none}
+.tariff-copy,.calculator{padding:30px;min-height:0}.calculator{gap:24px;align-content:start}
+.tariff-copy{justify-content:flex-start;gap:24px}
+.calculator .button-primary{color:#fff;background:#1466e8;border-color:#1466e8}
+.tariff-copy h2{font-family:var(--display);font-size:clamp(27px,3vw,39px);font-weight:500;line-height:1.18;letter-spacing:-.05em}
+.tariff-copy p{font-size:14px;line-height:1.65}
+.ready-plans{margin-top:24px;border:0;border-radius:0}
+.ready-plans span{min-height:0;padding:12px 0;border-bottom:1px solid var(--line);background:transparent}
+.ready-plans b,.ready-plans em{font-style:normal;font-weight:600}
+.ready-plans>span{display:grid;grid-template-columns:1fr auto;gap:4px 10px;box-shadow:none;border-radius:0}
+.ready-plans b{grid-column:1;font-size:16px}.ready-plans small{grid-column:1;grid-row:2;font-size:11px}.ready-plans em{grid-column:2;grid-row:1/3;align-self:center;font-size:14px}
+.calculator{background:var(--paper-2);color:var(--ink)}
+.calculator input[type="range"]{accent-color:var(--blue-deep)}
+.calc-row{margin-bottom:0}
+.calc-top label,.calculator .micro-label{color:var(--copy)}
+.calc-value{font-family:var(--body);font-size:26px;color:var(--ink)}
+.calc-result{grid-template-columns:1fr 1fr}.result-card{min-height:90px;padding:18px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink)}
+.result-card-primary{padding-left:20px;border-left:1px solid var(--line)}
+.result-card-primary .micro-label{color:var(--copy)}
+.result-card strong{font-size:clamp(29px,3vw,40px);letter-spacing:-.04em}
+.calc-note{color:var(--copy);font-size:12px;line-height:1.55}
+.checkout-note{margin:0;color:var(--copy);font-size:11px;line-height:1.6}
+.payment-section,.include-section{padding-block:48px}
+.section-head{grid-template-columns:1fr 1fr;gap:40px;margin-bottom:24px;align-items:start}
+.section-head h2{font-family:var(--display);font-size:clamp(26px,3vw,38px);font-weight:500;line-height:1.2;letter-spacing:-.045em}
+.section-head p:not(.section-label){font-size:14px;line-height:1.65}
+.payment-ledger{grid-template-columns:repeat(4,1fr);border:0;border-block:1px solid var(--line);border-radius:0;background:transparent}
+.payment-ledger article,.payment-ledger article:first-child,.payment-ledger article:not(:first-child){grid-row:auto;min-height:136px;padding:22px;background:transparent;border:0;border-right:1px solid var(--line)}
+.payment-ledger article:first-child{padding-left:0}.payment-ledger article:last-child{border-right:0}
+.payment-ledger article strong{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.payment-ledger article>span{color:var(--muted);font-size:10px}
+.include-board{border-radius:18px;grid-template-columns:1fr 1fr}
+.include-card{min-height:0;padding:28px;background:transparent}.include-card:first-child{background:transparent}
+.include-card h3{margin:16px 0;font-family:var(--display);font-size:27px;font-weight:500;line-height:1.25;letter-spacing:-.04em}
+.include-card p{font-size:14px;line-height:1.65}
+.page-cta{margin-top:0;padding-top:16px;padding-bottom:44px}.cta-panel::after{display:none}
+.cta-panel{min-height:0;padding:30px;border:1px solid var(--line);border-radius:18px;background:var(--paper-2);color:var(--ink);box-shadow:none}
+.cta-panel>div{display:flex;justify-content:space-between;align-items:center;gap:24px;width:100%}
+.cta-panel h2{max-width:650px;font-family:var(--display);font-size:clamp(25px,3vw,37px);font-weight:500;line-height:1.25;letter-spacing:-.045em;color:var(--ink)}
+.cta-panel .button{color:var(--ink);background:var(--paper);border:1px solid var(--line);white-space:nowrap}
+.info-layout{grid-template-columns:180px minmax(0,1fr);gap:32px}
+.contents-rail{top:90px;border:0;border-radius:0;background:transparent;backdrop-filter:none}
+.contents-rail a{grid-template-columns:1fr;min-height:44px;padding:10px 0;font-size:13px}.contents-rail a>b{display:none}
+.document{border:0;border-radius:0;box-shadow:none;background:transparent}
+.document-section{padding:0 0 36px;margin-bottom:36px;border-bottom:1px solid var(--line);scroll-margin-top:100px}
+.document-section:nth-child(even){background:transparent}
+.document-section>.section-label{margin-bottom:14px}.document-section h2{font-family:var(--display);font-size:clamp(26px,3vw,38px);font-weight:500;line-height:1.25;letter-spacing:-.04em}
+.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.data-card,.data-card:first-child{grid-row:auto;justify-content:flex-start;min-height:0;gap:12px;padding:22px}
+.data-card strong,.data-card p{margin:0}
+.document-section h3{margin-top:28px;font-size:20px}
+.document-section>p,.document-section li{font-size:15px;line-height:1.75}
+.data-grid{border-radius:12px}.data-card,.contact-card{min-height:0}.data-card{padding:20px}.data-card strong,.contact-card strong{margin:18px 0 10px;font-size:22px}.data-card p{font-size:13px}
+.plain-note,.contact-card{border-radius:12px;background:var(--paper-2);box-shadow:none}
+.contact-card{padding:22px}.contact-card:first-child{grid-row:auto}.contact-card h3{font-size:20px}
+.faq-item summary{min-height:56px;font-size:15px}.faq-item p{font-size:14px;line-height:1.65}
+.speed-heading{margin-bottom:30px}.speed-atlas{grid-template-columns:minmax(0,1fr) 360px;border-radius:20px;box-shadow:none}
+.speed-stage{min-height:660px}.speed-console{padding:24px}.speed-stage__foot{font-size:10px;line-height:1.6}
+.speed-explainer{grid-template-columns:repeat(3,1fr);gap:28px;padding-block:40px}
+.speed-explainer article,.speed-explainer article:first-child{min-height:0;padding:22px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.speed-explainer h2{font-size:23px;font-weight:600;line-height:1.2;letter-spacing:-.035em}.speed-explainer p{font-size:14px;line-height:1.65}
+.connect-intro{padding-top:42px;padding-bottom:25px;text-align:left}.connect-intro h1{justify-content:flex-start;font-size:clamp(36px,5vw,66px)}
+.connect-intro .section-label{letter-spacing:0}.connect-intro .connect-lead{margin:15px 0 20px;font-size:19px;line-height:1.5}.connect-intro .connect-actions{justify-content:flex-start}
+.connect-promo{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:end;padding-block:0 20px}
+.connect-promo img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:none}
+.connect-promo .promo-android{border-radius:22px;max-height:340px;object-fit:contain;background:#0a101b}
+.connect-promo figcaption{grid-column:1/-1;padding:0;display:block;font:11px/1.6 var(--body);color:var(--muted)}
+.connect-capabilities{padding:24px 0;margin-top:0;gap:28px}.connect-capabilities article{padding-left:0}.connect-capabilities article>span{display:none}.connect-capabilities h2{font-size:20px;line-height:1.3}.connect-capabilities p{font-size:14px;line-height:1.65}
+.download-section{padding-top:34px}.connect-page h2{font-size:clamp(26px,3vw,37px);font-weight:500;line-height:1.25;letter-spacing:-.04em}
+.connect-section-head{margin-bottom:24px}.platform-card{padding:28px;border-radius:18px;background:var(--paper);box-shadow:none}
+.platform-card h3{font-size:31px;line-height:1.2}.platform-card-top{padding-bottom:18px}.platform-card p{font-size:14px}
+.connect-start,.connect-faq{padding-top:44px;gap:36px}.connect-help{margin-top:36px;margin-bottom:0}
+.footer{padding-block:28px;gap:20px}.footer p,.footer-links a{font-size:12px}
+@media(max-width:900px){.speed-atlas{grid-template-columns:1fr}.speed-stage{min-height:480px}.speed-console{border-left:0}.payment-ledger{grid-template-columns:1fr 1fr}.payment-ledger article:nth-child(2){border-right:0}.payment-ledger article{border-bottom:1px solid var(--line)}.payment-ledger article:nth-child(3){padding-left:0;border-bottom:0}.payment-ledger article:last-child{border-bottom:0}.info-layout{grid-template-columns:150px minmax(0,1fr);gap:24px}}
+@media(max-width:760px){.page-hero,.speed-hero{padding:28px 0}.page-hero-grid,.speed-heading,.section-head{grid-template-columns:1fr;gap:18px}.page-hero h1,.speed-heading h1{font-size:clamp(31px,7.8vw,46px);line-height:1.16}.hero-note,.speed-heading__note{font-size:14px}.connect-banner{padding-block:18px;margin-bottom:26px}.connect-banner h2{font-size:21px}.connect-banner-actions{margin-top:16px}.tariff-console{grid-template-columns:1fr;border-radius:16px}.tariff-copy,.calculator{padding:24px}.tariff-copy h2{font-size:29px;line-height:1.2}.payment-section,.include-section{padding-block:32px}.section-head h2{font-size:28px}.include-board{grid-template-columns:1fr}.include-card{padding:23px}.include-card h3{font-size:25px;line-height:1.3}.payment-ledger article,.payment-ledger article:first-child,.payment-ledger article:not(:first-child){min-height:120px;padding:18px 12px}.payment-ledger article:first-child,.payment-ledger article:nth-child(3){padding-left:0}.payment-ledger article strong{font-size:17px}.cta-panel{padding:24px}.cta-panel>div{display:block}.cta-panel h2{font-size:27px;margin-bottom:22px}.info-layout{display:block}.contents-rail{position:static;display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:28px}.contents-rail a{min-height:36px;border:0}.document-section{padding:0 0 28px;margin-bottom:28px}.document-section h2{font-size:28px;line-height:1.25}.document-section>p,.document-section li{font-size:14px}.data-grid,.contact-grid{grid-template-columns:1fr}.data-card:first-child,.contact-card:first-child{grid-row:auto}.speed-stage{min-height:380px}.speed-heading{margin-bottom:24px}.speed-console{padding:22px 18px}.speed-explainer{grid-template-columns:1fr;gap:0;padding-block:24px}.connect-intro{padding-top:28px;padding-bottom:24px}.connect-intro h1{font-size:35px}.connect-promo{grid-template-columns:minmax(0,1fr) 90px;gap:12px}.connect-promo .promo-android{max-height:220px;border-radius:16px}.connect-capabilities{gap:22px}.platform-card{padding:24px}.connect-start,.connect-faq{gap:23px;padding-top:34px}.footer{padding-block:24px;gap:12px}.footer-links{gap:2px}}
+@media(max-width:760px){.tariff-console .calculator{order:-1}}
+@media(prefers-reduced-motion:reduce){.contact-card,.download-primary,.button{transition:none;animation:none}}

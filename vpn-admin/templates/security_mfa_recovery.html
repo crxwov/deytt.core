@@ -1,0 +1,10 @@
+{% extends "auth_base.html" %}
+{% block title %}резервные коды | deytt./vpn{% endblock %}
+{% block content %}
+<h1 id="authTitle">сохраните резервные коды</h1>
+<p>каждый код можно использовать один раз. сохраните коды отдельно от пароля</p>
+<ul class="mfa-recovery-codes">
+    {% for code in recovery_codes %}<li><code>{{ code }}</code></li>{% endfor %}
+</ul>
+<a class="btn-submit" href="/admin/security">перейти к безопасности</a>
+{% endblock %}

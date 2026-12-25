@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% set active_page = 'renewals' %}
+
+{% block title %}продления | deytt./vpn — админка{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/admin/static/css/renewals.css?v=20261114-console">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+
+        <h1 class="page-title">продления</h1>
+        <p class="page-subtitle">подписки, срок которых подходит к концу</p>
+    </div>
+    <a class="btn btn-secondary" href="/admin/users">все пользователи</a>
+</div>
+
+<form class="renewals-filters" method="get" action="/admin/renewals">
+    <div class="renewals-field renewals-period">
+        <label for="renewalDays">период</label>
+        <select id="renewalDays" name="days">
+            <option value="7" {% if days == 7 %}selected{% endif %}>за 7 дней</option>
+            <option value="14" {% if days == 14 %}selected{% endif %}>за 14 дней</option>
+            <option value="30" {% if days == 30 %}selected{% endif %}>за 30 дней</option>
+        </select>
+    </div>
+    <div class="renewals-field">
+        <label for="renewalSearch">поиск подписчика</label>
+        <input id="renewalSearch" name="q" type="search" value="{{ search_query }}" placeholder="Имя, @username или Telegram ID…" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" type="submit">показать</button>
+    <a class="btn btn-secondary renewals-export" href="{{ export_url }}" title="Скачать текущую выборку">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v4h14v-4"/></svg>
+        CSV
+    </a>
+</form>
+
+<div class="renewals-summary" aria-live="polite">
+    <span>найдено: <strong>{{ total_count }}</strong> · период: {{ days }} дн.</span>
+    <span>страница {{ page }} из {{ total_pages }}</span>
+</div>
+
+{% if renewals %}
+<div class="table-container renewals-table-wrap">
+    <table class="renewals-table">
+        <thead>
+            <tr><th>подписчик</th><th>доступ</th><th>истекает</th><th>карточка</th></tr>
+        </thead>
+        <tbody>
+        {% for user in renewals %}
+            <tr>
+                <td>
+                    <strong>{{ ('@' ~ user.username) if user.username else (user.first_name or 'без имени') }}</strong>
+                    <span class="renewal-telegram-id">Telegram ID · {{ user.tg_id }}</span>
+                </td>
+                <td>{{ 'премиум' if user.access_type == 'premium' else 'пробный' }}</td>
+                <td><time datetime="{{ user.expires_iso }}">{{ user.expires_at }}</time></td>
+                <td><a class="renewal-user-link" href="/admin/tg-users/{{ user.tg_id }}">открыть пользователя</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<nav class="renewals-pagination" aria-label="Страницы подписок">
+    {% if previous_page_url %}<a class="btn btn-secondary" href="{{ previous_page_url }}">назад</a>{% else %}<span></span>{% endif %}
+    {% if next_page_url %}<a class="btn btn-secondary" href="{{ next_page_url }}">дальше</a>{% endif %}
+</nav>
+{% else %}
+<div class="empty-state renewals-empty">
+    {% if search_query %}Не нашли истекающих подписок по этому запросу.{% else %}В ближайшие {{ days }} дней подписки не заканчиваются.{% endif %}
+</div>
+{% endif %}
+{% endblock %}

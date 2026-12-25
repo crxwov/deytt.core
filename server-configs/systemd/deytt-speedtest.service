@@ -1,0 +1,20 @@
+[Unit]
+Description=deytt per-edge browser speed-test agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/deytt-speedtest
+ExecStart=/usr/bin/python3 /opt/deytt-speedtest/agent.py --host 127.0.0.1 --port 8098
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/run
+
+[Install]
+WantedBy=multi-user.target

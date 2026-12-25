@@ -1,0 +1,124 @@
+{
+  "log": {
+    "access": "none",
+    "loglevel": "error"
+  },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 20443,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_1"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_2"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_3"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_4"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_5"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_6"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_7"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_8"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_9"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_10"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_11"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_12"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_13"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_14"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_15"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_16"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_17"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_18"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_19"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_20"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_21"
+          },
+          {
+            "id": "REPLACE_WITH_XRAY_CLIENT_UUID_22"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "none",
+        "xhttpSettings": {
+          "path": "/api/v2/stream-events",
+          "mode": "auto"
+        }
+      }
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 9443,
+      "tag": "vless-tcp-tls",
+      "protocol": "vless",
+      "settings": {
+        "clients": [],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "certificates": [
+            {
+              "certificateFile": "/etc/hysteria/auto-pick-fullchain.pem",
+              "keyFile": "/etc/hysteria/auto-pick-privkey.pem"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    },
+    {
+      "protocol": "blackhole",
+      "tag": "block"
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>макет админки — deytt./vpn</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #151916;
+      --surface: #1d231f;
+      --surface-2: #242c26;
+      --surface-3: #2b342e;
+      --line: #38423b;
+      --text: #f1f0e9;
+      --sub: #c0c8c1;
+      --muted: #89958d;
+      --accent: #d99974;
+      --accent-foreground: #1d211e;
+      --accent-soft: #362a23;
+      --good: #a9c7aa;
+      --good-soft: #27372b;
+      --warn: #d5b271;
+      --warn-soft: #3c3425;
+      --bad: #e1877e;
+      --bad-soft: #3d2b29;
+      --radius: 10px;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      font-family: var(--sans);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    #light-mode { position: absolute; top: 22px; right: 28px; z-index: 5; accent-color: var(--accent); }
+    #light-mode:checked ~ .mockups {
+      color-scheme: light;
+      --bg: #f1f3ee;
+      --surface: #fffefa;
+      --surface-2: #f4f4ed;
+      --surface-3: #e8ece5;
+      --line: #d9ded6;
+      --text: #202722;
+      --sub: #4e5a52;
+      --muted: #59665e;
+      --accent: #a86342;
+      --accent-foreground: #fff;
+      --accent-soft: #f5e8df;
+      --good: #547c5b;
+      --good-soft: #e6efe5;
+      --warn: #8b6a2e;
+      --warn-soft: #f4ecd9;
+      --bad: #a94e49;
+      --bad-soft: #f5e6e4;
+    }
+    .mobile-menu { display: none; position: relative; z-index: 3; }
+    .mobile-menu summary { list-style: none; border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; color: var(--sub); cursor: pointer; font-size: 10px; }
+    .mobile-menu summary::-webkit-details-marker { display: none; }
+    .mobile-links { position: absolute; top: 38px; left: 0; min-width: 150px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 10px 28px #0003; }
+    .mobile-links a { display: block; padding: 9px; border-radius: 5px; color: var(--text); text-decoration: none; font-size: 11px; }
+    .mobile-links a:hover { background: var(--surface-2); }
+    .theme-label { position: absolute; top: 14px; right: 48px; z-index: 5; color: var(--sub); font-size: 12px; }
+    .mockups { color: var(--text); background: var(--bg); padding: 48px 28px 64px; }
+    .intro { max-width: 1440px; margin: 0 auto 28px; display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+    .intro h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.04em; font-weight: 650; }
+    .intro p { margin: 0; color: var(--muted); font-size: 13px; }
+    .demo-note { border: 1px solid var(--line); color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 7px 11px; font-size: 11px; white-space: nowrap; }
+    .frame { max-width: 1440px; margin: 0 auto 44px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: 0 18px 50px #0002; }
+    .frame-title { display: flex; align-items: baseline; gap: 10px; padding: 12px 18px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+    .frame-title strong { font-size: 12px; font-weight: 650; }
+    .frame-title span { font-size: 11px; color: var(--muted); }
+    .shell { min-height: 700px; display: grid; grid-template-columns: 210px 1fr; }
+    aside { border-right: 1px solid var(--line); background: var(--surface); padding: 20px 12px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; font-size: 15px; letter-spacing: -.03em; font-weight: 700; }
+    .brand-mark { width: 27px; height: 27px; border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; display: grid; place-items: center; font: 700 11px var(--mono); }
+    .brand span:last-child { color: var(--accent); }
+    .nav-label { margin: 17px 10px 7px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 7px; color: var(--sub); text-decoration: none; font-size: 12px; }
+    .nav-item.active { background: var(--surface-3); color: var(--text); }
+    .nav-item.active .nav-dot { background: var(--accent); }
+    .nav-dot { width: 6px; height: 6px; border-radius: 2px; background: var(--muted); }
+    .side-foot { margin-top: auto; padding: 15px 10px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    main { min-width: 0; padding: 0 28px 32px; }
+    .topbar { height: 58px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .search { width: min(390px, 48%); min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); background: var(--surface); }
+    kbd { border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; font: 10px var(--mono); }
+    .account { display: flex; align-items: center; gap: 9px; color: var(--sub); }
+    .avatar { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--surface-3); font-size: 10px; }
+    .eyebrow { margin: 25px 0 6px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: 23px; line-height: 1.2; letter-spacing: -.04em; font-weight: 620; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .head-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+    .button-row { display: flex; gap: 8px; align-items: center; }
+    .btn { border: 1px solid var(--line); border-radius: 7px; padding: 8px 11px; color: var(--sub); background: var(--surface); font: 600 11px var(--sans); }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); }
+    .btn.danger { color: var(--bad); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin: 23px 0 18px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .metric { min-height: 82px; padding: 14px 16px; border-right: 1px solid var(--line); }
+    .metric:last-child { border: 0; }
+    .metric-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
+    .metric-value { margin-top: 7px; font: 600 21px var(--mono); letter-spacing: -.06em; }
+    .metric-note { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .layout-2 { display: grid; grid-template-columns: minmax(280px, .86fr) minmax(420px, 1.4fr); gap: 14px; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .panel-head { min-height: 47px; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+    .panel-head h3 { margin: 0; font-size: 12px; font-weight: 650; }
+    .panel-head small { color: var(--muted); font-size: 10px; }
+    .action-row { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; align-items: start; padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    .action-row:last-child { border: 0; }
+    .signal { width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: var(--warn); }
+    .signal.bad { background: var(--bad); }
+    .signal.good { background: var(--good); }
+    .action-title { font-size: 11px; font-weight: 620; }
+    .action-copy { margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .arrow { color: var(--muted); font-size: 13px; }
+    .health-summary { display: flex; gap: 14px; padding: 13px 15px; align-items: center; border-bottom: 1px solid var(--line); }
+    .health-big { font: 600 24px var(--mono); }
+    .state { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--good); }
+    .state:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .state.warn { color: var(--warn); }
+    .state.bad { color: var(--bad); }
+    .node-row { display: grid; grid-template-columns: 1.2fr .8fr .8fr 68px; align-items: center; gap: 10px; padding: 11px 15px; border-bottom: 1px solid var(--line); font-size: 10px; }
+    .node-name { color: var(--text); font-weight: 600; }
+    .node-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 400; }
+    .mono { font-family: var(--mono); font-size: 10px; }
+    .usage { height: 4px; margin-top: 5px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
+    .usage i { display: block; height: 100%; background: var(--good); }
+    .table { width: 100%; border-collapse: collapse; font-size: 10px; }
+    .table th { padding: 10px 12px; color: var(--muted); font-size: 9px; font-weight: 600; text-align: left; border-bottom: 1px solid var(--line); }
+    .table td { padding: 11px 12px; color: var(--sub); border-bottom: 1px solid var(--line); }
+    .table tr:last-child td { border-bottom: 0; }
+    .tabs { display: flex; gap: 19px; margin-top: 21px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .tab { white-space: nowrap; padding: 10px 1px; color: var(--muted); font-size: 10px; text-decoration: none; }
+    .tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+    .profile-head { display: flex; align-items: center; gap: 13px; margin-top: 25px; }
+    .profile-avatar { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; color: var(--accent); background: var(--accent-soft); font-size: 16px; font-weight: 650; }
+    .profile-ident h2 { font-size: 20px; }
+    .profile-ident small { display: block; margin-top: 4px; color: var(--muted); font: 10px var(--mono); }
+    .profile-state { margin-left: auto; text-align: right; }
+    .profile-state small { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .detail-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; margin-top: 16px; }
+    .info-list { padding: 0 15px; }
+    .info-item { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 10px; }
+    .info-item:last-child { border: 0; }
+    .info-item span:first-child { color: var(--muted); }
+    .info-item span:last-child { color: var(--sub); text-align: right; }
+    .quota { padding: 15px; }
+    .quota-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    .quota-number { margin: 9px 0 6px; font: 600 18px var(--mono); }
+    .bar { height: 6px; overflow: hidden; border-radius: 6px; background: var(--surface-3); }
+    .bar i { display: block; width: 37%; height: 100%; background: var(--accent); }
+    .notice { padding: 10px 12px; margin: 14px 0 0; border: 1px solid var(--warn); border-radius: 7px; background: var(--warn-soft); color: var(--warn); font-size: 10px; }
+    .server-title { display: flex; align-items: center; gap: 9px; }
+    .server-id { color: var(--muted); font: 10px var(--mono); }
+    .server-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 17px 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
+    .server-metrics .metric { border: 0; background: var(--surface); }
+    .service-row { display: grid; grid-template-columns: 1.25fr .8fr .9fr .7fr; align-items: center; gap: 10px; padding: 12px 15px; border-bottom: 1px solid var(--line); font-size: 10px; }
+    .service-row:last-child { border: 0; }
+    .operation { padding: 15px; }
+    .operation-title { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 650; }
+    .operation p { margin: 7px 0 12px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .job-progress { display: flex; align-items: center; gap: 8px; margin-top: 11px; color: var(--muted); font-size: 9px; }
+    .job-progress i { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+    .footer-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; color: var(--muted); font-size: 9px; }
+    @media (max-width: 1040px) {
+      .layout-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .mockups { padding: 55px 12px 32px; }
+      .shell { display: block; min-height: 0; }
+      aside { display: none; }
+      .mobile-menu { display: block; flex: 0 0 auto; }
+      .mobile-menu summary { width: 34px; height: 32px; display: grid; place-items: center; font-size: 0; }
+      .mobile-menu summary:after { content: "☰"; font-size: 13px; }
+      .mobile-links { top: 39px; }
+      main { padding: 0 18px 24px; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .intro { display: block; }
+      .demo-note { display: inline-block; margin-top: 12px; }
+      .frame { margin-bottom: 26px; border-radius: 11px; }
+      .frame-title { padding: 10px 12px; }
+      main { padding: 0 13px 20px; }
+      .topbar { height: 50px; gap: 8px; }
+      .search { width: 60%; }
+      .search { width: 62%; font-size: 10px; }
+      .search kbd { display: none; }
+      .account span { display: none; }
+      .eyebrow { margin-top: 19px; }
+      h2 { font-size: 20px; }
+      .head-row { align-items: start; flex-direction: column; gap: 12px; }
+      .button-row { width: 100%; }
+      .button-row .btn { flex: 1; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric:nth-child(2) { border-right: 0; }
+      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .metric { min-height: 74px; padding: 11px; }
+      .metric-value { font-size: 18px; }
+      .node-row { grid-template-columns: 1.2fr .8fr 58px; }
+      .node-row > :nth-child(3) { display: none; }
+      .table { min-width: 510px; }
+      .table-wrap { overflow-x: auto; }
+      .profile-head { align-items: start; flex-wrap: wrap; }
+      .profile-state { width: 100%; margin-left: 59px; text-align: left; }
+      .tabs { gap: 15px; }
+      .server-metrics { grid-template-columns: 1fr; }
+      .server-metrics .metric { border-bottom: 1px solid var(--line); }
+      .server-metrics .metric:last-child { border-bottom: 0; }
+      .service-row { grid-template-columns: 1fr auto; }
+      .service-row > :nth-child(2), .service-row > :nth-child(3) { grid-column: 1; }
+      .service-row > :last-child { grid-column: 2; grid-row: 1; }
+      .footer-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <input id="light-mode" type="checkbox" aria-label="показать светлую тему">
+  <div class="mockups">
+    <label class="theme-label" for="light-mode">переключить тему</label>
+    <header class="intro">
+      <div>
+        <h1>deytt./vpn — направление новой админки</h1>
+        <p>три ключевых экрана · макет для обсуждения · все данные на странице условные</p>
+      </div>
+      <span class="demo-note">не подключено к production</span>
+    </header>
+
+    <section class="frame" id="overview">
+      <div class="frame-title"><strong>01 · обзор</strong><span>операционный центр владельца</span></div>
+      <div class="shell">
+        <aside>
+          <div class="brand"><span class="brand-mark">d.</span><span class="brand-name">deytt<span>./vpn</span></span></div>
+          <div class="nav-label">основное</div>
+          <a class="nav-item active" href="#overview"><i class="nav-dot"></i><span>обзор</span></a>
+          <a class="nav-item" href="#user"><i class="nav-dot"></i><span>пользователи</span></a>
+          <a class="nav-item" href="#server"><i class="nav-dot"></i><span>доступы</span></a>
+          <div class="nav-label">сеть и продажи</div>
+          <a class="nav-item" href="#server"><i class="nav-dot"></i><span>серверы</span></a>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>приложения</span></a>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>платежи</span></a>
+          <div class="side-foot">макет интерфейса · версия 1</div>
+        </aside>
+        <main>
+          <div class="topbar"><details class="mobile-menu"><summary aria-label="открыть меню">меню</summary><nav class="mobile-links" aria-label="разделы"><a href="#overview">обзор</a><a href="#user">пользователи</a><a href="#server">серверы</a></nav></details>
+            <div class="search"><span>⌕ &nbsp; поиск пользователя, ключа, сервера…</span><kbd>Ctrl K</kbd></div>
+            <div class="account"><span>данные обновлены 2 мин назад</span><i class="avatar">в</i><span>владелец</span></div>
+          </div>
+          <div class="eyebrow">понедельник · 2 ноября · демо-данные</div>
+          <div class="head-row">
+            <div><h2>операционная сводка</h2><p class="subtitle">состояние сети, доступов и задач в одном окне</p></div>
+            <div class="button-row"><button class="btn">последние 24 часа⌄</button><button class="btn">источники данных</button></div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><div class="metric-label">пользователи с доступом <span class="state">актуально</span></div><div class="metric-value">8 420</div><div class="metric-note">данные на 11:58 · PostgreSQL</div></div>
+            <div class="metric"><div class="metric-label">истекают за 7 дней</div><div class="metric-value">146</div><div class="metric-note">есть переход к списку</div></div>
+            <div class="metric"><div class="metric-label">трафик за сутки</div><div class="metric-value">2.8 ТБ</div><div class="metric-note">5 из 6 узлов · 1 источник опаздывает</div></div>
+            <div class="metric"><div class="metric-label">платежи без доступа</div><div class="metric-value" style="color:var(--warn)">3</div><div class="metric-note">нужна сверка начисления</div></div>
+          </div>
+          <div class="layout-2">
+            <section class="panel">
+              <div class="panel-head"><h3>требуют внимания</h3><small>3 открытые задачи</small></div>
+              <div class="action-row"><i class="signal bad"></i><div><div class="action-title">платёж не выдал доступ</div><div class="action-copy">пользователь #2481 · Platega · 10:41</div></div><span class="arrow">→</span></div>
+              <div class="action-row"><i class="signal"></i><div><div class="action-title">нет свежих данных по трафику</div><div class="action-copy">узел FI · последняя синхронизация 18 мин назад</div></div><span class="arrow">→</span></div>
+              <div class="action-row"><i class="signal"></i><div><div class="action-title">доступ скоро закончится</div><div class="action-copy">146 пользователей · открыть очередь</div></div><span class="arrow">→</span></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>состояние узлов</h3><small>обновлено 2 мин назад</small></div>
+              <div class="health-summary"><div class="health-big">5/6</div><div><span class="state warn">один источник устарел</span><div class="action-copy">последний успешный опрос · 11:58</div></div></div>
+              <div class="node-row"><div class="node-name">NL · основной<span class="node-meta">VLESS · Trojan · Hysteria 2</span></div><span class="state">работает</span><div><span class="mono">38%</span><div class="usage"><i style="width:38%"></i></div></div><span class="mono">0.8 ТБ</span></div>
+              <div class="node-row"><div class="node-name">DE · резерв<span class="node-meta">VLESS · Trojan · Hysteria 2</span></div><span class="state">работает</span><div><span class="mono">24%</span><div class="usage"><i style="width:24%"></i></div></div><span class="mono">0.6 ТБ</span></div>
+              <div class="node-row"><div class="node-name">FI · основной<span class="node-meta">статистика устарела</span></div><span class="state warn">проверить</span><div><span class="mono">—</span><div class="usage"><i style="width:0%"></i></div></div><span class="mono">—</span></div>
+            </section>
+          </div>
+          <div class="footer-row"><span>трафик — сумма по подтверждённым источникам; online отдельно не вычисляется</span><span>показать журнал операций →</span></div>
+        </main>
+      </div>
+    </section>
+
+    <section class="frame" id="user">
+      <div class="frame-title"><strong>02 · пользователь</strong><span>единая карточка доступа и истории</span></div>
+      <div class="shell">
+        <aside>
+          <div class="brand"><span class="brand-mark">d.</span><span class="brand-name">deytt<span>./vpn</span></span></div>
+          <div class="nav-label">основное</div>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>обзор</span></a>
+          <a class="nav-item active" href="#user"><i class="nav-dot"></i><span>пользователи</span></a>
+          <a class="nav-item" href="#server"><i class="nav-dot"></i><span>доступы</span></a>
+          <div class="nav-label">сеть и продажи</div>
+          <a class="nav-item" href="#server"><i class="nav-dot"></i><span>серверы</span></a>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>приложения</span></a>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>платежи</span></a>
+          <div class="side-foot">макет интерфейса · версия 1</div>
+        </aside>
+        <main>
+          <div class="topbar"><details class="mobile-menu"><summary aria-label="открыть меню">меню</summary><nav class="mobile-links" aria-label="разделы"><a href="#overview">обзор</a><a href="#user">пользователи</a><a href="#server">серверы</a></nav></details><div>пользователи &nbsp; / &nbsp; карточка пользователя</div><div class="account"><span>демо-данные</span><i class="avatar">в</i></div></div>
+          <div class="profile-head">
+            <div class="profile-avatar">u</div>
+            <div class="profile-ident"><h2>пользователь #2481</h2><small>telegram id · 1000002481 &nbsp; · &nbsp; зарегистрирован 14.03.2026</small></div>
+            <div class="profile-state"><span class="state">доступ активен</span><small>истекает 9 ноября · ещё 7 дней</small></div>
+          </div>
+          <div class="head-row" style="margin-top:17px">
+            <p class="subtitle">сводка доступа, устройств и истории действий</p>
+            <div class="button-row"><button class="btn">действия⌄</button><button class="btn primary">продлить доступ</button></div>
+          </div>
+          <nav class="tabs"><a class="tab active" href="#user">обзор</a><a class="tab" href="#user">доступы и ключи</a><a class="tab" href="#user">устройства</a><a class="tab" href="#user">трафик</a><a class="tab" href="#user">платежи</a><a class="tab" href="#user">./connect</a><a class="tab" href="#user">поддержка</a><a class="tab" href="#user">история</a></nav>
+          <div class="detail-grid">
+            <section class="panel">
+              <div class="panel-head"><h3>профиль и подписка</h3><small>источник · основная база</small></div>
+              <div class="info-list">
+                <div class="info-item"><span>тариф</span><span>персональный · до 09.11.2026</span></div>
+                <div class="info-item"><span>устройств</span><span>2 из 4 разрешённых</span></div>
+                <div class="info-item"><span>Happ подписка</span><span>активна · синхронизация успешна</span></div>
+                <div class="info-item"><span>протоколы</span><span>VLESS · Trojan · Hysteria 2</span></div>
+                <div class="info-item"><span>приостановка</span><span>нет</span></div>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>трафик за текущий период</h3><small>источник · 4 из 5 узлов</small></div>
+              <div class="quota"><div class="quota-top"><span>израсходовано</span><span>последняя точка · 11:58</span></div><div class="quota-number">37.2 из 100 ГБ</div><div class="bar"><i></i></div><div class="notice">данные по одному узлу задерживаются; итог частичный</div></div>
+            </section>
+          </div>
+          <section class="panel" style="margin-top:14px">
+            <div class="panel-head"><h3>последние события</h3><small>все даты · местное время</small></div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>время</th><th>событие</th><th>результат</th><th>кто / источник</th></tr></thead><tbody>
+              <tr><td class="mono">02.11 · 10:41</td><td>оплата · Platega</td><td><span class="state warn">проверить начисление</span></td><td>автоматически</td></tr>
+              <tr><td class="mono">28.10 · 16:20</td><td>устройство · Android</td><td><span class="state">подписка обновлена</span></td><td>./connect · 0.11.x</td></tr>
+              <tr><td class="mono">25.10 · 09:12</td><td>ключ Happ · обновлён</td><td><span class="state">узлы синхронизированы</span></td><td>администратор</td></tr>
+            </tbody></table></div>
+          </section>
+          <div class="footer-row"><span>секреты скрыты · раскрытие требует повторной проверки личности</span><span>открыть полный аудит →</span></div>
+        </main>
+      </div>
+    </section>
+
+    <section class="frame" id="server">
+      <div class="frame-title"><strong>03 · сервер</strong><span>диагностика и операции с предварительной проверкой</span></div>
+      <div class="shell">
+        <aside>
+          <div class="brand"><span class="brand-mark">d.</span><span class="brand-name">deytt<span>./vpn</span></span></div>
+          <div class="nav-label">основное</div>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>обзор</span></a>
+          <a class="nav-item" href="#user"><i class="nav-dot"></i><span>пользователи</span></a>
+          <a class="nav-item" href="#user"><i class="nav-dot"></i><span>доступы</span></a>
+          <div class="nav-label">сеть и продажи</div>
+          <a class="nav-item active" href="#server"><i class="nav-dot"></i><span>серверы</span></a>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>приложения</span></a>
+          <a class="nav-item" href="#overview"><i class="nav-dot"></i><span>платежи</span></a>
+          <div class="side-foot">макет интерфейса · версия 1</div>
+        </aside>
+        <main>
+          <div class="topbar"><details class="mobile-menu"><summary aria-label="открыть меню">меню</summary><nav class="mobile-links" aria-label="разделы"><a href="#overview">обзор</a><a href="#user">пользователи</a><a href="#server">серверы</a></nav></details><div>сеть &nbsp; / &nbsp; серверы &nbsp; / &nbsp; NL-01</div><div class="account"><span>проверено 11:58</span><i class="avatar">в</i></div></div>
+          <div class="eyebrow">узел · регион NL · роль data-plane</div>
+          <div class="head-row">
+            <div><div class="server-title"><h2>нидерланды · основной</h2><span class="state">работает</span></div><p class="subtitle">NL-01 &nbsp; · &nbsp; последнее успешное подключение 11:58</p></div>
+            <div class="button-row"><button class="btn">режим обслуживания</button><button class="btn">⋯</button></div>
+          </div>
+          <div class="server-metrics">
+            <div class="metric"><div class="metric-label">процессор</div><div class="metric-value">22%</div><div class="metric-note">снимок 11:58 · exporter</div></div>
+            <div class="metric"><div class="metric-label">память</div><div class="metric-value">5.4 / 16 ГБ</div><div class="metric-note">снимок 11:58 · exporter</div></div>
+            <div class="metric"><div class="metric-label">пользовательский трафик</div><div class="metric-value">0.8 ТБ</div><div class="metric-note">за сутки · 3 протокола · без дублей</div></div>
+          </div>
+          <div class="layout-2">
+            <section class="panel">
+              <div class="panel-head"><h3>протоколы и службы</h3><small>проверка 11:58</small></div>
+              <div class="service-row"><div><strong>VLESS</strong><span class="node-meta">xray.service</span></div><span class="state">работает</span><span class="mono">endpoint доступен</span><span>···</span></div>
+              <div class="service-row"><div><strong>Trojan</strong><span class="node-meta">xray.service</span></div><span class="state">работает</span><span class="mono">endpoint доступен</span><span>···</span></div>
+              <div class="service-row"><div><strong>Hysteria 2</strong><span class="node-meta">hysteria-server.service</span></div><span class="state">работает</span><span class="mono">endpoint доступен</span><span>···</span></div>
+              <div class="info-list">
+                <div class="info-item"><span>сертификат</span><span>действителен · 48 дней</span></div>
+                <div class="info-item"><span>конфигурация</span><span>проверка пройдена · sha256: 8f…3a</span></div>
+                <div class="info-item"><span>синхронизация</span><span>все ключи актуальны</span></div>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>операции</h3><small>все изменения подтверждаются владельцем</small></div>
+              <div class="operation">
+                <div class="operation-title"><span>перезапустить службу</span><span class="state">без заданий</span></div>
+                <p>Сначала проверим доступность выбранного протокола и активные обращения. После запуска перепроверим endpoint.</p>
+                <div class="button-row"><button class="btn">выбрать службу</button><button class="btn">предпросмотр</button></div>
+                <div class="job-progress"><i></i><span>последняя операция · завершена · 31.10 в 14:20</span></div>
+              </div>
+              <div class="operation" style="border-top:1px solid var(--line)">
+                <div class="operation-title"><span>опубликовать конфигурацию</span><span class="state">проверка доступна</span></div>
+                <p>Будут показаны diff, копия текущих файлов, затронутые узлы и план возврата до подтверждения.</p>
+                <div class="button-row"><button class="btn">проверить конфигурацию</button><button class="btn primary">создать задание</button></div>
+              </div>
+            </section>
+          </div>
+          <div class="footer-row"><span>макет использует условные данные · секреты и адреса узлов не показаны</span><span>история операций и откаты →</span></div>
+        </main>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

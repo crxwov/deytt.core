@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="подключение подписки deytt. в happ">
+  <title>подключить deytt. в happ</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08090d;
+      --shell-bg: #111418;
+      --card-bg: #161a22;
+      --card-border: #232830;
+      --card-hover: #2d3542;
+      --ink: #f2f4f7;
+      --muted: #8b94a3;
+      --muted-dark: #525c6e;
+      --cyan: #38bdf8;
+      --cyan-hover: #0ea5e9;
+      --cyan-glow: rgba(56, 189, 248, 0.18);
+      --green: #3fcf82;
+      --sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.12), transparent),
+        radial-gradient(circle at 100% 100%, rgba(63, 207, 130, 0.05), transparent),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    a, button { -webkit-tap-highlight-color: transparent; }
+    button, input { font: inherit; }
+
+    .shell {
+      width: min(1040px, 100%);
+      min-height: min(640px, calc(100svh - 48px));
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      background: rgba(17, 20, 24, 0.92);
+      box-shadow: 0 24px 70px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+      flex: 1;
+    }
+
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .shell { border-radius: 20px; }
+      .utility { border-left: none !important; border-top: 1px solid var(--card-border); }
+    }
+
+    /* Hero section */
+    .hero {
+      padding: clamp(24px, 5vw, 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      width: fit-content;
+    }
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseAnim 2s infinite ease-in-out;
+    }
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 46px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--ink);
+    }
+    h1 span {
+      color: var(--cyan);
+      margin-left: 4px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: clamp(14px, 1.8vw, 15px);
+      line-height: 1.6;
+      max-width: 520px;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 28px;
+      background: var(--cyan);
+      color: #08090d;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 16px;
+      text-decoration: none;
+      box-shadow: 0 12px 30px var(--cyan-glow);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: none;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .btn-primary:hover {
+      background: var(--cyan-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px rgba(56, 189, 248, 0.3);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    .btn-primary .arrow {
+      font-size: 16px;
+      transition: transform 0.2s;
+    }
+    .btn-primary:hover .arrow {
+      transform: translate(2px, -2px);
+    }
+
+    /* Details manual fallback */
+    details {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      transition: border-color 0.2s;
+    }
+    details[open] {
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "↓";
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+    details[open] summary::after {
+      transform: rotate(180deg);
+      color: var(--cyan);
+    }
+
+    .manual-body {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--card-border);
+      padding-top: 14px;
+    }
+    .manual-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      background: #0d1015;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--cyan);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .url-input:focus {
+      border-color: var(--cyan);
+    }
+    .btn-copy {
+      padding: 10px 18px;
+      background: #232830;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      shrink: 0;
+    }
+    .btn-copy:hover {
+      background: #2d3542;
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .btn-copy.is-copied {
+      background: rgba(63, 207, 130, 0.15);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Features badges */
+    .assurances {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .assurances span {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* Route steps */
+    .route {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .route-step {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .route-step b {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .route-step span {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    .route-step b.ready {
+      color: var(--green);
+    }
+    .route-arrow {
+      color: var(--muted-dark);
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+
+    /* Utility / Install section */
+    .utility {
+      padding: clamp(24px, 5vw, 48px);
+      background: #0d1015;
+      border-left: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .utility-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .utility-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h2 {
+      font-size: clamp(22px, 3vw, 26px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .utility-copy {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .downloads {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .download-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--ink);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .download-card:hover {
+      background: #1c212b;
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateX(3px);
+    }
+    .download-card b {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .download-card span {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--cyan);
+    }
+
+    .utility-footer {
+      font-size: 11px;
+      color: var(--muted-dark);
+      font-family: var(--mono);
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+    .utility-footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .utility-footer a:hover {
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="title-block">
+          <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>deytt. / подключение в один шаг</div>
+          <h1 id="page-title">happ.<span>и готово.</span></h1>
+          <p class="lead">добавьте подписку один раз — happ будет сам обновлять список и выбирать самый быстрый доступный сервер.</p>
+        </div>
+
+        <div class="actions">
+          {% if add_url %}
+          <a class="btn-primary" href="{{ add_url }}"{% if auto_open %} data-happ-open="true"{% endif %}>
+            <span>добавить в happ</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          {% else %}
+          <a class="btn-primary" href="#manual">
+            <span>скопировать ссылку вручную</span>
+            <span class="arrow" aria-hidden="true">↓</span>
+          </a>
+          {% endif %}
+
+          <details>
+            <summary>если happ не открылся или нужно скопировать вручную</summary>
+            <div class="manual-body" id="manual">
+              <p class="manual-hint">перейдите в Happ → «добавить конфигурацию» → «вставить из буфера» и подтвердите добавление.</p>
+              <div class="manual-row">
+                <input class="url-input" type="text" value="{{ copy_url or add_url or subscription_url }}" readonly aria-label="ссылка на подписку Happ" data-raw-url="{{ subscription_url }}">
+                <button class="btn-copy" type="button" data-copy-url>копировать</button>
+              </div>
+              <p class="manual-hint" data-copy-status aria-live="polite" style="display:none;"></p>
+            </div>
+          </details>
+        </div>
+
+        <div class="assurances" aria-label="особенности подключения">
+          <span>все серверы</span>
+          <span>автоподбор</span>
+          <span>автообновление</span>
+        </div>
+
+        <div class="route" aria-label="маршрут подключения">
+          <div class="route-step">
+            <b>deytt.</b>
+            <span>подписка</span>
+          </div>
+          <span class="route-arrow">→</span>
+          <div class="route-step">
+            <b>happ.</b>
+            <span>обновление</span>
+          </div>
+          <span class="route-arrow">→</span>
+          <div class="route-step">
+            <b class="ready">готово</b>
+            <span>fastest server</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="utility" aria-labelledby="install-title">
+        <div class="utility-header">
+          <p class="utility-label">если приложения ещё нет</p>
+          <h2 id="install-title">установить happ</h2>
+          <p class="utility-copy">выберите ваше устройство, установите приложение и вернитесь к кнопке подключения.</p>
+        </div>
+
+        <div class="downloads">
+          <a class="download-card" href="https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" target="_blank" rel="noopener noreferrer">
+            <b>iPhone · iPad · Mac</b>
+            <span>app store ↗</span>
+          </a>
+          <a class="download-card" href="https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk" target="_blank" rel="noopener noreferrer">
+            <b>Android</b>
+            <span>скачать .apk ↗</span>
+          </a>
+          <a class="download-card" href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.x64.exe" target="_blank" rel="noopener noreferrer">
+            <b>Windows</b>
+            <span>установщик .exe ↗</span>
+          </a>
+          <a class="download-card" href="https://happ.su" target="_blank" rel="noopener noreferrer">
+            <b>все платформы</b>
+            <span>официальный сайт happ.su ↗</span>
+          </a>
+        </div>
+
+        <div class="utility-footer">
+          поддержка: <a href="https://t.me/deytt_support" target="_blank" rel="noopener noreferrer">@deytt_support</a>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const happLink = document.querySelector("[data-happ-open='true']");
+      if (happLink) {
+        window.location.assign(happLink.href);
+      }
+
+      const copyButton = document.querySelector("[data-copy-url]");
+      const urlInput = document.querySelector(".url-input");
+      if (!copyButton || !urlInput) return;
+
+      let resetTimer;
+      const showCopied = () => {
+        copyButton.classList.add("is-copied");
+        copyButton.textContent = "скопировано ✓";
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          copyButton.classList.remove("is-copied");
+          copyButton.textContent = "копировать";
+        }, 2200);
+      };
+
+      copyButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(urlInput.value);
+          showCopied();
+        } catch {
+          urlInput.focus();
+          urlInput.select();
+          const ok = document.execCommand("copy");
+          if (ok) showCopied();
+        }
+      });
+
+      urlInput.addEventListener("click", () => {
+        urlInput.select();
+      });
+    });
+  </script>
+</body>
+</html>

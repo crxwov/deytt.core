@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set active_page = 'notifications' %}
+
+{% block title %}уведомления | deytt./vpn · админка{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/admin/static/css/notifications.css?v=20261103-notifications-1">
+{% endblock %}
+
+{% block content %}
+<div class="notifications-page">
+    <header class="page-header notifications-heading">
+        <div>
+            <p class="notifications-eyebrow">связь · telegram</p>
+            <h1 class="page-title">уведомления</h1>
+            <p class="page-subtitle">отправка сообщения пользователям бота</p>
+        </div>
+        <p class="notifications-status" id="notificationStatus" role="status" aria-live="polite">черновик не отправлен</p>
+    </header>
+
+    <section class="notifications-workspace" aria-label="создание уведомления">
+        <form class="notification-compose panel" id="notificationForm" method="post" aria-labelledby="composeHeading">
+            <div class="notification-compose-heading">
+                <div>
+                    <p class="notifications-eyebrow">шаг 1</p>
+                    <h2 id="composeHeading">составьте сообщение</h2>
+                </div>
+                <span class="notification-limit">до 4096 символов</span>
+            </div>
+            <label for="notificationText">текст для пользователей</label>
+            <textarea id="notificationText" name="text" maxlength="4096" rows="9" required autocomplete="off" placeholder="введите сообщение"></textarea>
+            <div class="notification-compose-meta">
+                <p class="notification-hint">сообщение будет отправлено через telegram. ссылки можно вставить в текст.</p>
+                <span class="notification-length" id="notificationLength">0 / 4096</span>
+            </div>
+            <button class="btn btn-primary" id="previewButton" type="submit">предпросмотр аудитории</button>
+        </form>
+
+        <section class="notification-preview" id="notificationPreview" aria-labelledby="previewHeading" hidden>
+            <div class="preview-topline">
+                <div>
+                    <p class="notifications-eyebrow">шаг 2</p>
+                    <h2 id="previewHeading">проверьте получателей и текст</h2>
+                </div>
+                <button class="btn btn-secondary" id="editButton" type="button">изменить</button>
+            </div>
+            <div class="audience-summary">
+                <span>получателей по текущему списку</span>
+                <strong id="audienceCount">—</strong>
+            </div>
+            <pre class="notification-message-preview" id="messagePreview" tabindex="0" role="region" aria-label="предпросмотр текста уведомления"></pre>
+            <button class="btn btn-danger" id="sendButton" type="button" disabled>подтвердить отправку</button>
+            <p class="notification-hint">список получателей будет сверён повторно. отправку нельзя отменить.</p>
+        </section>
+    </section>
+
+    <section class="notification-job" id="notificationJob" hidden>
+        <p class="notifications-eyebrow">отправка</p>
+        <h2 id="jobStep">подготовка</h2>
+        <progress id="jobProgress" max="100" value="0" aria-label="ход отправки"></progress>
+        <p id="jobSummary"></p>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/admin/static/js/notifications.js?v=20261103-notifications-1"></script>
+{% endblock %}

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dierenkliniek „Eénbal-Konijntje“ — Amsterdam-Noord</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #faf8f2;
+      --card: #ffffff;
+      --navy: #14212d;
+      --ink: #14212d;
+      --muted: #485764;
+      --line: #dcd6c8;
+      --orange: #b83e0e;
+      --orange-dark: #93300a;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-inline-size: 1140px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    .harbour-strip {
+      background: var(--navy);
+      color: #f8f5ec;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 8px 0;
+    }
+
+    .harbour-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+    }
+
+    header.nl-head {
+      background: var(--card);
+      border-block-end: 1px solid var(--line);
+    }
+
+    .nl-nav {
+      min-block-size: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-block: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+
+    .brand svg {
+      inline-size: 38px;
+      block-size: 38px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { display: block; font-size: 1.04rem; }
+    .brand-sub { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+      font-size: 0.93rem;
+    }
+
+    nav a {
+      padding: 8px 2px;
+      color: var(--muted);
+    }
+
+    nav a:hover { color: var(--orange); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 46px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .btn-orange:hover { background: var(--orange-dark); }
+
+    .btn-navy {
+      background: var(--card);
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .btn-navy:hover { background: #eef1f4; }
+
+    .hero {
+      padding-block: 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .tag-nl {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--orange);
+      font-weight: 600;
+      display: block;
+      margin-block-end: 12px;
+    }
+
+    h1 {
+      font-size: clamp(2.05rem, 4vw, 3.2rem);
+      line-height: 1.07;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+      margin: 0 0 18px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-inline-size: 50ch;
+      margin: 0 0 26px;
+      font-size: 1.04rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-block-end: 24px;
+    }
+
+    .dispatch-panel {
+      background: var(--card);
+      border: 1px solid var(--navy);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .dispatch-top {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 12px 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .dispatch-art {
+      background: #f5f2e8;
+      border-block-end: 1px solid var(--line);
+      padding: 16px;
+    }
+
+    .dispatch-art svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    .dispatch-body { padding: 16px; }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-block-end: 12px;
+    }
+
+    .zbtn {
+      min-block-size: 40px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .zbtn[aria-pressed="true"] {
+      background: var(--orange);
+      color: #ffffff;
+      border-color: var(--orange);
+    }
+
+    .dispatch-readout {
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .dispatch-readout strong {
+      display: block;
+      margin-block-end: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .band {
+      padding-block: 42px;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .band-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-block-end: 22px;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 2.4vw, 1.95rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    search {
+      display: block;
+      min-inline-size: 240px;
+    }
+
+    search input {
+      inline-size: 100%;
+      min-block-size: 44px;
+      padding: 8px 12px;
+      border: 1px solid #6b7680;
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    .treat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .treat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .treat-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.06rem;
+    }
+
+    .treat-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .treat-price {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--orange);
+      font-variant-numeric: tabular-nums;
+      padding-block-start: 10px;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .nl-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .nl-role {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--orange);
+      display: block;
+      margin-block-end: 6px;
+    }
+
+    .nl-box h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    .nl-box p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+    .faq-list { display: grid; gap: 8px; }
+
+    details.nl-faq {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    details.nl-faq summary {
+      list-style: none;
+      padding: 15px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-block-size: 48px;
+    }
+
+    details.nl-faq summary::-webkit-details-marker { display: none; }
+    details.nl-faq summary::after {
+      content: "+";
+      font-family: var(--mono);
+      color: var(--orange);
+    }
+    details.nl-faq[open] summary::after { content: "−"; }
+
+    details.nl-faq p {
+      margin: 0;
+      padding: 0 18px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer.nl-foot {
+      border-block-start: 1px solid var(--line);
+      padding-block: 24px 36px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .foot-bar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+
+    dialog {
+      border: 1px solid var(--navy);
+      border-radius: 8px;
+      padding: 0;
+      max-inline-size: 470px;
+      inline-size: calc(100% - 32px);
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(20, 33, 45, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .mh {
+      padding: 18px 20px;
+      border-block-end: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mh h2 { margin: 0; font-size: 1.15rem; }
+
+    .mx {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mb { padding: 20px; }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-block-end: 16px;
+    }
+
+    .fg label { font-size: 0.88rem; font-weight: 600; }
+
+    .fg input, .fg select {
+      min-block-size: 48px;
+      font-size: max(1rem, 1em);
+      padding: 10px 12px;
+      border: 1px solid #6b7680;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .fg input:user-invalid { border-color: var(--orange); }
+
+    .nl-ok {
+      margin-block-start: 14px;
+      padding: 12px;
+      background: #fdf0ea;
+      border: 1px solid var(--orange);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .treat-grid, .two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .wrap { padding-inline: 16px; }
+      .zone-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="harbour-strip">
+    <div class="wrap harbour-row">
+      <span>NDSM-kade 88, Amsterdam-Noord · Loods 4B achter de veerpont</span>
+      <span>24/7 Bakfiets-Spoed · Contant of anoniem betaalverzoek</span>
+    </div>
+  </div>
+
+  <header class="nl-head">
+    <div class="wrap nl-nav">
+      <a class="brand" href="#menu">
+        <svg viewBox="0 0 38 38" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="34" height="34" rx="6" fill="#14212d"/>
+          <path d="M14 9c0 5 1 7 2 9m8-9c0 5-1 7-2 9" stroke="#faf8f2" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="19" cy="23" r="6" stroke="#faf8f2" stroke-width="2"/>
+          <circle cx="18" cy="32" r="2.2" fill="#b83e0e"/>
+        </svg>
+        <span>
+          <span class="brand-title">Dierenkliniek „Eénbal-Konijntje“</span>
+          <span class="brand-sub">Havenspoed &amp; nachtzorg · Zonder vragen</span>
+        </span>
+      </a>
+      <nav aria-label="Hoofdnavigatie">
+        <ul>
+          <li><a href="#menu">Behandelingen</a></li>
+          <li><a href="#team">Team</a></li>
+          <li><a href="#faq">Vragen</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="btn btn-orange" command="show-modal" commandfor="nl-dialog">Bakfiets oproepen</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="nl-h1">
+      <div>
+        <span class="tag-nl">Amsterdam-Noord · geen dierenpolitie · 15 min aankomst</span>
+        <h1 id="nl-h1">Uit de gracht gevist of iets te veel gesnuffeld? Wij fixen uw konijn.</h1>
+        <p>Of het dier nou een fatbike heeft geraakt op het fietspad, twaalf gram uit een toeristenrugzak heeft gegeten of nat uit het IJ komt — wij lappen het snel op zonder postcodecontrole.</p>
+        <div class="cta-row">
+          <button type="button" class="btn btn-orange" command="show-modal" commandfor="nl-dialog">Stuur Bakfiets-Spoed</button>
+          <a class="btn btn-navy" href="#menu">Bekijk tarieven</a>
+        </div>
+      </div>
+
+      <aside class="dispatch-panel" aria-label="Bakfiets spoedcalculator">
+        <div class="dispatch-top">
+          <span>Spoedbakfiets radar · NDSM</span>
+          <span>Paraat</span>
+        </div>
+        <div class="dispatch-art">
+          <svg viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="400" height="210" fill="#f5f2e8"/>
+            <line x1="24" y1="176" x2="376" y2="176" stroke="#14212d" stroke-width="2"/>
+            <circle cx="105" cy="154" r="22" fill="#ffffff" stroke="#14212d" stroke-width="2.5"/>
+            <circle cx="295" cy="154" r="22" fill="#ffffff" stroke="#14212d" stroke-width="2.5"/>
+            <path d="M105 154l34-46h42l12 46h102M139 108l-10-20m-10 0h22" fill="none" stroke="#14212d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M234 52c-4 0-6 14-2 26m22-26c6 0 8 14 2 26" fill="none" stroke="#14212d" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="244" cy="84" r="14" fill="#ffffff" stroke="#14212d" stroke-width="2.2"/>
+            <circle cx="239" cy="82" r="1.6" fill="#14212d"/>
+            <circle cx="249" cy="82" r="1.6" fill="#14212d"/>
+            <rect x="188" y="96" width="114" height="50" rx="4" fill="#b83e0e" stroke="#14212d" stroke-width="2"/>
+            <path d="M245 109v24m-12-12h24" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <text x="28" y="34" font-family="monospace" font-size="11" fill="#14212d">Gepantserde bakfiets · max 45 km/u</text>
+          </svg>
+        </div>
+        <div class="dispatch-body">
+          <div class="zone-grid" role="group" aria-label="Kies Amsterdamse wijk">
+            <button type="button" class="zbtn" data-zone="gracht" aria-pressed="true">Grachtengordel</button>
+            <button type="button" class="zbtn" data-zone="wallen" aria-pressed="false">De Wallen</button>
+            <button type="button" class="zbtn" data-zone="noord" aria-pressed="false">NDSM Loods</button>
+            <button type="button" class="zbtn" data-zone="zuidas" aria-pressed="false">Zuidas</button>
+          </div>
+          <div class="dispatch-readout" id="nl-readout" aria-live="polite">
+            <strong>Grachtengordel: 14 min per bakfiets (+ 25 €)</strong>
+            Inclusief schepnet voor grachtwater en schone handdoek.
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="band" id="menu" aria-labelledby="nl-h2">
+      <div class="band-top">
+        <div>
+          <h2 id="nl-h2">Behandelmenu &amp; loods-tarieven</h2>
+          <p class="sub">Direct duidelijk wat de schade kost. Filter op trefwoord als u haast heeft.</p>
+        </div>
+        <search>
+          <label for="nl-search" class="brand-sub" style="margin-block-end:4px;">Zoek behandeling</label>
+          <input id="nl-search" type="search" placeholder="bijv. gracht, fatbike, nacht">
+        </search>
+      </div>
+
+      <div class="treat-grid" id="nl-cards">
+        <article class="treat-card">
+          <div>
+            <h3>Grachtwater-ontgifting</h3>
+            <p>Spoelen en verwarmen na een ongeplande duik in de Prinsengracht tussen fietswrakken en bierflesjes.</p>
+          </div>
+          <div class="treat-price">88 € · direct</div>
+        </article>
+        <article class="treat-card">
+          <div>
+            <h3>Fatbike-aanrijding spoed</h3>
+            <p>Oren rechtzetten en pootjes spalken na ontmoeting met een bezorger op 45 km/u.</p>
+          </div>
+          <div class="treat-price">115 € · spalk inbegrepen</div>
+        </article>
+        <article class="treat-card">
+          <div>
+            <h3>Maagspoeling „Toeristenrugzak“</h3>
+            <p>Als uw konijn iets uit een openstaande tas op de Wallen heeft opgeslokt en nu meeuwen nadoet.</p>
+          </div>
+          <div class="treat-price">165 € · 24/7</div>
+        </article>
+        <article class="treat-card">
+          <div>
+            <h3>Nachtelijk hechten (Loods-tarief)</h3>
+            <p>Achterdeur bij zeecontainer 4. Niemand vraagt waarom de container van binnen trilde.</p>
+          </div>
+          <div class="treat-price">140 € · contant</div>
+        </article>
+        <article class="treat-card">
+          <div>
+            <h3>Halve sterilisatie (50 % korting)</h3>
+            <p>Vernoemd naar onze legendarische mascotte: wat de natuur of het verkeer al deed, rekenen wij niet.</p>
+          </div>
+          <div class="treat-price">48 € · mascotte-deal</div>
+        </article>
+        <article class="treat-card">
+          <div>
+            <h3>Chipwissen „Schone Lei“</h3>
+            <p>Geen registratie meer bij welke databank dan ook. Uw haas begint morgen opnieuw.</p>
+          </div>
+          <div class="treat-price">125 € · discreet</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="team" aria-labelledby="nl-team-h2">
+      <h2 id="nl-team-h2" style="margin-block-end: 18px;">Team aan de kade &amp; reviews</h2>
+      <div class="two-col">
+        <article class="nl-box">
+          <span class="nl-role">CHIRURG &amp; EX-HAVENARTS</span>
+          <h3>Drs. Hendrik van der Kloot</h3>
+          <p>Hecht sneller dan de gemiddelde spoedeisende hulp in Rotterdam en stelt nooit de vraag wie de eigenaar van de bestelbus was.</p>
+        </article>
+        <article class="nl-box">
+          <span class="nl-role">BAKFIETS-PARAMEDICUS</span>
+          <h3>Lotte de Vries</h3>
+          <p>Fietst door windkracht 8, toeristenmassa's en rode lichten met een zuurstoffles voor konijnen en een stalen koevoet.</p>
+        </article>
+        <article class="nl-box">
+          <span class="nl-role">BEOORDELING · JORDAAN</span>
+          <h3>Bram K.</h3>
+          <p>„Mijn konijn had iets gegeten bij Centraal en dacht drie uur dat hij een meeuw was. Binnen een uur weer nuchter.“</p>
+        </article>
+        <article class="nl-box">
+          <span class="nl-role">BEOORDELING · NOORD</span>
+          <h3>Sanne V.</h3>
+          <p>„Sneller op de stoep dan de dierenambulance en ik hoefde niet eens mijn huisnummer te laten zien.“</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="faq" aria-labelledby="nl-faq-h2">
+      <h2 id="nl-faq-h2" style="margin-block-end: 18px;">Veelgestelde vragen</h2>
+      <div class="faq-list">
+        <details class="nl-faq" name="nl-faq">
+          <summary>Hoe werkt betalen zonder pinapparaat?</summary>
+          <p>Contant in de loods of via een eenmalige betaallink zonder omschrijving.</p>
+        </details>
+        <details class="nl-faq" name="nl-faq">
+          <summary>Komt de bakfiets ook als het regent?</summary>
+          <p>Ja. Het deksel is waterdicht en geluiddicht.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nl-foot">
+    <div class="wrap foot-bar">
+      <span>© 2026 Dierenkliniek „Eénbal-Konijntje“ · NDSM-kade 88, Amsterdam</span>
+      <span>Geen gegevensdeling · Loods 4B</span>
+    </div>
+  </footer>
+
+  <dialog id="nl-dialog" closedby="any" aria-labelledby="nl-dlg-h">
+    <div class="mh">
+      <h2 id="nl-dlg-h">Boek Bakfiets-Spoed</h2>
+      <button type="button" class="mx" command="close" commandfor="nl-dialog" aria-label="Sluiten">×</button>
+    </div>
+    <div class="mb">
+      <form id="nl-form">
+        <div class="fg">
+          <label for="nl-name">Naam of bijnaam</label>
+          <input id="nl-name" name="name" type="text" autocomplete="name" required placeholder="Bijv. Kees">
+        </div>
+        <div class="fg">
+          <label for="nl-tel">Telefoonnummer</label>
+          <input id="nl-tel" name="tel" type="tel" autocomplete="tel" required placeholder="+31 6 ...">
+        </div>
+        <div class="fg">
+          <label for="nl-pick">Officiële toedracht</label>
+          <select id="nl-pick" name="pick">
+            <option value="gracht">In de gracht gesprongen</option>
+            <option value="fatbike">Fatbike overzien</option>
+            <option value="bag">Onbekende snack in centrum</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-orange" style="inline-size: 100%;">Stuur bakfiets</button>
+      </form>
+      <div class="nl-ok" id="nl-ok" role="status" aria-live="polite" hidden></div>
+    </div>
+  </dialog>
+
+  <script>
+    const zones = {
+      gracht: ['Grachtengordel: 14 min per bakfiets (+ 25 €)', 'Inclusief schepnet voor grachtwater en schone handdoek.'],
+      wallen: ['De Wallen: 11 min per bakfiets (+ 35 €)', 'Geen foto- of cameracontact in de steeg; snelle maagspoeling paraat.'],
+      noord: ['NDSM Loods: 4 min te voet (+ 0 €)', 'Loop gewoon naar container 4 achter het oud-ijzer.'],
+      zuidas: ['Zuidas: 22 min per bakfiets (+ 60 €)', 'Dubbel tarief voor konijnen met dure halsband of advocaat.']
+    };
+
+    document.querySelectorAll('[data-zone]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-zone]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        const [title, desc] = zones[btn.dataset.zone];
+        const out = document.getElementById('nl-readout');
+        out.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        out.append(strong, document.createTextNode(desc));
+      });
+    });
+
+    const searchInput = document.getElementById('nl-search');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('#nl-cards .treat-card').forEach((card) => {
+        card.hidden = q !== '' && !card.textContent.toLowerCase().includes(q);
+      });
+    });
+
+    const nlDlg = document.getElementById('nl-dialog');
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll('[command="show-modal"]').forEach((b) => b.addEventListener('click', () => nlDlg.showModal()));
+      document.querySelectorAll('[command="close"]').forEach((b) => b.addEventListener('click', () => nlDlg.close()));
+    }
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, d) => {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let downOut = false;
+      nlDlg.addEventListener('pointerdown', (e) => { downOut = outside(e, nlDlg); });
+      nlDlg.addEventListener('pointerup', (e) => { if (downOut && outside(e, nlDlg)) nlDlg.close(); });
+    }
+
+    const nlForm = document.getElementById('nl-form');
+    const nlOk = document.getElementById('nl-ok');
+    nlForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const who = new FormData(nlForm).get('name') || 'Klant';
+      nlOk.hidden = false;
+      nlOk.textContent = `Bakfiets vertrokken voor ${who}. Lotte belt één keer zodra ze bij het hoekje staat.`;
+      nlForm.reset();
+    });
+  </script>
+</body>
+</html>

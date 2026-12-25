@@ -1,0 +1,37 @@
+.renewals-filters {
+    display: grid;
+    grid-template-columns: minmax(150px, 210px) minmax(220px, 1fr) auto auto;
+    align-items: end;
+    gap: 12px;
+    margin: 22px 0 12px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+}
+.renewals-field { display: grid; min-width: 0; gap: 6px; }
+.renewals-field label { color: var(--copy); font-size: 12px; }
+.renewals-filters .btn { min-height: 40px; }
+.renewals-export { display: inline-flex; align-items: center; gap: 7px; }
+.renewals-export svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.renewals-summary { display: flex; justify-content: space-between; gap: 16px; margin: 14px 2px; color: var(--muted); font-size: 13px; }
+.renewals-summary strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.renewals-table-wrap { margin-top: 12px; }
+.renewals-table { min-width: 680px; }
+.renewals-table td:first-child { min-width: 200px; max-width: 360px; }
+.renewals-table td:first-child strong { display: block; overflow-wrap: anywhere; }
+.renewal-telegram-id { display: block; }
+.renewal-telegram-id { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.renewal-user-link { color: var(--blue); font-weight: 650; text-decoration: none; }
+.renewal-user-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.renewals-pagination { display: flex; min-height: 48px; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.renewals-empty { margin-top: 18px; padding: 30px 18px; text-align: center; }
+
+@media (max-width: 760px) {
+    .renewals-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .renewals-filters .btn { width: 100%; }
+}
+@media (max-width: 480px) {
+    .renewals-filters { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+    .renewals-summary { align-items: flex-start; flex-direction: column; gap: 4px; }
+}

@@ -1,0 +1,411 @@
+/* ==========================================================================
+   deytt./vpn — High-Precision Fleet Console Stylesheet
+   Strict 4px grid · Zero paint lag · Linear/Vercel grade clarity
+   ========================================================================== */
+
+.fleet-section {
+    margin-bottom: 32px;
+}
+
+.section-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+}
+
+.section-heading {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.section-hint {
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Fleet Nodes Grid (Equal Stretch Cards) */
+.fleet-nodes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+.server-node-card {
+    background: #10141b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.server-node-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: #141922;
+}
+
+.node-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.node-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.region-code-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: rgba(234, 88, 12, 0.12);
+    border: 1px solid rgba(234, 88, 12, 0.24);
+    color: #fb923c;
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.node-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.node-role-tag {
+    font-size: 11px;
+    color: #79879c;
+    margin-top: 1px;
+}
+
+.state-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #94a3b8;
+}
+
+.state-pill.ready {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.state-pill.failed {
+    background: rgba(244, 63, 94, 0.1);
+    color: #f43f5e;
+}
+
+.node-endpoint-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.endpoint-chip, .ssh-chip {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #090c10;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: #cbd5e1;
+}
+
+.ssh-chip {
+    color: #79879c;
+}
+
+.server-alert {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    background: rgba(244, 63, 94, 0.08);
+    border: 1px solid rgba(244, 63, 94, 0.2);
+    color: #f43f5e;
+}
+
+.server-alert.ok {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+}
+
+/* Service Panel */
+.service-panel {
+    background: #090c10;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.service-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.panel-sub-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #79879c;
+}
+
+.service-mode {
+    font-size: 11px;
+    color: #64748b;
+    font-family: var(--font-mono, monospace);
+}
+
+.service-list {
+    display: grid;
+    gap: 8px;
+}
+
+.service-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.service-row:last-child {
+    border-bottom: none;
+}
+
+.service-meta strong {
+    display: block;
+    font-size: 12px;
+    color: #e2e8f0;
+}
+
+.service-meta small {
+    font-size: 10.5px;
+    color: #64748b;
+}
+
+.service-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.service-state {
+    font-size: 11px;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.service-state.active { color: #10b981; }
+.service-state.failed { color: #f43f5e; }
+
+.service-restart {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 11px;
+    border-radius: 4px;
+}
+
+/* DNS Panel */
+.dns-panel {
+    background: #090c10;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.dns-records {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+}
+
+.dns-field-row {
+    display: flex;
+    gap: 8px;
+}
+
+.dns-field-row input {
+    flex: 1;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 12px;
+    font-family: var(--font-mono, monospace);
+    outline: none;
+}
+
+.dns-field-row input:focus {
+    border-color: var(--blue);
+}
+
+.dns-field-row .btn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 11.5px;
+}
+
+.server-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+/* Provision Card */
+.provision-section {
+    margin-top: 32px;
+}
+
+.provision-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+}
+
+.provision-rail {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.rail-step {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+}
+
+.rail-step.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.server-form {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field label {
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--copy);
+}
+
+.field input {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 13px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: var(--blue);
+}
+
+.field small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.fingerprint {
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    display: none;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--copy);
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.job-box {
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: none;
+}
+
+.progress-track {
+    height: 4px;
+    background: var(--paper);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--blue);
+    width: 0%;
+    transition: width 200ms ease;
+}
+
+.job-log {
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .fleet-nodes-grid {
+        grid-template-columns: 1fr;
+    }
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+}

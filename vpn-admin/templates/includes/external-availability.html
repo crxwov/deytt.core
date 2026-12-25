@@ -1,0 +1,99 @@
+<section class="ops-section external-dashboard" aria-labelledby="externalDashboardTitle">
+    <div class="external-dashboard-shell">
+        <header class="external-dashboard-head">
+            <div class="external-dashboard-heading">
+                <p class="ops-kicker" id="externalProbeRefreshKicker">внешние проверки · каждые 30 с</p>
+                <h2 id="externalDashboardTitle">состояние vpn-туннелей</h2>
+                <p>доступность подтверждается только успешным внешним https-запросом через опубликованный профиль.</p>
+            </div>
+            <div class="external-live-orbit state-pending" id="externalLiveOrbit" role="status" aria-live="polite">
+                <span class="external-live-orbit-ring" aria-hidden="true"></span>
+                <div>
+                    <span class="external-live-label">последний отчёт</span>
+                    <strong id="externalLiveState">ожидается</strong>
+                    <small id="externalLiveMeta">пока нет данных от ноутбука</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="external-kpis" aria-label="сводка внешней доступности">
+            <article class="external-kpi external-kpi--accent">
+                <span class="external-kpi-label">доступно сейчас</span>
+                <strong class="external-kpi-value" id="externalProbeAvailable">—</strong>
+                <span class="external-kpi-meta" id="externalProbeAvailabilityMeta">ожидаются данные</span>
+            </article>
+            <article class="external-kpi">
+                <span class="external-kpi-label">медиана задержки</span>
+                <strong class="external-kpi-value" id="externalProbeMedianLatency">—</strong>
+                <span class="external-kpi-meta" id="externalProbeLatencyMeta">среди успешных туннелей</span>
+            </article>
+            <article class="external-kpi">
+                <span class="external-kpi-label">самый быстрый</span>
+                <strong class="external-kpi-value external-kpi-value--small" id="externalProbeFastest">—</strong>
+                <span class="external-kpi-meta" id="externalProbeFastestMeta">нет замеров</span>
+            </article>
+            <article class="external-kpi">
+                <span class="external-kpi-label">свежесть отчёта</span>
+                <strong class="external-kpi-value" id="externalProbeFreshness">—</strong>
+                <span class="external-kpi-meta" id="externalProbeFreshnessMeta">новый отчёт каждые 30 секунд</span>
+            </article>
+        </div>
+
+        <div class="external-visual-grid">
+            <article class="external-chart-card external-chart-card--wide">
+                <header class="external-card-head">
+                    <div>
+                        <p class="external-card-kicker">история</p>
+                        <h3>задержка туннеля</h3>
+                    </div>
+                    <span class="external-card-range">последние 60 секунд · история 3 часа</span>
+                </header>
+                <div class="external-chart-wrap">
+                    <canvas id="externalProbeLatencyChart" aria-label="график средней задержки туннеля"></canvas>
+                    <div class="external-chart-empty" id="externalProbeChartEmpty">график появится после первого отчёта</div>
+                </div>
+            </article>
+
+            <article class="external-chart-card">
+                <header class="external-card-head">
+                    <div><p class="external-card-kicker">срез</p><h3>по протоколам</h3></div>
+                </header>
+                <div class="external-bars" id="externalProbeProtocolBars" aria-live="polite">
+                    <div class="external-empty-line">ожидаются данные</div>
+                </div>
+            </article>
+
+            <article class="external-chart-card">
+                <header class="external-card-head">
+                    <div><p class="external-card-kicker">срез</p><h3>по регионам</h3></div>
+                </header>
+                <div class="external-region-grid" id="externalProbeRegionGrid" aria-live="polite">
+                    <div class="external-empty-line">ожидаются данные</div>
+                </div>
+            </article>
+        </div>
+
+        <div class="external-dashboard-note">
+            <span class="external-note-pulse" aria-hidden="true"></span>
+            <span>«доступно» означает, что ноутбук поднял профиль и получил ответ по https через туннель.</span>
+            <span class="external-note-divider" aria-hidden="true"></span>
+            <span id="externalProbeChartMeta">история задержки и ошибок хранится 7 дней</span>
+        </div>
+    </div>
+</section>
+
+<section class="ops-section external-evidence" aria-labelledby="externalEvidenceTitle">
+    <header class="ops-section-title">
+        <div>
+            <p class="ops-kicker">исходные результаты</p>
+            <h2 id="externalEvidenceTitle">проверки по целям</h2>
+        </div>
+        <span class="text-muted text-sm" id="externalProbeSummary">ожидается внешний пробник</span>
+    </header>
+    <div class="panel external-evidence-panel">
+        <div class="health-checks" id="externalProbeChecks" aria-live="polite">
+            <div class="health-check"><span class="health-check-dot" aria-hidden="true"></span><strong>ожидание</strong><span class="health-check-detail">нет данных от ноутбука</span></div>
+        </div>
+        <p class="text-muted text-sm health-latency">устаревшие, ожидающие и ошибочные ответы показаны отдельно от доступных</p>
+    </div>
+</section>

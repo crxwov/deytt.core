@@ -1,0 +1,75 @@
+.connect-art {
+  contain: layout paint;
+}
+.connect-studio {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1254px;
+  height: 1254px;
+  transform: translate(-50%, -50%) scale(0);
+}
+/* Keep the 2x artwork out of the animated display layers. */
+.connect-studio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('../assets/connect-studio.webp') center / cover;
+  mask-image: radial-gradient(circle 627px, black 86%, transparent);
+}
+.connect-display {
+  position: absolute;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.connect-display::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, #d0e7ff12 50%, transparent 64%) 0 0 / 300% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .connect-display::after { animation: connect-sheen 10s ease-in-out infinite alternate; }
+}
+@keyframes connect-sheen { to { background-position: 100% 0; } }
+
+/* Project the full-resolution UI to each bezel's four measured corners. */
+.connect-desktop {
+  width: 1240px;
+  height: 800px;
+  border-radius: 20px 20px 4px 4px;
+  transform: matrix3d(.4920658564,-.1902277645,0,.00002044041427, .10220467,.560811829,0,.00002460607423, 0,0,1,0, 165,362,0,1);
+}
+.connect-display canvas {
+  position: absolute;
+  left: 258px;
+  top: 268px;
+  max-width: none;
+}
+.connect-dayti {
+  position: absolute;
+  left: -26px;
+  bottom: -43px;
+  width: 192px;
+  height: 192px;
+  transform-origin: 50% 75%;
+  background: url('../assets/connect-dayti.webp') no-repeat 0 0 / 300% 100%;
+}
+.connect-mobile {
+  width: 540px;
+  height: 1200px;
+  border-radius: 72px;
+  transform: matrix3d(.3003753567,.09385024516,0,.00001246571927, -.1302820369,.2701290202,0,-.00004207180254, 0,0,1,0, 915,350,0,1);
+}
+.connect-map {
+  position: absolute;
+  top: 57px;
+  left: 6px;
+  width: 674px;
+  height: 669px;
+  transform-origin: 0 0;
+  transform: scale(.78);
+  overflow: hidden;
+}
+.connect-map canvas { left: 173px; top: 202px; }
+.connect-mobile .connect-dayti { bottom: 69px; }

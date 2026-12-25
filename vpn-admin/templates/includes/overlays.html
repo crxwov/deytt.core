@@ -1,0 +1,30 @@
+<dialog class="command-card" id="commandOverlay" aria-labelledby="commandTitle">
+    <div class="dialog-header">
+        <h2 id="commandTitle">найти раздел</h2>
+        <button type="button" class="icon-button" id="commandClose" aria-label="закрыть поиск">×</button>
+    </div>
+    <label class="sr-only" for="commandInput">название раздела</label>
+    <input class="command-input" id="commandInput" type="search" placeholder="например, платежи" autocomplete="off">
+    <div class="command-list" id="commandList">
+        {% for group, items in _nav_groups %}
+            {% for page, url, label, icon, keywords in items if _visible_pages is none or page in _visible_pages %}
+            <a class="command-item" href="{{ url }}" data-keywords="{{ keywords }}">
+                <svg class="nav-icon" aria-hidden="true"><use href="#nav-{{ icon }}"></use></svg>
+                <span>{{ label }}</span><small>{{ group }}</small>
+            </a>
+            {% endfor %}
+        {% endfor %}
+        <p class="command-empty" id="commandEmpty" role="status" hidden>разделы не найдены</p>
+    </div>
+</dialog>
+
+<dialog class="dialog-card" id="confirmOverlay" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <h2 id="confirmTitle">подтвердить действие?</h2>
+    <p id="confirmMessage"></p>
+    <form method="dialog" class="dialog-actions">
+        <button class="btn btn-secondary" id="confirmCancel" value="cancel" autofocus>отмена</button>
+        <button class="btn btn-danger" id="confirmAccept" value="accept">подтвердить</button>
+    </form>
+</dialog>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>

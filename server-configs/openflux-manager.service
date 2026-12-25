@@ -1,0 +1,46 @@
+[Unit]
+Description=deytt OpenFlux private Cups pilot controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=deytt-openflux
+StateDirectoryMode=0700
+WorkingDirectory=/opt/deytt-openflux
+EnvironmentFile=/etc/deytt-openflux/controller.env
+# DynamicUser exposes the public StateDirectory path as a symlink. Keep the
+# controller's symlink rejection and use its canonical private directory.
+Environment=OPENFLUX_STATE_DIR=/var/lib/private/deytt-openflux
+Environment=OPENFLUX_HELPER=/opt/deytt-openflux/openflux-exit
+Environment=OPENFLUX_MAX_WORKERS=2
+ExecStart=/opt/deytt-openflux/venv/bin/python /opt/deytt-openflux/openflux_manager.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=8
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+# Read-only interface discovery for the worker egress-deny policy uses rtnetlink.
+# CapabilityBoundingSet remains empty; no network administration is granted.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=yes
+MemoryHigh=384M
+MemoryMax=512M
+CPUQuota=80%
+TasksMax=96
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

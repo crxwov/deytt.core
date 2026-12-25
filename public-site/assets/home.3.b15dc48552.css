@@ -1,0 +1,12 @@
+
+    /* The home hero uses the whole stage for the interactive map, without a square viewport. */
+    .globe-panel.network-atlas[data-atlas-variant="showcase"] .globe-wrap.network-atlas__canvas-wrap {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      max-width: none;
+      aspect-ratio: auto;
+      margin: 0;
+    }
+  

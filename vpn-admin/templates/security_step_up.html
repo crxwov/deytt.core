@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set active_page = 'security' %}
+
+{% block title %}подтверждение доступа | deytt./vpn — админка{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+
+        <h1 class="page-title">подтвердите вход</h1>
+        <p class="page-subtitle">для этого действия нужен пароль и свежий код. подтверждение действует пять минут.</p>
+    </div>
+</section>
+
+<section class="panel security-check" aria-labelledby="stepUpTitle">
+    <h2 id="stepUpTitle">подтверждение действия</h2>
+    {% if error %}<p class="alert-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/admin/security/step-up" class="security-check-form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <label>пароль<input type="password" name="password" autocomplete="current-password" required></label>
+        <label>код mfa или резервный код<input type="text" name="code" inputmode="text" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" maxlength="32" required></label>
+        <button class="btn btn-primary" type="submit">подтвердить на 5 минут</button>
+    </form>
+</section>
+{% endblock %}

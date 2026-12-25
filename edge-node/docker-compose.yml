@@ -1,0 +1,104 @@
+services:
+  nginx:
+    image: ${NGINX_IMAGE}
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    volumes:
+      - ./generated/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./generated/nginx/edge.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./generated/transport-cover:/var/www/deytt-transport-cover:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./generated/www:/var/www/certbot:ro
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+
+  xray:
+    image: ${XRAY_IMAGE}
+    user: "65532:65532"
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp
+    command: ["run", "-config", "/etc/xray/config.json"]
+    volumes:
+      - /usr/local/etc/xray:/etc/xray:ro
+
+  hysteria-apple:
+    image: ${HYSTERIA_IMAGE}
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp
+    command: ["server", "-c", "/etc/hysteria/config.yaml"]
+    volumes:
+      - ./generated/hysteria/apple_proxy.yaml:/etc/hysteria/config.yaml:ro
+      - ./generated/transport-cover:/var/www/deytt-transport-cover:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+  hysteria-yandex:
+    image: ${HYSTERIA_IMAGE}
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp
+    command: ["server", "-c", "/etc/hysteria/config.yaml"]
+    volumes:
+      - ./generated/hysteria/yandex_proxy.yaml:/etc/hysteria/config.yaml:ro
+      - ./generated/transport-cover:/var/www/deytt-transport-cover:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+  hysteria-google:
+    image: ${HYSTERIA_IMAGE}
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp
+    command: ["server", "-c", "/etc/hysteria/config.yaml"]
+    volumes:
+      - ./generated/hysteria/google_proxy.yaml:/etc/hysteria/config.yaml:ro
+      - ./generated/transport-cover:/var/www/deytt-transport-cover:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
