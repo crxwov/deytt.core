@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="48" viewBox="0 0 140 48" role="img" aria-labelledby="title">
+  <title id="title">протоколы</title>
+  <rect x="3" y="3" width="134" height="42" rx="15" fill="#171717" stroke="#353535"/>
+  <path d="M18 24h12 M24 18l6 6-6 6 M24 18l-6 6 6 6" fill="none" stroke="#A0A0A0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="46" y="29" fill="#E6E6E6" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="500">протоколы</text>
+</svg>

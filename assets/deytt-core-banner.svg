@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">deytt./core</title>
+  <desc id="desc">бэкенд, telegram-бот, веб-кабинет и инфраструктура deytt./vpn</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141414"/>
+      <stop offset="100%" stop-color="#0d0d0d"/>
+    </linearGradient>
+    <linearGradient id="grid-fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#777777" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#777777" stop-opacity="0.22"/>
+    </linearGradient>
+    <clipPath id="card-clip">
+      <rect x="1" y="1" width="1198" height="318" rx="22"/>
+    </clipPath>
+  </defs>
+  <rect x="1" y="1" width="1198" height="318" rx="22" fill="url(#bg)" stroke="#353535" stroke-width="1.5"/>
+  <g clip-path="url(#card-clip)">
+    <!-- Subtle architectural grid on the right -->
+    <g fill="none" stroke="url(#grid-fade)" stroke-width="1">
+      <path d="M740 0v320 M800 0v320 M860 0v320 M920 0v320 M980 0v320 M1040 0v320 M1100 0v320 M1160 0v320"/>
+      <path d="M700 40h500 M700 100h500 M700 160h500 M700 220h500 M700 280h500"/>
+    </g>
+    <!-- Minimal monochrome topology diagram -->
+    <g fill="none" stroke="#454545" stroke-width="1.4" stroke-linecap="round">
+      <path d="M840 160 L960 95 L1085 130"/>
+      <path d="M840 160 L960 225 L1085 190"/>
+      <path d="M960 95 L960 225"/>
+      <path d="M1085 130 L1085 190"/>
+    </g>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#A0A0A0" text-anchor="middle">
+      <rect x="786" y="138" width="108" height="44" rx="11" fill="#191919" stroke="#525252"/>
+      <text x="840" y="164" fill="#F0F0F0" font-weight="600">uebot</text>
+
+      <rect x="902" y="73" width="116" height="44" rx="11" fill="#191919" stroke="#525252"/>
+      <text x="960" y="99" fill="#F0F0F0" font-weight="600">vpn-admin</text>
+
+      <rect x="902" y="203" width="116" height="44" rx="11" fill="#191919" stroke="#414141"/>
+      <text x="960" y="229" fill="#D9D9D9">postgres</text>
+
+      <rect x="1042" y="108" width="88" height="44" rx="11" fill="#191919" stroke="#414141"/>
+      <text x="1086" y="134" fill="#D9D9D9">xray</text>
+
+      <rect x="1042" y="168" width="88" height="44" rx="11" fill="#191919" stroke="#414141"/>
+      <text x="1086" y="194" fill="#D9D9D9">hysteria</text>
+    </g>
+    <!-- Accent dots -->
+    <circle cx="840" cy="160" r="2.5" fill="#F5F5F5" opacity="0.0"/>
+    <circle cx="960" cy="160" r="3" fill="#666666"/>
+  </g>
+  <!-- Left brand copy -->
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="64" y="138" fill="#F5F5F5" font-size="64" font-weight="700" letter-spacing="-2">deytt./core</text>
+    <text x="66" y="182" fill="#A0A0A0" font-size="20" font-weight="400">бэкенд, telegram-бот, веб-кабинет и инфраструктура deytt./vpn</text>
+    <g transform="translate(66,216)" font-size="13" fill="#D9D9D9" text-anchor="middle">
+      <rect x="0" y="0" width="70" height="30" rx="8" fill="#242424" stroke="#353535"/>
+      <text x="35" y="20">uebot</text>
+      <rect x="80" y="0" width="96" height="30" rx="8" fill="#242424" stroke="#353535"/>
+      <text x="128" y="20">vpn-admin</text>
+      <rect x="186" y="0" width="98" height="30" rx="8" fill="#242424" stroke="#353535"/>
+      <text x="235" y="20">public-site</text>
+      <rect x="294" y="0" width="96" height="30" rx="8" fill="#242424" stroke="#353535"/>
+      <text x="342" y="20">edge-node</text>
+    </g>
+  </g>
+</svg>

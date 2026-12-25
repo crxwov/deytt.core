@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="52" viewBox="0 0 220 52" role="img" aria-labelledby="title">
+  <title id="title">сообщить об уязвимости</title>
+  <rect x="2" y="2" width="216" height="48" rx="14" fill="#171717" stroke="#353535"/>
+  <path d="M24 17l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9v-5l7-3z" fill="none" stroke="#A0A0A0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="46" y="31" fill="#E6E6E6" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="500">сообщить об уязвимости</text>
+</svg>

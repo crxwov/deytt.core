@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="106" viewBox="0 0 320 106">
+  <rect x="1" y="1" width="318" height="104" rx="14" fill="#191919" stroke="#414141"/>
+  <defs>
+    <clipPath id="texture-edge"><rect x="2" y="2" width="316" height="102" rx="13"/></clipPath>
+    <linearGradient id="texture-fade"><stop stop-color="#777" stop-opacity=".04"/><stop offset="1" stop-color="#777" stop-opacity=".34"/></linearGradient>
+  </defs>
+  <g clip-path="url(#texture-edge)" fill="none" stroke="url(#texture-fade)">
+    <path d="M261 67h45v25h-45z m15 0v25 m15-25v25 m-30-13h45" opacity=".8"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="20" y="31" fill="#F5F5F5" font-size="17" font-weight="600">vpn-admin</text>
+    <text x="20" y="54" fill="#A8A8A8" font-size="12.5">fastapi-панель, выдача подписок,</text><text x="20" y="73" fill="#A8A8A8" font-size="12.5">api для mini app, ./connect и метрики.</text>
+  </g>
+</svg>

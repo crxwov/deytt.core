@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="106" viewBox="0 0 320 106">
+  <rect x="1" y="1" width="318" height="104" rx="14" fill="#191919" stroke="#414141"/>
+  <defs>
+    <clipPath id="texture-edge"><rect x="2" y="2" width="316" height="102" rx="13"/></clipPath>
+    <linearGradient id="texture-fade"><stop stop-color="#777" stop-opacity=".04"/><stop offset="1" stop-color="#777" stop-opacity=".34"/></linearGradient>
+  </defs>
+  <g clip-path="url(#texture-edge)" fill="none" stroke="url(#texture-fade)">
+    <path d="M261 67h45v25h-45z m15 0v25 m15-25v25 m-30-13h45" opacity=".8"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="20" y="30" fill="#F5F5F5" font-size="17" font-weight="600">стек и конфигурация</text>
+    <rect x="20" y="43" width="66" height="23" rx="6" fill="#292929"/><text x="53.0" y="58" text-anchor="middle" font-size="12" fill="#D9D9D9">python 3</text><rect x="92" y="43" width="58" height="23" rx="6" fill="#292929"/><text x="121.0" y="58" text-anchor="middle" font-size="12" fill="#D9D9D9">fastapi</text><rect x="156" y="43" width="74" height="23" rx="6" fill="#292929"/><text x="193.0" y="58" text-anchor="middle" font-size="12" fill="#D9D9D9">aiogram 3</text><rect x="20" y="72" width="78" height="23" rx="6" fill="#292929"/><text x="59.0" y="87" text-anchor="middle" font-size="12" fill="#D9D9D9">postgresql</text><rect x="104" y="72" width="84" height="23" rx="6" fill="#292929"/><text x="146.0" y="87" text-anchor="middle" font-size="12" fill="#D9D9D9">react + vite</text><rect x="194" y="72" width="88" height="23" rx="6" fill="#292929"/><text x="238.0" y="87" text-anchor="middle" font-size="12" fill="#D9D9D9">.env.example</text>
+  </g>
+</svg>
