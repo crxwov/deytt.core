@@ -7,11 +7,11 @@ from app.direct_domains import DIRECT_BYPASS_DOMAINS
 # Happ compares this Unix timestamp with the previous revision of a named
 # routing profile. Keep it stable between subscription requests and bump it
 # only when routing semantics change.
-HAPP_ROUTING_LAST_UPDATED = "1795442265"
+HAPP_ROUTING_LAST_UPDATED = "1797619000"
 HAPP_PING_HOST = "api.browser.yandex.ru"
 HAPP_PING_URL = f"http://{HAPP_PING_HOST}/generate_204"
-HAPP_GEOIP_URL = "https://deytt.space/geo/geoip.dat"
-HAPP_GEOSITE_URL = "https://deytt.space/geo/geosite.dat"
+HAPP_GEOIP_URL = "https://getmy.deytt.space/geo/geoip-ru.dat"
+HAPP_GEOSITE_URL = "https://getmy.deytt.space/geo/geosite-ru.dat"
 
 
 class RoutingProfileMixin:
@@ -36,7 +36,8 @@ class RoutingProfileMixin:
             "RemoteDNSType": "DoH",
             "RemoteDNSDomain": "https://cloudflare-dns.com/dns-query",
             "RemoteDNSIP": "1.1.1.1",
-            "DomesticDNSType": "DoU",
+            "DomesticDNSType": "DoH",
+            "DomesticDNSDomain": "https://77.88.8.8/dns-query",
             "DomesticDNSIP": "77.88.8.8",
             # Geo rules below must have explicit reachable sources. The public
             # domain serves cached copies so Happ does not depend on GitHub CDN
@@ -53,6 +54,7 @@ class RoutingProfileMixin:
                 # The availability check must exercise the selected tunnel.
                 f"full:{HAPP_PING_HOST}",
                 "full:cp.cloudflare.com",
+                "full:deytt.space",
                 "telegram.org",
                 "t.me",
                 "tgme.org",
@@ -71,11 +73,10 @@ class RoutingProfileMixin:
                 "media.discordapp.net",
                 "voice.discord.gg"
             ],
-            # Keep domestic traffic and the geodata/subscription origin outside
-            # the proxy. The latter prevents a route-download loop during import.
+            # Keep domestic traffic and *.deytt.space node/geodata subdomains
+            # outside the proxy (exact deytt.space goes via ProxySites above).
             "DirectSites": [
                 "geosite:category-ru",
-                "geosite:yandex",
                 "regexp:\\.ru$",
                 "regexp:\\.xn--p1ai$",
                 "domain:deytt.space",
@@ -83,7 +84,7 @@ class RoutingProfileMixin:
             ],
             "BlockSites": [],
             "ProxyIp": [],
-            "DirectIp": ["geoip:ru"],
+            "DirectIp": ["geoip:private", "geoip:ru"],
             "BlockIp": []
         }
 

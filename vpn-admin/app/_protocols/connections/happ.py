@@ -8,8 +8,8 @@ from .vless import AUTO_PICK_TRANSPORTS
 
 
 REGIONAL_VLESS_TRANSPORTS = {"ws", "xhttp", "reality"}
-HAPP_COUNTRY_ORDER = ("de", "fi", "us", "nl", "it", "ru")
-HAPP_REQUIRED_EDGES = frozenset(HAPP_COUNTRY_ORDER) - {"nl", "us"}
+HAPP_COUNTRY_ORDER = ("de", "fi", "us", "ca", "pl", "it", "ru")
+HAPP_REQUIRED_EDGES = frozenset(HAPP_COUNTRY_ORDER) - {"pl", "us", "ca"}
 
 
 class HappMixin:
@@ -179,7 +179,7 @@ class HappMixin:
         for edge in edges:
             short_label = self._short_region_label(str(edge.get("label", "")))
             region_code = short_label.rsplit(" ", 1)[-1]
-            if region_code == "nl" or region_code not in HAPP_COUNTRY_ORDER:
+            if region_code == "pl" or region_code not in HAPP_COUNTRY_ORDER:
                 unsupported_regions.add(region_code or "unknown")
                 continue
             if region_code in supported_edges:
@@ -359,7 +359,7 @@ class HappMixin:
             )
 
         regions = [{
-            "label": self._short_region_label("🇳🇱"),
+            "label": self._short_region_label("🇵🇱"),
             # Hysteria is UDP and cannot use the proxied control-plane host.
             "hysteria_host": settings.hysteria_endpoint_host.strip() or settings.vpn_endpoint_host or server_host,
             "hysteria_front_host": primary_hysteria_front,
@@ -442,7 +442,13 @@ class HappMixin:
                 port=tcp_relay_port if tcp_relay_host else 443,
                 ws_path=self._regional_ws_path(region, "trojan"),
             )
-            hysteria_profile = {**profile, "display_name": "• hysteria (speed)"}
+            hysteria_cascaded = (
+                code_part.lower() != "ru"
+                and bool(str(region.get("hysteria_front_host", "")).strip())
+            )
+            hysteria_icon = "[🛰️]" if hysteria_cascaded else "[⚡]"
+            hysteria_mode = "stable" if hysteria_cascaded else "speed"
+            hysteria_profile = {**profile, "display_name": f"• hysteria ({hysteria_mode})"}
             hysteria_endpoint = (
                 str(region.get("hysteria_front_host", "")).strip()
                 or region["hysteria_host"]
@@ -452,7 +458,7 @@ class HappMixin:
                 name, server_host, hysteria_profile, password_override=sub_token,
                 endpoint_host=hysteria_endpoint,
                 sni_host=hysteria_sni or None,
-                location_label=f"{flag_part}[⚡]  {code_part}",
+                location_label=f"{flag_part}{hysteria_icon}  {code_part}",
                 include_cert_pin=region["include_cert_pin"],
                 include_obfs=region["include_obfs"],
                 port_override=region["hysteria_port_overrides"].get(
@@ -575,4 +581,13 @@ class HappMixin:
                 logger.error("[EDGE NODES] некорректный EDGE_NODES_JSON: %s", exc)
 
         base_nodes = configured_nodes if configured_nodes is not None else runtime_nodes
-        return HappMixin._apply_subscription_route_overrides(base_nodes)
+        nodes = HappMixin._apply_subscription_route_overrides(base_nodes)
+        relays = {"us.deytt.space": (18473, 18474), "ca.deytt.space": (18478, 18479)}
+        for node in nodes:
+            origin = node["hysteria_host"]
+            if origin in relays:
+                hy, tuic = relays[origin]
+                node.update(hysteria_front_host="ru.deytt.space", hysteria_sni_host=origin,
+                            hysteria_port_overrides={settings.happ_hysteria_profile: str(hy)},
+                            tuic_front_host="ru.deytt.space", tuic_front_port=tuic)
+        return nodes

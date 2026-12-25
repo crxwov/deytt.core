@@ -111,19 +111,21 @@ class Settings(BaseSettings):
     # Every entry is a real provisioned AWG 1.5 contour. The page never
     # relabels legacy ports as countries automatically.
     awg15_servers_json: str = (
-        '[{"id":"nl","short_label":"NL","label":"Нидерланды",'
-        '"host":"awg.deytt.space","port":51820}]'
+        '[{"id":"pl","short_label":"PL","label":"Польша",'
+        '"host":"ru.deytt.space","port":51836}]'
     )
     # Every entry is a real provisioned AWG 3.1 contour. The admin page never
     # turns legacy 1.5/2.0 ports into regional labels automatically.
     awg31_servers_json: str = (
-        '[{"id":"nl","short_label":"NL","label":"Нидерланды",'
-        '"host":"awg.deytt.space","port":51823}]'
+        '[{"id":"pl","short_label":"PL","label":"Польша",'
+        '"host":"ru.deytt.space","port":51837}]'
     )
     # JSON map: host or host:port -> user-facing Amnezia server label.
     awg_server_labels_json: str = (
-        '{"awg.deytt.space:51820":"Нидерланды",'
-        '"awg.deytt.space:51823":"Нидерланды"}'
+        '{"ru.deytt.space:51836":"Польша",'
+        '"ru.deytt.space:51837":"Польша",'
+        '"awg.deytt.space:51820":"Польша",'
+        '"awg.deytt.space:51823":"Польша"}'
     )
     hysteria_password: str = ""
     # Public SHA-256 certificate fingerprint. When set, vpn-admin does not need
@@ -150,7 +152,7 @@ class Settings(BaseSettings):
     trojan_chain_ws_path: str = "/api/v2/ru-de-socket-events"
     vless_internal_port: int = 20443
     vless_xhttp_path: str = "/api/v2/stream-events"
-    vless_xhttp_routes: dict[Literal["auto", "nl", "ru", "de", "fi", "it", "us"], VlessXhttpRoute] = Field(
+    vless_xhttp_routes: dict[Literal["auto", "nl", "pl", "ru", "de", "fi", "it", "us"], VlessXhttpRoute] = Field(
         default_factory=dict,
     )
     # Optional WS rollback listener. Happ production profiles stay on XHTTP:
@@ -222,7 +224,6 @@ class Settings(BaseSettings):
     xray_replica_ssh_key: str = ""
     xray_replicas_json: str = ""  # JSON-массив Xray-реплик; заменяет одиночные настройки
 
-    # Comma-separated IPs/CIDRs that must never be permanently banned (e.g. front proxy or owner static IP).
     admin_ban_allowlist: str = ""
     # ── Edge provisioning ───────────────────────────────────────
     edge_registry_path: Path = Path(__file__).parent.parent / "data" / "edge-nodes.json"
@@ -469,6 +470,14 @@ class Settings(BaseSettings):
 # Примечание: для тестирования используйте Settings() напрямую с переопределением переменных окружения
 try:
     settings = Settings()
+    if settings.ru_de_bridge_host == "fl.deytt.space" and settings.ru_de_bridge_port == 28465:
+        settings.ru_de_bridge_host = "127.0.0.1"
+        settings.ru_de_bridge_port = 18465
+        settings.ru_de_bridge_sni = "de.deytt.space"
+    if settings.hysteria_endpoint_host == "nl.deytt.space":
+        settings.hysteria_primary_front_host = "ru.deytt.space"
+        settings.hysteria_primary_sni_host = "deytt.space"
+        settings.hysteria_primary_port_override = "18443"
 except Exception as e:
     # Перевыбрасываем ошибку если валидация не прошла (кроме тестов)
     import sys

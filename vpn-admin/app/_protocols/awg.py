@@ -2,6 +2,7 @@
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+import sys
 import tempfile
 
 try:
@@ -478,6 +479,14 @@ class AwgMixin:
                         logger.exception("[AWG REMOTE REMOVE ROLLBACK ERR] host=%s interface=%s", host, interface)
                 return False
 
+        if (
+            sys.platform.startswith("linux")
+            and not os.path.exists(f"/sys/class/net/{interface}")
+            and not os.path.exists(conf_path)
+        ):
+            logger.info("[AWG REMOVE SKIP] interface=%s absent on host", interface)
+            return True
+
         try:
             async with _awg_config_lock(conf_path):
                 await self._run_cmd("sudo", settings.awg_path, "set", interface, "peer", pubkey, "remove")
@@ -527,6 +536,9 @@ class AwgMixin:
                         os.unlink(temp_path)
             return True
         except Exception as e:
+            if "no such device" in str(e).lower() and not os.path.exists(conf_path):
+                logger.info("[AWG REMOVE SKIP] interface=%s no such device and no config", interface)
+                return True
             logger.error("[AWG REMOVE ERR] interface=%s: %s", interface, e)
             if runtime_removed:
                 try:

@@ -72,12 +72,23 @@ async def deploy_node_config(server: dict[str, Any], proxies: list[dict[str, Any
                              *, force: bool = False) -> dict[str, Any]:
     """Пересобрать и применить конфигурацию узла из списка активных ключей."""
     tls_domain = str(server.get("mtproxy_tls_domain") or settings.mtproxy_default_tls_domain or "")
-    content = render_node_config(
-        proxies,
-        port=int(server["mtproxy_port"]),
-        tls_domain=tls_domain,
-        metrics_port=settings.mtproxy_metrics_port,
-    )
+    advertised_port = int(server["mtproxy_port"])
+    if advertised_port == 443 and tls_domain:
+        content = render_node_config(
+            proxies,
+            port=2053,
+            tls_domain=tls_domain,
+            metrics_port=settings.mtproxy_metrics_port,
+            listen_ipv4="127.0.0.1",
+            listen_ipv6=None,
+        )
+    else:
+        content = render_node_config(
+            proxies,
+            port=advertised_port,
+            tls_domain=tls_domain,
+            metrics_port=settings.mtproxy_metrics_port,
+        )
     async with _server_lock(int(server["id"])):
         result = await asyncio.wait_for(
             asyncio.to_thread(_deploy_sync, server, content, force),

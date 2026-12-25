@@ -1,6 +1,7 @@
 """Route group extracted from the legacy admin router: subscriptions."""
 
 import hmac
+import os
 from copy import deepcopy
 from urllib.parse import quote, urlencode
 
@@ -9,7 +10,8 @@ from app.external_probe import probe_subscription_token
 from app.vpn_diagnostics import mark_vpn_outcome
 from app._protocols.subscriptions.singbox import TUIC_ROUTES, build_tuic_outbound
 from app.tariff_catalog import resolve_effective_device_limit
-from app.personal_anytls import add_personal_anytls
+from app._protocols.subscriptions.singbox import attach_route_hops
+from app.personal_anytls import ANYTLS_NODES, add_personal_anytls
 from app.personal_lte import (
     LTE_MONTHLY_LIMIT_BYTES,
     LTE_TRIAL_LIMIT_BYTES,
@@ -22,6 +24,7 @@ from app.personal_lte import (
 from ._shared.app_devices import authorize_app_device, is_app_device_request
 
 from .shared import *  # noqa: F403
+from ._shared.subscriptions import _has_explicit_vpn_client_signal
 
 
 def _blocked_happ_device_response(fmt: str):
@@ -89,12 +92,26 @@ def _external_probe_tuic_uris() -> list[str]:
             f"{quote(outbound['password'], safe='')}"
         )
         region = ("usa" if region_code == "US" else region_code.lower())
-        country_flag = {"nl": "🇳🇱", "de": "🇩🇪", "fi": "🇫🇮", "it": "🇮🇹", "ru": "🇷🇺", "usa": "🇺🇸"}.get(region, "🌐")
+        country_flag = {"pl": "🇵🇱", "nl": "🇳🇱", "de": "🇩🇪", "fi": "🇫🇮", "it": "🇮🇹", "ru": "🇷🇺", "usa": "🇺🇸"}.get(region, "🌐")
         fragment = quote(f"{country_flag} {region} • tuic", safe="")
         uris.append(
             f"tuic://{userinfo}@{outbound['server']}:{outbound['server_port']}?"
             f"{urlencode(query)}#{fragment}"
         )
+    return uris
+
+
+def _external_probe_anytls_uris() -> list[str]:
+    uris: list[str] = []
+    country_flags = {"pl": "🇵🇱", "nl": "🇳🇱", "de": "🇩🇪", "fi": "🇫🇮", "it": "🇮🇹", "ru": "🇷🇺", "usa": "🇺🇸"}
+    for region_code, host, port, sni, variable in ANYTLS_NODES:
+        password = os.environ.get(variable)
+        if not password:
+            continue
+        region = "usa" if region_code == "US" else region_code.lower()
+        flag = country_flags.get(region, "🌐")
+        fragment = quote(f"{flag} {region} • anytls", safe="")
+        uris.append(f"anytls://{quote(password, safe='')}@{host}:{port}?{urlencode({'sni': sni})}#{fragment}")
     return uris
 
 
@@ -160,17 +177,26 @@ def _amnezia_server_meta(item: dict, index: int, version: str = "31") -> dict:
         port = int(item.get("port"))
     except (TypeError, ValueError):
         port = 0
+    relayed = {51826: "nl", 51827: "nl", 51836: "pl", 51837: "pl", 51832: "fi", 51833: "fi", 51834: "us", 51835: "us"}
     for server in _amnezia_server_catalog(version):
+        if host == "ru.deytt.space" and relayed.get(port) == server["id"]:
+            return {**server, **item}
         if server["host"].lower() == host.lower() and server["port"] == port:
             return {**item, **server}
-        # Сопоставляем старые прямые эндпоинты Италии с записью каталога
+        # Сопоставляем старые прямые эндпоинты Италии и Германии с записью каталога
         if server.get("id") == "it" and (
-            (host.lower() in ("it.deytt.space", os.getenv("LEGACY_IT_IP", "203.0.113.50"), "tr-it.deytt.space")
+            (host.lower() in ("it.deytt.space", os.getenv("LEGACY_IT_IP", ""), "tr-it.deytt.space")
              and port in (51824, 51825, 51828, 51829))
+        ):
+            return {**item, **server}
+        if server.get("id") == "de" and (
+            (host.lower() in ("de.deytt.space", *[x.strip() for x in os.getenv("LEGACY_DE_IPS", "").split(",") if x.strip()]) and port in (51824, 51825))
+            or (host.lower() == "ru.deytt.space" and port in (51830, 51831))
         ):
             return {**item, **server}
     label = _amnezia_server_label(item, index, version)
     short_labels = {
+        "польша": "PL",
         "нидерланды": "NL",
         "германия": "DE",
         "финляндия": "FI",
@@ -239,8 +265,13 @@ def _amnezia_server_label(item: dict, index: int, version: str = "31") -> str:
         if server["host"].lower() == host.lower() and server["port"] == port:
             return server["label"]
         if server.get("id") == "it" and (
-            (host.lower() in ("it.deytt.space", os.getenv("LEGACY_IT_IP", "203.0.113.50"), "tr-it.deytt.space")
+            (host.lower() in ("it.deytt.space", os.getenv("LEGACY_IT_IP", ""), "tr-it.deytt.space")
              and port in (51824, 51825, 51828, 51829))
+        ):
+            return server["label"]
+        if server.get("id") == "de" and (
+            (host.lower() in ("de.deytt.space", *[x.strip() for x in os.getenv("LEGACY_DE_IPS", "").split(",") if x.strip()]) and port in (51824, 51825))
+            or (host.lower() == "ru.deytt.space" and port in (51830, 51831))
         ):
             return server["label"]
     try:
@@ -631,7 +662,7 @@ def register(app):
     @app.get("/sub/token/{token}/add")
     async def add_happ_subscription(token: str, r: Request):
         """Показывает launcher с прямой ссылкой Happ для явного нажатия."""
-        if _is_clash_subscription_client(r):
+        if _is_clash_subscription_client(r) or _has_explicit_vpn_client_signal(r) or r.query_params.get("format"):
             return await subscription_by_token(token, r)
         if not await _token_is_valid_for_happ_launcher(token):
             return StarletteResponse(
@@ -698,6 +729,7 @@ def register(app):
                             media_type="text/plain; charset=utf-8",
                             headers={"Cache-Control": "no-store"},
                         )
+                    uris.extend(_external_probe_anytls_uris())
             if not uris:
                 return StarletteResponse(
                     b"# No URIs generated",
@@ -1112,8 +1144,16 @@ def register(app):
                     user_agent.startswith("deytt-connect/")
                     or client_header.startswith("deytt-connect")
                 )
+                disabled_xray_vers = {
+                    v.strip().lower()
+                    for v in os.environ.get("ANDROID_XRAY_ROUTES_DISABLED_VERSIONS", "").split(",")
+                    if v.strip()
+                }
+                ua_ver = user_agent.removeprefix("deytt-connect/").split("/", 1)[0].split(" ", 1)[0].strip()
                 xray_routes = (
-                    is_connect_client and r.query_params.get("route_engines") == "xray-v1"
+                    is_connect_client
+                    and r.query_params.get("route_engines") == "xray-v1"
+                    and ua_ver not in disabled_xray_vers
                 )
                 singbox_config = await protocols.generate_singbox_subscription(tg_id, d, xray_routes=xray_routes)
                 _inject_trial_de2_singbox(tg_id, singbox_config)
@@ -1126,6 +1166,7 @@ def register(app):
                     )
 
                 add_personal_anytls(tg_id, singbox_config, is_connect=is_connect_client)
+                attach_route_hops(singbox_config)
                 import json as json_module
                 content = json_module.dumps(singbox_config, indent=2, ensure_ascii=False)
                 subscription_headers = {

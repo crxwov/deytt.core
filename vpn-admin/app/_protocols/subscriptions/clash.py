@@ -335,8 +335,10 @@ class ClashSubscriptionMixin:
                 },
             ],
             "rules": [
+                f"DOMAIN,deytt.space,{CLASH_GROUP_MAIN}",
                 *self._clash_direct_rules(),
                 f"MATCH,{CLASH_GROUP_MAIN}",
             ],
         }
         return yaml.safe_dump(config, allow_unicode=True, sort_keys=False, width=4096)
+

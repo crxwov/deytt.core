@@ -23,6 +23,7 @@ NAME_RE = re.compile(r"^[a-z0-9_]{2,64}$")
 HOSTNAME_RE = re.compile(r"^(?!-)[A-Za-z0-9.-]{1,253}(?<!-)$")
 VALID_MODES = ("tls", "secure", "classic")
 CONFIG_HEADER = "# сгенерировано vpn-admin — ручные правки будут затёрты при синхронизации\n"
+_UNSET = object()
 
 # ── секреты и ссылки ────────────────────────────────────────────────────────
 
@@ -80,6 +81,8 @@ def render_node_config(
     port: int,
     tls_domain: str = "",
     metrics_port: int | None = None,
+    listen_ipv4: Any = _UNSET,
+    listen_ipv6: Any = _UNSET,
 ) -> str:
     """Собрать config.py узла из активных ключей.
 
@@ -138,8 +141,17 @@ def render_node_config(
         "tls": tls_enabled,
     }
 
+    if listen_ipv4 is not _UNSET and listen_ipv4 not in ("127.0.0.1", "0.0.0.0"):
+        raise ValueError("некорректный LISTEN_ADDR_IPV4")
+    if listen_ipv6 is not _UNSET and listen_ipv6 not in (None, "::1", "::"):
+        raise ValueError("некорректный LISTEN_ADDR_IPV6")
+
     lines = [CONFIG_HEADER]
     lines.append(f"PORT = {port}")
+    if listen_ipv4 is not _UNSET:
+        lines.append(f"LISTEN_ADDR_IPV4 = {_config_str(listen_ipv4)}")
+    if listen_ipv6 is not _UNSET:
+        lines.append("LISTEN_ADDR_IPV6 = None" if listen_ipv6 is None else f"LISTEN_ADDR_IPV6 = {_config_str(listen_ipv6)}")
     if metrics_port:
         lines.append(f"METRICS_PORT = {int(metrics_port)}")
         # наружный доступ к метрикам не нужен: снимаем по SSH с localhost

@@ -154,6 +154,29 @@ async def issue_awg_plan(db, *, tg_id: int, quota_bytes: int | None = None,
     }
 
 
+def _extract_awg_endpoint(config: str) -> tuple[str, int] | None:
+    """Return ``(host, port)`` from an AmneziaWG client config ``Endpoint`` line."""
+    for raw_line in str(config or "").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith(("#", ";", "[")) or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        if key.strip().lower() != "endpoint":
+            continue
+        endpoint = value.strip()
+        if ":" not in endpoint:
+            return None
+        host, raw_port = endpoint.rsplit(":", 1)
+        host = host.strip().strip("[]")
+        try:
+            port = int(raw_port.strip())
+        except ValueError:
+            return None
+        if host and 1 <= port <= 65535:
+            return host, port
+    return None
+
+
 async def revoke_awg_plan(db, plan_id: int, *, reason: str = "",
                           remove_clients: bool = True) -> dict:
     """Отозвать план: снять пиеров с интерфейса и деактивировать клиентов."""
@@ -168,24 +191,44 @@ async def revoke_awg_plan(db, plan_id: int, *, reason: str = "",
             rows = []
             if remove_clients:
                 rows = await (await d.execute(
-                    "SELECT id, client_pubkey FROM clients "
+                    "SELECT id, client_pubkey, config FROM clients "
                     "WHERE tg_id=? AND is_active=1 "
                     "AND type IN ('wireguard','wireguard31','amnezia_isolated')",
                     (tg_id,),
                 )).fetchall()
 
             failed_clients: list[int] = []
-            for client_id, pubkey in ((int(r[0]), r[1]) for r in rows):
+            for client_id, pubkey, config in ((int(r[0]), r[1], r[2] if len(r) > 2 else "") for r in rows):
                 if pubkey:
-                    removed_from_all = True
-                    for port in AWG_ALL_PORTS:
+                    endpoint = _extract_awg_endpoint(config or "")
+                    remote_match = (
+                        protocols._find_remote_awg_server(endpoint[0], endpoint[1])
+                        if endpoint and hasattr(protocols, "_find_remote_awg_server")
+                        else None
+                    )
+                    if remote_match is not None and endpoint is not None:
                         try:
-                            removed = await protocols.remove_awg_peer(pubkey, port=port)
+                            removed_from_all = bool(
+                                await protocols.remove_awg_peer(
+                                    pubkey, port=endpoint[1], host=endpoint[0]
+                                )
+                            )
                         except Exception as exc:  # noqa: BLE001
-                            removed = False
-                            logger.warning("[AWG-QUOTA] peer remove failed %s@%s: %s",
-                                           pubkey[:8], port, exc)
-                        removed_from_all = bool(removed) and removed_from_all
+                            removed_from_all = False
+                            logger.warning(
+                                "[AWG-QUOTA] remote peer remove failed %s@%s:%s: %s",
+                                pubkey[:8], endpoint[0], endpoint[1], exc,
+                            )
+                    else:
+                        removed_from_all = True
+                        for port in AWG_ALL_PORTS:
+                            try:
+                                removed = await protocols.remove_awg_peer(pubkey, port=port)
+                            except Exception as exc:  # noqa: BLE001
+                                removed = False
+                                logger.warning("[AWG-QUOTA] peer remove failed %s@%s: %s",
+                                               pubkey[:8], port, exc)
+                            removed_from_all = bool(removed) and removed_from_all
                     if not removed_from_all:
                         failed_clients.append(client_id)
 
@@ -195,7 +238,7 @@ async def revoke_awg_plan(db, plan_id: int, *, reason: str = "",
                     + ",".join(str(client_id) for client_id in failed_clients)
                 )
 
-            for client_id, _ in ((int(r[0]), r[1]) for r in rows):
+            for client_id, _pubkey, _cfg in ((int(r[0]), r[1], r[2] if len(r) > 2 else "") for r in rows):
                 await d.execute(
                     "UPDATE clients SET is_active=0 WHERE id=?", (client_id,),
                 )

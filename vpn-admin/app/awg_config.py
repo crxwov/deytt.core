@@ -9,6 +9,12 @@ from collections import OrderedDict
 
 STANDARD_AWG_ENDPOINT_HOST = "awg.deytt.space"
 STANDARD_AWG_PORT = 51820
+AWG_RELAY_PORTS = {
+    ("awg.deytt.space", 51820): 51826, ("awg.deytt.space", 51823): 51827,
+    ("it.deytt.space", 51824): 51828, ("it.deytt.space", 51825): 51829,
+    ("us.deytt.space", 51824): 51834, ("us.deytt.space", 51825): 51835,
+    ("ca.deytt.space", 51824): 51838, ("ca.deytt.space", 51825): 51839,
+}
 STANDARD_AWG_INTERFACE = "awg0"
 STANDARD_AWG_MTU = 1280
 STANDARD_AWG_PARAMS = OrderedDict((

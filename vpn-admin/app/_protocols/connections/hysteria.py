@@ -85,7 +85,7 @@ class HysteriaMixin:
                 if display_name:
                     uri_name = display_name
                 if location_label:
-                    clean_name = re.sub(r"^🇳🇱\s*", "", uri_name)
+                    clean_name = re.sub(r"^(?:🇳🇱|🇵🇱)\s*", "", uri_name)
                     uri_name = f"{location_label} {clean_name}"
 
                 # Добавляем параметры обфускации если есть в конфиге

@@ -13,6 +13,7 @@ from app.config import settings
 from app.database import db
 from app.logging_config import get_logger
 from app.awg_config import (
+    AWG_RELAY_PORTS,
     STANDARD_AWG_PORT,
     awg15_validation_errors,
     awg31_validation_errors,
@@ -21,8 +22,8 @@ from app.awg_config import (
 logger = get_logger("routers")
 
 
-def _amnezia_catalog_ports(version: str) -> set[int]:
-    """Return ports from the explicit catalog for one Amnezia generation."""
+def _amnezia_catalog_endpoints(version: str) -> set[tuple[str, int]]:
+    """Return (host, port) pairs from the explicit catalog for one Amnezia generation."""
     setting_name = "awg31_servers_json" if version == "31" else "awg15_servers_json"
     try:
         raw = json.loads(getattr(settings, setting_name, "[]") or "[]")
@@ -30,17 +31,18 @@ def _amnezia_catalog_ports(version: str) -> set[int]:
         return set()
     if not isinstance(raw, list):
         return set()
-    ports = set()
+    endpoints = set()
     for item in raw:
         if not isinstance(item, dict):
             continue
+        host = str(item.get("host") or "").strip().lower()
         try:
             port = int(item.get("port"))
         except (TypeError, ValueError):
             continue
-        if 1 <= port <= 65535:
-            ports.add(port)
-    return ports
+        if host and 1 <= port <= 65535:
+            endpoints.add((host, port))
+    return endpoints
 
 
 def _subscription_url_for_request(r: Request, token: str, fmt: str = "hysteria") -> str:
@@ -89,24 +91,35 @@ async def _load_amnezia_config(token: str, version: str = "31") -> dict:
     has_config = False
     configs = []
     seen_endpoints = set()
-    catalog_ports = _amnezia_catalog_ports(version)
+    catalog_endpoints = _amnezia_catalog_endpoints(version)
     for row in rows:
         if not row[3]:
             continue
         has_config = True
         try:
             config_text = str(row[3])
-            # Rewrite legacy direct Italy endpoints to cascade endpoints
             legacy_it_ip = os.getenv("LEGACY_IT_IP", "").strip()
+            legacy_de_ips = [x.strip() for x in os.getenv("LEGACY_DE_IPS", "").split(",") if x.strip()]
+            legacy_fi_ips = [x.strip() for x in os.getenv("LEGACY_FI_IPS", "").split(",") if x.strip()]
+            target_port = "51829" if version == "31" else "51828"
+            src_port = "51825" if version == "31" else "51824"
+            # Rewrite legacy direct Italy endpoints to cascade endpoints
             if "it.deytt.space" in config_text or (legacy_it_ip and legacy_it_ip in config_text):
-                if version == "31":
-                    config_text = config_text.replace("it.deytt.space:51825", "tr-it.deytt.space:51829")
-                    if legacy_it_ip:
-                        config_text = config_text.replace(f"{legacy_it_ip}:51825", "tr-it.deytt.space:51829")
-                else:
-                    config_text = config_text.replace("it.deytt.space:51824", "tr-it.deytt.space:51828")
-                    if legacy_it_ip:
-                        config_text = config_text.replace(f"{legacy_it_ip}:51824", "tr-it.deytt.space:51828")
+                config_text = config_text.replace(f"it.deytt.space:{src_port}", f"tr-it.deytt.space:{target_port}")
+                if legacy_it_ip:
+                    config_text = config_text.replace(f"{legacy_it_ip}:{src_port}", f"tr-it.deytt.space:{target_port}")
+            # Keep Germany AWG direct on de.deytt.space (also normalize legacy RU cascade or raw DE IPs)
+            ru_de_port = "51831" if version == "31" else "51830"
+            if f"ru.deytt.space:{ru_de_port}" in config_text or any(ip in config_text for ip in legacy_de_ips):
+                config_text = config_text.replace(f"ru.deytt.space:{ru_de_port}", f"de.deytt.space:{src_port}")
+                for ip in legacy_de_ips:
+                    config_text = config_text.replace(f"{ip}:{src_port}", f"de.deytt.space:{src_port}")
+            # Keep Finland AWG direct on fl.deytt.space (also normalize legacy RU cascade or raw FI IPs)
+            ru_fi_port = "51833" if version == "31" else "51832"
+            if f"ru.deytt.space:{ru_fi_port}" in config_text or any(ip in config_text for ip in legacy_fi_ips):
+                config_text = config_text.replace(f"ru.deytt.space:{ru_fi_port}", f"fl.deytt.space:{src_port}")
+                for ip in legacy_fi_ips:
+                    config_text = config_text.replace(f"{ip}:{src_port}", f"fl.deytt.space:{src_port}")
             if version == "31":
                 errors = awg31_validation_errors(config_text)
                 if errors:
@@ -120,11 +133,11 @@ async def _load_amnezia_config(token: str, version: str = "31") -> dict:
             continue
         host = _amnezia_server_host(config_text)
         port = _amnezia_endpoint_port(config_text)
-        if version == "15" and catalog_ports and port not in catalog_ports:
-            # Legacy 2.0 records remain a read-only compatibility path under
-            # version=2; new 1.5 issuance is limited to its explicit catalog.
-            continue
         endpoint = (host.lower(), port)
+        if version in ("15", "31") and catalog_endpoints and endpoint not in catalog_endpoints:
+            # Legacy 2.0 records remain a read-only compatibility path under
+            # version=2; 1.5 and 3.1 subscriptions expose only their explicit catalog.
+            continue
         if endpoint in seen_endpoints:
             continue
         seen_endpoints.add(endpoint)
@@ -139,6 +152,13 @@ async def _load_amnezia_config(token: str, version: str = "31") -> dict:
         return {"status": "unavailable" if has_config else "missing"}
     # Keep server indexes stable across the bot menu and the web import page.
     configs.sort(key=lambda item: (int(item.get("port") or 0), str(item.get("host") or "").lower()))
+    # Keep ordering and provisioning identities, rewrite only the published endpoints.
+    for item in configs:
+        origin = (item["host"].lower(), item["port"])
+        if origin in AWG_RELAY_PORTS:
+            port = AWG_RELAY_PORTS[origin]
+            item["config"] = item["config"].replace(f"{item['host']}:{item['port']}", f"ru.deytt.space:{port}")
+            item.update(host="ru.deytt.space", port=port)
     first = configs[0]
     return {
         "status": "ready",

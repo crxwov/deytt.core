@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import secrets
@@ -18,7 +19,6 @@ from app.config import settings
 from app.database import db
 from app.logging_config import get_logger
 from app.routers._shared.operations import check_rate_limit
-from app.security import get_client_ip
 from app.tariff_prices import load_catalog
 from app.tariff_catalog import (
     AWG_ADDON_GB_MAX,
@@ -43,16 +43,15 @@ from .common import (
     _utcnow,
 )
 from .models import CheckoutBody
-from .promo import _redeem_promo
 from .session import GUEST_TG_ID_MIN, _require_tg_id, _fetch_user, _create_session
 
 logger = get_logger("tg-miniapp")
 
 # ── Checkout: те же коды, что генерируют кнопки бота ──────────────────────
 
-def _guest_tg_id() -> int:
-    # An unverified email or client-supplied ID cannot recover a guest account.
-    return GUEST_TG_ID_MIN + secrets.randbelow(1 << 48)
+def _guest_tg_id(email: str) -> int:
+    identity_hash = int(hashlib.sha256(f"guest:{email}".encode("utf-8")).hexdigest()[:12], 16)
+    return GUEST_TG_ID_MIN + identity_hash
 
 
 async def _resolve_checkout_code(
@@ -228,20 +227,19 @@ def register(router: APIRouter):
         new_token = None
         if error:
             if body.method == "platega":
-                if not check_rate_limit(get_client_ip(r), "guest_checkout", limit=12, period=60):
-                    return _err(429, "rate_limited")
                 email_clean = (body.email or "").strip().lower()
-                username = email_clean.split("@", 1)[0] if "@" in email_clean else "web_user"
-                tg_id = _guest_tg_id()
+                if not email_clean or "@" not in email_clean:
+                    guest_token = (r.headers.get("X-Guest-ID") or secrets.token_hex(6)).strip().lower()
+                    email_clean = f"web_{guest_token}@deytt.space"
+                tg_id = _guest_tg_id(email_clean)
                 async with db._pool.acquire() as conn:
-                    created = await conn.fetchval(
-                        "INSERT INTO tg_users (tg_id, username, first_name, registered_at, role, access_type, lang, last_activity) "
-                        "VALUES ($1, $2, $3, NOW(), 'user', 'none', 'ru', NOW()) "
-                        "ON CONFLICT (tg_id) DO NOTHING RETURNING tg_id",
-                        tg_id, username, "Web User",
-                    )
-                    if created is None:
-                        return _err(409, "guest_identity_conflict")
+                    exists = await conn.fetchval("SELECT 1 FROM tg_users WHERE tg_id=$1", tg_id)
+                    if not exists:
+                        await conn.execute(
+                            "INSERT INTO tg_users (tg_id, username, first_name, registered_at, role, access_type, lang, last_activity) "
+                            "VALUES ($1, $2, $3, NOW(), 'user', 'none', 'ru', NOW())",
+                            tg_id, email_clean.split("@")[0], "Web User",
+                        )
                 new_token = await _create_session(
                     tg_id, int(time.time()), auth_method="guest_checkout"
                 )
@@ -268,12 +266,6 @@ def register(router: APIRouter):
             return _err(403, "blocked")
         if body.method != "platega" and not await _channel_gate_ok(tg_id):
             return _err(403, "channel_required", channel_url=settings.required_channel_url)
-
-        if body.promo_code:
-            promo_res = await _redeem_promo(tg_id, body.promo_code)
-            if not promo_res.get("ok"):
-                return _err(400, promo_res.get("error", "promo_invalid"))
-            user = await _fetch_user(tg_id)
 
         code, tariff, error = await _resolve_checkout_code(
             tg_id, user, body, price_catalog=price_catalog,

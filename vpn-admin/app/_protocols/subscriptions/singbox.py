@@ -1,29 +1,120 @@
 """Sing-box подписка: полный конфиг (inbounds/outbounds/dns/route) для Happ/Hiddify."""
 
 import base64
+import os
 import binascii
 import ipaddress
+from app.awg_config import AWG_RELAY_PORTS
 
 from app.protocols_shared import *  # noqa: F401,F403
 
 from app.direct_domains import DIRECT_BYPASS_DOMAINS
 
+SINGBOX_GEOSITE_URL = "https://getmy.deytt.space/geo/geosite-ru.srs"
+SINGBOX_GEOIP_URL = "https://getmy.deytt.space/geo/geoip-ru.srs"
+
+_SPB_RELAY_HOSTS = frozenset({
+    "ru.deytt.space",
+    "tr-ru.deytt.space",
+    "tr-pl.deytt.space",
+    "tr-de.deytt.space",
+    "tr-fi.deytt.space",
+    "tr-it.deytt.space",
+    "tr-us.deytt.space",
+    "tr-ca.deytt.space",
+    "tr-nl.deytt.space",
+    "de-ingress.deytt.space",
+    "fi-ingress.deytt.space",
+    "multi.deytt.space",
+})
+
+
+def _infer_route_hops(tag: str, entry: dict) -> list[str]:
+    if not isinstance(tag, str) or not tag.startswith("route:") or not isinstance(entry, dict):
+        return []
+    parts = tag.split(":")
+    if len(parts) < 2:
+        return []
+    dest = parts[1].strip().lower()
+    if not dest:
+        return []
+    host = str(entry.get("server") or entry.get("address") or entry.get("host") or "").strip().lower()
+    if not host:
+        return []
+    tls_obj = entry.get("tls")
+    sni = str(
+        (tls_obj.get("server_name") if isinstance(tls_obj, dict) else None)
+        or entry.get("sni")
+        or ""
+    ).strip().lower()
+    proto = str(entry.get("type") or entry.get("protocol") or "").strip().lower()
+
+    if host in _SPB_RELAY_HOSTS:
+        if dest in ("us", "ca") and (sni in ("tr-us.deytt.space", "tr-ca.deytt.space") or proto == "anytls"):
+            return ["spb", "de"]
+        if dest != "ru":
+            return ["spb"]
+        return []
+    if host == "fl.deytt.space" and dest != "fi":
+        return ["fi"]
+    if host in ("de.deytt.space", "auto.deytt.space") and dest != "de":
+        return ["de"]
+    if host == "front.deytt.space":
+        return ["moscow"]
+    return []
+
+
+def attach_route_hops(singbox_config: dict) -> dict:
+    """Populate `deytt.route_hops` from outbound/endpoint/xray_routes relay hosts."""
+    if not isinstance(singbox_config, dict):
+        return singbox_config
+    hops: dict[str, list[str]] = {}
+
+    def _record(tag, entry) -> None:
+        if not isinstance(tag, str) or not isinstance(entry, dict):
+            return
+        inferred = _infer_route_hops(tag, entry)
+        if inferred:
+            hops[tag] = inferred
+
+    for item in singbox_config.get("outbounds") or ():
+        if isinstance(item, dict):
+            _record(item.get("tag"), item)
+    for item in singbox_config.get("endpoints") or ():
+        if isinstance(item, dict):
+            _record(item.get("tag"), item)
+    deytt_ext = singbox_config.get("deytt")
+    if isinstance(deytt_ext, dict):
+        xray_routes = deytt_ext.get("xray_routes")
+        if isinstance(xray_routes, dict) and isinstance(xray_routes.get("routes"), dict):
+            for tag, entry in xray_routes["routes"].items():
+                _record(tag, entry)
+
+    if hops:
+        if not isinstance(deytt_ext, dict):
+            deytt_ext = {}
+            singbox_config["deytt"] = deytt_ext
+        deytt_ext["route_hops"] = hops
+    return singbox_config
+
 TUIC_ROUTES = (
-    ("NL", "tr-nl.deytt.space", 18444),
-    ("DE", "203.0.113.10", 8444),
+    ("PL", "de.deytt.space", 18476),
+    ("DE", "de.deytt.space", 8444),
     ("FI", "fl.deytt.space", 8444),
     ("IT", "tr-it.deytt.space", 18464),
     ("RU", "ru.deytt.space", 8444),
-    ("US", "us.deytt.space", 8444),
+    # disabled 2026-12-22 (US outage): ("US", "us.deytt.space", 8444),
+    ("CA", "ca.deytt.space", 8444),
 )
 
 TUIC_SNIS = {
-    "NL": "tr-nl.deytt.space",
+    "PL": "pl.deytt.space",
     "DE": "de.deytt.space",
     "FI": "fl.deytt.space",
     "IT": "it.deytt.space",
     "RU": "ru.deytt.space",
     "US": "us.deytt.space",
+    "CA": "ca.deytt.space",
 }
 
 
@@ -68,7 +159,7 @@ def build_tuic_outbound(
             "alpn": ["h3"],
         },
     }
-    if region_code == "NL":
+    if region_code in ("NL", "PL"):
         outbound["initial_packet_size"] = 1400
         outbound["disable_path_mtu_discovery"] = True
     return outbound
@@ -191,6 +282,9 @@ class SingboxSubscriptionMixin:
             host, port_text = endpoint, "51820"
         host = host.strip("[]")
         port = int(port_text)
+        relay = AWG_RELAY_PORTS.get((host.lower(), port))
+        if relay:
+            host, port = "ru.deytt.space", relay
         if not host or any(char.isspace() for char in host) or not 1 <= port <= 65535:
             raise ValueError("Invalid AWG endpoint")
         return {
@@ -281,7 +375,7 @@ class SingboxSubscriptionMixin:
                 if "-----BEGIN CERTIFICATE-----" not in primary_certificate:
                     raise ValueError("Primary Hysteria certificate is not valid PEM")
             regions = [{
-                "label": self._short_region_label("🇳🇱"),
+                "label": self._short_region_label("🇵🇱"),
                 "hysteria_host": settings.hysteria_endpoint_host.strip() or srv_domain,
                 "hysteria_front_host": settings.hysteria_primary_front_host.strip(),
                 "hysteria_sni_host": settings.hysteria_primary_sni_host.strip(),
@@ -312,16 +406,17 @@ class SingboxSubscriptionMixin:
                 regional_port = tcp_relay_port if tcp_relay_host else 443
                 vless_tag = self._protocol_tag(region_code, "vless")
                 if vless_transport == "reality":
-                    # TCP уходит на домен узла, TLS SNI — общий self-SNI флота:
-                    # reality serverNames у всех узлов содержат его, а Trojan
-                    # живёт на отдельных tr-* доменах и не задевается.
-                    outbounds.append(self._build_vless_reality_outbound(
-                        vless_tag, vless_server,
-                        settings.auto_pick_reality_sni.strip(), client_uuid,
-                        port=(
-                            settings.vless_primary_reality_port if region_code == "NL"
-                            else regional_port if tcp_relay_host else 443
-                        ),
+                    # shortcut: sing-box 1.13.4 fails reality verification against Xray 26.11.9,
+                    # so emit working VLESS+WS for sing-box clients while xray_routes keeps XHTTP.
+                    ws_sni = (
+                        tcp_relay_host if tcp_relay_host.endswith("-ingress.deytt.space")
+                        else str(region["vless_host"]) if tcp_relay_host
+                        else vless_server
+                    )
+                    outbounds.append(self._build_vless_ws_outbound(
+                        vless_tag, vless_server, ws_sni, client_uuid,
+                        server_port=regional_port,
+                        ws_path=self._regional_ws_path({**region, "vless_transport": "ws"}, "vless"),
                     ))
                     members.append(vless_tag)
                 elif vless_transport == "ws" or (vless_transport == "xhttp" and tcp_relay_host):
@@ -377,7 +472,7 @@ class SingboxSubscriptionMixin:
                 explicit_hysteria_sni = str(region.get("hysteria_sni_host") or "")
                 if explicit_hysteria_sni:
                     hysteria_sni = explicit_hysteria_sni
-                elif region_code == "NL":
+                elif region_code == "PL":
                     hysteria_sni = str(
                         hysteria_config.get("sni") or region["hysteria_host"]
                     )
@@ -404,7 +499,7 @@ class SingboxSubscriptionMixin:
                 raise ValueError("TUIC credentials are incomplete")
             if tuic_uuid and tuic_password:
                 for region_code, _server, _server_port in TUIC_ROUTES:
-                    if region_code != "NL" and region_code not in route_members:
+                    if region_code != "PL" and region_code not in route_members:
                         continue
                     tag = f"route:{region_code}:TUIC"
                     outbounds.append(build_tuic_outbound(
@@ -432,7 +527,7 @@ class SingboxSubscriptionMixin:
             # Prioritize Germany (DE) first, then FI, IT, and NL.
             auto_pick_tag = "🇪🇺 автоподбор"
             auto_pick_outbounds = []
-            for region in ("DE", "FI", "IT", "NL"):
+            for region in ("DE", "FI", "IT", "PL"):
                 if region in route_members:
                     auto_pick_outbounds.extend(route_members[region])
             if auto_pick_outbounds:
@@ -540,27 +635,17 @@ class SingboxSubscriptionMixin:
                 "dns": {
                     "servers": [
                         {
-                            "type": "https",
+                            "type": "udp",
                             "tag": "remote-dns",
                             "server": "1.1.1.1",
-                            "server_port": 443,
-                            "path": "/dns-query",
-                            "tls": {
-                                "enabled": True,
-                                "server_name": "cloudflare-dns.com"
-                            },
+                            "server_port": 53,
                             "detour": default_proxy
                         },
                         {
-                            "type": "https",
+                            "type": "udp",
                             "tag": "google-dns",
                             "server": "8.8.8.8",
-                            "server_port": 443,
-                            "path": "/dns-query",
-                            "tls": {
-                                "enabled": True,
-                                "server_name": "dns.google"
-                            },
+                            "server_port": 53,
                             "detour": default_proxy
                         },
                         {
@@ -582,12 +667,35 @@ class SingboxSubscriptionMixin:
                             "domain_keyword": ["telegram", "t.me", "tgme"],
                             "action": "route",
                             "server": "remote-dns"
+                        },
+                        {
+                            "rule_set": ["geosite-ru"],
+                            "action": "route",
+                            "server": "local-dns"
                         }
                     ],
                     "final": "remote-dns",
                     "strategy": "prefer_ipv4"
                 },
                 "route": {
+                    "rule_set": [
+                        {
+                            "tag": "geosite-ru",
+                            "type": "remote",
+                            "format": "binary",
+                            "url": SINGBOX_GEOSITE_URL,
+                            "download_detour": "direct",
+                            "update_interval": "7d",
+                        },
+                        {
+                            "tag": "geoip-ru",
+                            "type": "remote",
+                            "format": "binary",
+                            "url": SINGBOX_GEOIP_URL,
+                            "download_detour": "direct",
+                            "update_interval": "7d",
+                        },
+                    ],
                     "rules": [
                         # sing-box 1.11+ moved inbound sniffing into route actions.
                         {"action": "sniff"},
@@ -599,11 +707,21 @@ class SingboxSubscriptionMixin:
                             "ip_is_private": True,
                             "outbound": "direct"
                         },
+                        *([
+                            {
+                                "domain": ["deytt.space"],
+                                "outbound": default_proxy
+                            }
+                        ] if default_proxy != "direct" else []),
                         # Раздельное туннелирование: RU-перечень владельца аккаунта
                         # идёт мимо VPN и не тратит квоту. domain_suffix в sing-box
                         # совпадает по границе метки: mail.ru покрывает *.mail.ru.
                         {
                             "domain_suffix": list(DIRECT_BYPASS_DOMAINS),
+                            "outbound": "direct"
+                        },
+                        {
+                            "rule_set": ["geosite-ru", "geoip-ru"],
                             "outbound": "direct"
                         },
                         # Zapret route: YouTube/Discord → zapret сервер (если настроен)
@@ -646,6 +764,17 @@ class SingboxSubscriptionMixin:
                     },
                 }
 
+            policy_raw = os.environ.get("CLIENT_POLICY_JSON", "").strip()
+            if policy_raw:
+                try:
+                    policy_obj = json.loads(policy_raw)
+                    if isinstance(policy_obj, dict):
+                        deytt_ext = singbox_config.setdefault("deytt", {})
+                        if isinstance(deytt_ext, dict):
+                            deytt_ext["client_policy"] = policy_obj
+                except ValueError as exc:
+                    logger.warning("[CLIENT POLICY] invalid CLIENT_POLICY_JSON: %s", exc)
+            attach_route_hops(singbox_config)
             return singbox_config
 
         except Exception as e:
