@@ -8,6 +8,7 @@ import PageHero from '../components/PageHero';
 import RoutingSimulator from '../components/RoutingSimulator';
 import PacketInspector from '../components/PacketInspector';
 import { EDGE_NODES, CANONICAL_TARIFFS } from '../data/siteData';
+import { computePlanTotal, isRenewalPricingActive } from '../lib/tariffs';
 
 export default function HomePage({
   heroPlatform,
@@ -19,16 +20,16 @@ export default function HomePage({
   onOpenCheckout,
   plans = CANONICAL_TARIFFS,
 }) {
-  const [billingPeriod, setBillingPeriod] = useState('month'); // 'month' | 'quarter' | 'year'
+  const [billingPeriod, setBillingPeriod] = useState('month'); // 'month' | 'quarter' | 'half_year' | 'year'
+  const renewalActive = isRenewalPricingActive();
 
   const getPlanPrice = (plan, period) => {
-    const months = period === 'year' ? 12 : period === 'quarter' ? 3 : 1;
-    const total = plan.priceRubMonth * months;
-    const stars = plan.priceStarsMonth * months;
+    const months = period === 'year' ? 12 : period === 'half_year' ? 6 : period === 'quarter' ? 3 : 1;
+    const totals = computePlanTotal({ devices: plan.devices, months, firstMonthEligible: true });
     return {
       perMonth: plan.priceRubMonth,
-      total,
-      label: `${total} ₽ за ${months} мес. · ${stars} ⋆`,
+      total: totals.rubles,
+      label: `${totals.rubles} ₽ за ${months} мес. · ${totals.stars} ⋆`,
     };
   };
 
@@ -108,7 +109,7 @@ export default function HomePage({
               {[
                 { id: 'month', label: '1 месяц' },
                 { id: 'quarter', label: '3 месяца' },
-                { id: 'year', label: '1 год' },
+                renewalActive ? { id: 'year', label: '1 год' } : { id: 'half_year', label: '6 месяцев' },
               ].map((period) => (
                 <button
                   key={period.id}
@@ -153,6 +154,8 @@ export default function HomePage({
                       <div className="hidden sm:block text-xs font-mono text-[#8b94a3]">
                         {billingPeriod === 'year'
                           ? 'годовая подписка'
+                          : billingPeriod === 'half_year'
+                          ? '6 месяцев'
                           : billingPeriod === 'quarter'
                           ? '3 месяца'
                           : 'ежемесячно'}

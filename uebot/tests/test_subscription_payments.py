@@ -136,12 +136,13 @@ def test_every_preset_and_custom_tariff_has_exact_positive_payment_amounts():
 
     for devices in range(1, CUSTOM_MAX_DEVICES + 1):
         monthly = CUSTOM_TARIFFS_BY_DEVICES[devices]
-        for months in range(1, 37):
+        for months in range(1, 7):
             tariff = subscription._tariff(f"custom_{devices}_{months}")
             assert tariff["devices"] == devices
             assert tariff["months"] == months
             assert tariff["rubles"] == monthly["rubles"] * months
             assert tariff["stars"] == monthly["stars"] * months
+    assert subscription._tariff("custom_1_7") is None
 
 
 def test_every_supported_addon_price_is_positive_and_preserves_entitlement():
@@ -158,18 +159,19 @@ def test_every_supported_addon_price_is_positive_and_preserves_entitlement():
                 assert tariff["rubles"] > 0 and tariff["stars"] > 0
 
     for devices in range(1, CUSTOM_MAX_DEVICES + 1):
-        for months in range(1, 37):
+        for months in range(1, 7):
             tariff = subscription._tariff(f"custom_add_time_{devices}_{months}")
             assert tariff["kind"] == "time"
             assert tariff["device_limit"] == devices
             assert tariff["months"] == months
             assert tariff["preserve_expiry"] is False
+    assert subscription._tariff("custom_add_time_1_7") is None
 
 
 @pytest.mark.parametrize(
     ("code", "limit"),
     [("start", 1), ("plus", 3), ("pro", 5), ("family", 10),
-     ("max", 20), ("ultra", 30), ("custom_7_12", 7)],
+     ("max", 20), ("ultra", 30), ("custom_7_6", 7)],
 )
 @pytest.mark.asyncio
 async def test_every_purchase_passes_the_device_limit_to_atomic_activation(code, limit):
@@ -266,8 +268,9 @@ def test_device_addon_and_upgrade_enforces_acquiring_minimum_rubles():
 
 
 def test_tariff_parses_upgrade_codes_as_upgrade_tariff():
-    assert subscription._tariff("custom_upgrade_1_3_20_12") == \
-        subscription._upgrade_tariff(1, 2, 20, 12)
+    assert subscription._tariff("custom_upgrade_1_3_20_6") == \
+        subscription._upgrade_tariff(1, 2, 20, 6)
+    assert subscription._tariff("custom_upgrade_1_3_20_7") is None
     assert subscription._tariff("custom_upgrade_3_3_20_1") == \
         subscription._upgrade_tariff(3, 0, 20, 1)
     assert subscription._tariff("custom_upgrade_3_3_20_0") is None
@@ -448,7 +451,7 @@ async def test_precheckout_rejects_changed_amount_for_every_tariff(monkeypatch):
     codes = list(TARIFFS) + [
         f"custom_{devices}_{months}"
         for devices in range(1, CUSTOM_MAX_DEVICES + 1)
-        for months in range(1, 37)
+        for months in range(1, 7)
     ]
     for code in codes:
         tariff = subscription._tariff(code)
@@ -693,7 +696,7 @@ class FakeRequest:
 
 @pytest.mark.parametrize("customer_fee", [Decimal("0"), Decimal("3.92")])
 @pytest.mark.parametrize("rounded", [False, True])
-@pytest.mark.parametrize("code", ["start", "plus", "pro", "family", "max", "ultra", "custom_4_6", "custom_1_1", "custom_29_36"])
+@pytest.mark.parametrize("code", ["start", "plus", "pro", "family", "max", "ultra", "custom_4_6", "custom_1_1", "custom_29_6"])
 @pytest.mark.asyncio
 async def test_confirmed_external_payment_uses_exact_catalog_contract(monkeypatch, code, customer_fee, rounded):
     import config
@@ -1273,12 +1276,12 @@ async def test_upgrade_flow_adjusts_steps_and_confirm_generates_validated_paymen
     assert send.await_args.kwargs["reply_markup"].inline_keyboard[0][1].text == "📱 +1 устр."
     assert "<b>доплата:" in text
 
-    for _ in range(12):
+    for _ in range(6):
         callback.data = "custom_upgrade_months_adjust_1"
         await subscription.adjust_custom_upgrade_months(callback, state)
-    assert int(state.data["upgrade_months"]) == 12
+    assert int(state.data["upgrade_months"]) == 6
     text = send.await_args.args[2]
-    assert "продление: <b>+12 мес.</b>" in text
+    assert "продление: <b>+6 мес.</b>" in text
     assert "срок не меняется" not in text
 
     callback.data = "custom_upgrade_confirm"
@@ -1286,7 +1289,7 @@ async def test_upgrade_flow_adjusts_steps_and_confirm_generates_validated_paymen
     markup = send.await_args.kwargs["reply_markup"]
     values = callback_values(markup)
     assert [c for c in values if c.startswith("pay_")] == [
-        "pay_stars_custom_upgrade_3_4_20_12", "pay_cards_custom_upgrade_3_4_20_12",
+        "pay_stars_custom_upgrade_3_4_20_6", "pay_cards_custom_upgrade_3_4_20_6",
     ]
 
 
@@ -1407,18 +1410,18 @@ async def test_upgrade_selectors_clamp_and_generate_server_validated_codes(monke
         "pay_stars_custom_upgrade_29_30_30_0"
     )
 
-    # Только месяцы: 36 — потолок срока, устройства не меняются.
+    # Только месяцы: 6 — потолок срока, устройства не меняются.
     state = FakeState({
-        "upgrade_current": 5, "upgrade_extra": 0, "upgrade_months": 35,
+        "upgrade_current": 5, "upgrade_extra": 0, "upgrade_months": 5,
         "upgrade_days": 20, "upgrade_expires_label": "01.11.2030",
     })
     callback.data = "custom_upgrade_months_adjust_1"
     await subscription.adjust_custom_upgrade_months(callback, state)
-    assert int(state.data["upgrade_months"]) == 36
+    assert int(state.data["upgrade_months"]) == 6
     callback.data = "custom_upgrade_confirm"
     await subscription.confirm_custom_upgrade(callback, state)
     assert callback_values(send.await_args.kwargs["reply_markup"])[0] == (
-        "pay_stars_custom_upgrade_5_5_20_36"
+        "pay_stars_custom_upgrade_5_5_20_6"
     )
 
 

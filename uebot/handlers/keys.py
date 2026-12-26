@@ -102,7 +102,7 @@ async def _require_active_subscription(callback: CallbackQuery, lang: str) -> bo
     from handlers._subscription.pricing import active_promo_discount_percent, current_tariffs
 
     discount_percent = await active_promo_discount_percent(callback.from_user.id)
-    tariffs = await current_tariffs()
+    tariffs = await current_tariffs(callback.from_user.id)
     await MessageManager.send_or_edit(
         callback.bot,
         callback.message.chat.id,

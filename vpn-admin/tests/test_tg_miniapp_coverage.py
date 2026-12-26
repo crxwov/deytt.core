@@ -40,13 +40,13 @@ def bot_pricing(monkeypatch):
     "start", "plus-awg10x1", "pro-px200x1", "family", "max",
     "ultra-awg200x1-px200x1",
     "custom_1_1-awg10x1-px10x1", "custom_3_6-awg70x6-px20x6",
-    "custom_10_36-awg200x36-px200x36", "custom_15_6", "custom_20_12",
-    "custom_30_36", "custom_0_1-px10x1",
-    "custom_0_36-px200x36", "proxy_only-px50x3",
+    "custom_10_6-awg200x6-px200x6", "custom_15_6", "custom_20_6",
+    "custom_30_6", "custom_0_1-px10x1",
+    "custom_0_6-px200x6", "proxy_only-px50x3",
     "custom_add_devices_1_2_1", "custom_add_devices_2_5_45",
-    "custom_add_devices_10_30_45", "custom_add_time_4_12", "custom_add_time_30_12",
+    "custom_add_devices_10_30_45", "custom_add_time_4_6", "custom_add_time_30_6",
     "custom_upgrade_3_5_45_2", "custom_upgrade_3_3_45_2",
-    "custom_upgrade_3_5_45_0", "custom_upgrade_9_10_1095_36",
+    "custom_upgrade_3_5_45_0", "custom_upgrade_9_10_1095_6",
     "custom_upgrade_10_30_45_1", "custom_upgrade_20_30_45_6",
 ])
 def test_purchases_match_authoritative_bot(code, bot_pricing):
@@ -58,8 +58,8 @@ def test_purchases_match_authoritative_bot(code, bot_pricing):
 
 @pytest.mark.parametrize("code", [
     "custom_0_1", "custom_0_1-awg10x1-px10x1", "custom_0_2-px10x1",
-    "custom_31_1-awg10x1", "custom_1_0", "start-px15x1", "start-awg210x1",
-    "start-awg10x0", "start-px10x37", "start-px10x1-awg10x1",
+    "custom_31_1-awg10x1", "custom_1_0", "custom_1_7", "start-px15x1", "start-awg210x1",
+    "start-awg10x0", "start-px10x7", "start-px10x37", "start-px10x1-awg10x1",
     "custom_add_time_3_1-px10x1", "custom_add_devices_3_4_30-awg10x1",
     "custom_upgrade_3_5_30_2-px10x1", "custom_upgrade_3_3_30_0",
     "custom_upgrade_3_2_30_2", "custom_upgrade_3_5_0_2",
@@ -72,8 +72,8 @@ def test_invalid_purchase_combinations_fail_closed(code, bot_pricing):
 def test_custom_code_generator_matches_bot_and_does_not_mutate_catalog(bot_pricing):
     before = {code: dict(tariff) for code, tariff in miniapp_pricing.TARIFFS.items()}
     for devices, months, proxy_gb, awg_extra_gb in (
-        (0, 3, 50, 0), (1, 1, 0, 0), (3, 6, 50, 20), (10, 36, 200, 200),
-        (20, 36, 0, 0), (30, 36, 200, 200),
+        (0, 3, 50, 0), (1, 1, 0, 0), (3, 6, 50, 20), (10, 6, 200, 200),
+        (20, 6, 0, 0), (30, 6, 200, 200),
         (0, 1, 0, 0), (1, 1, 15, 0), (1, 1, 0, 210), (11, 1, 10, 0),
     ):
         actual = miniapp_pricing.custom_purchase_code(devices, months, proxy_gb, awg_extra_gb)

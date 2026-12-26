@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import unittest
 
 from tariff_catalog import (
@@ -6,8 +7,12 @@ from tariff_catalog import (
     PRESET_BY_DEVICES,
     PRESET_ORDER,
     PRESET_TARIFFS,
+    RENEWAL_CUSTOM_DEVICE_PRICES,
+    RENEWAL_PRESET_TARIFFS,
     calculate_custom_tariff,
+    current_max_months,
     get_preset_tariff,
+    is_renewal_pricing_active,
     list_preset_tariffs,
     resolve_subscription_device_limit,
     resolve_subscription_tariff_name,
@@ -179,7 +184,7 @@ class CustomTariffTests(unittest.TestCase):
         self.assertEqual(tariff.price_stars, 951)
 
     def test_term_discounts(self):
-        cases = {1: 0, 3: 0, 6: 0, 12: 0, 36: 0}
+        cases = {1: 0, 3: 0, 6: 0}
 
         for months, discount in cases.items():
             with self.subTest(months=months):
@@ -214,7 +219,7 @@ class CustomTariffTests(unittest.TestCase):
                 self.assertIsNone(tariff.traffic_gb)
 
     def test_invalid_months(self):
-        for months in (0, 37, -1):
+        for months in (0, 7, 12, 37, -1):
             with self.subTest(months=months):
                 with self.assertRaises(ValueError):
                     calculate_custom_tariff(
@@ -238,6 +243,40 @@ class CustomTariffTests(unittest.TestCase):
         self.assertEqual(snapshot["discount_percent"], 0)
         self.assertEqual(snapshot["total_price_rub"], 864)
         self.assertEqual(snapshot["price_stars"], 1176)
+
+    def test_scheduled_jan1_cutover_and_renewal_prices(self):
+        msk = timezone(timedelta(hours=3))
+        before = datetime(2026, 12, 31, 23, 59, 59, tzinfo=msk)
+        after = datetime(2027, 1, 1, 0, 0, 0, tzinfo=msk)
+
+        self.assertFalse(is_renewal_pricing_active(before))
+        self.assertEqual(current_max_months(before), 6)
+        self.assertTrue(is_renewal_pricing_active(after))
+        self.assertEqual(current_max_months(after), 36)
+
+        self.assertEqual(
+            [RENEWAL_PRESET_TARIFFS[code].price_rub for code in PRESET_ORDER],
+            [89, 149, 229, 369, 599, 799],
+        )
+
+        # Before Jan 1: 7 months rejected, old price for all months
+        with self.assertRaises(ValueError):
+            calculate_custom_tariff(devices=1, traffic_gb=None, months=7, now=before)
+        pre = calculate_custom_tariff(devices=1, traffic_gb=None, months=3, now=before, first_month_eligible=True)
+        self.assertEqual(pre.total_price_rub, 59 * 3)
+
+        # On/after Jan 1: 12 and 36 months allowed
+        new_1m = calculate_custom_tariff(devices=1, traffic_gb=None, months=1, now=after, first_month_eligible=True)
+        self.assertEqual(new_1m.total_price_rub, 59)
+        new_3m = calculate_custom_tariff(devices=1, traffic_gb=None, months=3, now=after, first_month_eligible=True)
+        self.assertEqual(new_3m.total_price_rub, 59 + 89 * 2)
+        renew_1m = calculate_custom_tariff(devices=1, traffic_gb=None, months=1, now=after, first_month_eligible=False)
+        self.assertEqual(renew_1m.total_price_rub, 89)
+        renew_12m = calculate_custom_tariff(devices=1, traffic_gb=None, months=12, now=after, first_month_eligible=False)
+        self.assertEqual(renew_12m.total_price_rub, 89 * 12)
+        renew_36m = calculate_custom_tariff(devices=30, traffic_gb=None, months=36, now=after, first_month_eligible=False)
+        self.assertEqual(renew_36m.total_price_rub, 799 * 36)
+        self.assertEqual(RENEWAL_CUSTOM_DEVICE_PRICES[30]["rubles"], 799)
 
 
 if __name__ == "__main__":

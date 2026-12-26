@@ -8,6 +8,7 @@ import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@
 import { Separator } from '@/components/ui/separator';
 import PageHero from '../components/PageHero';
 import { CANONICAL_TARIFFS } from '../data/siteData';
+import { computePlanTotal, isRenewalPricingActive } from '../lib/tariffs';
 
 const PAYMENT_RAILS = [
   { name: 'сбп по qr-коду', badge: 'через platega', desc: 'оплата по qr-коду в приложении вашего банка', icon: QrCode },
@@ -17,6 +18,7 @@ const PAYMENT_RAILS = [
 
 export default function TariffsPage({ onOpenCheckout, onNavigate, plans = CANONICAL_TARIFFS }) {
   const [billingPeriod, setBillingPeriod] = useState('month');
+  const renewalActive = isRenewalPricingActive();
 
   return (
     <div>
@@ -39,7 +41,11 @@ export default function TariffsPage({ onOpenCheckout, onNavigate, plans = CANONI
               <TabsList className="mobile-tabs">
                 <TabsTrigger value="month">1 месяц</TabsTrigger>
                 <TabsTrigger value="quarter">3 месяца</TabsTrigger>
-                <TabsTrigger value="year">1 год</TabsTrigger>
+                {renewalActive ? (
+                  <TabsTrigger value="year">1 год</TabsTrigger>
+                ) : (
+                  <TabsTrigger value="half_year">6 месяцев</TabsTrigger>
+                )}
               </TabsList>
             </Tabs>
           </div>
@@ -47,9 +53,10 @@ export default function TariffsPage({ onOpenCheckout, onNavigate, plans = CANONI
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {plans.map((plan) => {
               const displayPrice = plan.priceRubMonth;
-              const months = billingPeriod === 'year' ? 12 : billingPeriod === 'quarter' ? 3 : 1;
-              const totalPrice = displayPrice * months;
-              const totalStars = plan.priceStarsMonth * months;
+              const months = billingPeriod === 'year' ? 12 : billingPeriod === 'half_year' ? 6 : billingPeriod === 'quarter' ? 3 : 1;
+              const totals = computePlanTotal({ devices: plan.devices, months, firstMonthEligible: true });
+              const totalPrice = totals.rubles;
+              const totalStars = totals.stars;
 
               return (
                 <Card

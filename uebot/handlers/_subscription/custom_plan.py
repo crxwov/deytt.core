@@ -18,7 +18,7 @@ from keyboards import (
 )
 from locales import display_tariff_name, t
 from states import SubscriptionStates
-from tariff_catalog import CUSTOM_MAX_DEVICES, tariff_name_for_devices
+from tariff_catalog import CUSTOM_MAX_DEVICES, current_max_months, tariff_name_for_devices
 from utils.message_manager import MessageManager
 
 from handlers._subscription import helpers, pricing, tariffs
@@ -172,7 +172,7 @@ async def adjust_custom_upgrade_months(callback: CallbackQuery, state: FSMContex
     if not int(data.get("upgrade_current") or 0):
         await callback.answer(t("ru", "error_generic"), show_alert=True)
         return
-    months = max(0, min(36, int(data.get("upgrade_months") or 0) + delta))
+    months = max(0, min(current_max_months(), int(data.get("upgrade_months") or 0) + delta))
     await callback.answer()
     await state.update_data(upgrade_months=months)
     await _render_upgrade(callback, state)
@@ -224,7 +224,7 @@ async def adjust_custom_plan(callback: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     limits = {
         "devices": (0, CUSTOM_MAX_DEVICES),
-        "months": (1, 36),
+        "months": (1, current_max_months()),
         "proxy": (0, 200),
     }
     if field not in limits:
@@ -287,7 +287,7 @@ async def adjust_custom_proxy_only(callback: CallbackQuery, state: FSMContext):
     if field == "gb":
         gb = max(10, min(200, gb + delta * 10))
     elif field == "months":
-        months = max(1, min(36, months + delta))
+        months = max(1, min(current_max_months(), months + delta))
     else:
         await callback.answer(t("ru", "error_generic"), show_alert=True)
         return
@@ -344,7 +344,7 @@ async def choose_custom_plan(callback: CallbackQuery, state: FSMContext):
     proxy_gb = int(data.get("custom_proxy_gb", 0))
     if (
         not 0 <= devices <= CUSTOM_MAX_DEVICES
-        or not 1 <= months <= 36
+        or not 1 <= months <= current_max_months()
         or (devices == 0 and proxy_gb == 0)
     ):
         await callback.answer(t("ru", "error_generic"), show_alert=True)

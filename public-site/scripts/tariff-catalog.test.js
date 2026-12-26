@@ -89,10 +89,29 @@ test('new purchases use a preset only for an exact one-month tier', () => {
     [
       resolveCheckoutSelection({ devices: 5, months: 1 }).kind,
       resolveCheckoutSelection({ devices: 2, months: 1 }).kind,
-      resolveCheckoutSelection({ devices: 30, months: 12 }).kind,
+      resolveCheckoutSelection({ devices: 30, months: 6 }).kind,
     ],
     ['preset', 'custom', 'custom'],
   );
+  assert.equal(resolveCheckoutSelection({ devices: 30, months: 7 }), null);
+  assert.equal(resolveCheckoutSelection({ devices: 30, months: 12 }), null);
+});
+
+test('scheduled Jan 1 cutover switches max months and renewal prices', () => {
+  const { computePlanTotal, getMaxPurchaseMonths, isRenewalPricingActive } = requirePricing();
+  const before = new Date('2026-12-31T23:59:59+03:00');
+  const after = new Date('2027-01-01T00:00:00+03:00');
+
+  assert.equal(isRenewalPricingActive(before), false);
+  assert.equal(getMaxPurchaseMonths(null, before), 6);
+  assert.equal(computePlanTotal({ devices: 1, months: 3, firstMonthEligible: true, now: before }).rubles, 59 * 3);
+
+  assert.equal(isRenewalPricingActive(after), true);
+  assert.equal(getMaxPurchaseMonths(null, after), 36);
+  assert.equal(computePlanTotal({ devices: 1, months: 1, firstMonthEligible: true, now: after }).rubles, 59);
+  assert.equal(computePlanTotal({ devices: 1, months: 3, firstMonthEligible: true, now: after }).rubles, 59 + 89 * 2);
+  assert.equal(computePlanTotal({ devices: 1, months: 1, firstMonthEligible: false, now: after }).rubles, 89);
+  assert.equal(computePlanTotal({ devices: 30, months: 1, firstMonthEligible: false, now: after }).rubles, 799);
 });
 
 test('active accounts renew the same cap or use the existing upgrade path', () => {
@@ -107,6 +126,19 @@ test('active accounts renew the same cap or use the existing upgrade path', () =
     ],
     ['add_time', 2, null],
   );
+});
+
+test('trial accounts purchase a new plan instead of entering the paid extend flow', () => {
+  const { resolveCheckoutSelection, resolveSubscriptionTariff } = requirePricing();
+  const trial = { active: true, paid_active: false, access_type: 'trial', device_limit: 1 };
+  assert.deepEqual(
+    [
+      resolveCheckoutSelection({ devices: 1, months: 1, subscription: trial }).kind,
+      resolveCheckoutSelection({ devices: 3, months: 3, subscription: trial }).kind,
+    ],
+    ['preset', 'custom'],
+  );
+  assert.equal(resolveSubscriptionTariff(trial).devicesLimit, 1);
 });
 
 test('active unlimited accounts keep their existing limit and cannot enter finite checkout', () => {

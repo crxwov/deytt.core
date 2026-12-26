@@ -28,7 +28,7 @@ async def show_tariffs(callback: CallbackQuery):
         await _show_subscription(callback, user, lang)
         return
     discount_percent = await pricing.active_promo_discount_percent(callback.from_user.id)
-    tariffs = await pricing.current_tariffs()
+    tariffs = await pricing.current_tariffs(callback.from_user.id)
     await MessageManager.send_or_edit(
         callback.bot, callback.message.chat.id, t(lang, "plans_text"),
         reply_markup=tariff_kb(tariffs, lang, discount_percent), parse_mode="HTML",

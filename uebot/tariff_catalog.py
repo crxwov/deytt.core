@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
 import re
 from decimal import ROUND_CEILING, Decimal
 from typing import Any
@@ -16,9 +17,27 @@ STARS_PER_RUB = Decimal("1.36")
 CUSTOM_MIN_DEVICES = 1
 CUSTOM_MAX_DEVICES = 30
 
-CUSTOM_ALLOWED_MONTHS = tuple(range(1, 37))
+PRICING_CUTOVER_AT = datetime(2027, 1, 1, 0, 0, tzinfo=timezone(timedelta(hours=3)))
+PRE_CUTOVER_MAX_MONTHS = 6
+POST_CUTOVER_MAX_MONTHS = 36
+
+CUSTOM_MAX_MONTHS = POST_CUTOVER_MAX_MONTHS
+CUSTOM_ALLOWED_MONTHS = tuple(range(1, POST_CUTOVER_MAX_MONTHS + 1))
 
 PRESET_ORDER = ("start", "plus", "pro", "family", "max", "ultra")
+
+
+def is_renewal_pricing_active(now: datetime | None = None) -> bool:
+    """Return True once the scheduled Jan 1, 2027 00:00 MSK cutover has passed."""
+    current = now if now is not None else datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    return current >= PRICING_CUTOVER_AT
+
+
+def current_max_months(now: datetime | None = None) -> int:
+    """Purchase duration cap: 6 months before Jan 1, 36 months from Jan 1."""
+    return POST_CUTOVER_MAX_MONTHS if is_renewal_pricing_active(now) else PRE_CUTOVER_MAX_MONTHS
 
 
 @dataclass(frozen=True)
@@ -143,6 +162,28 @@ PRESET_TARIFFS = {
 
 PRESET_BY_DEVICES = {tariff.devices: code for code, tariff in PRESET_TARIFFS.items()}
 
+RENEWAL_PRESET_PRICES_RUB = {
+    "start": 89,
+    "plus": 149,
+    "pro": 229,
+    "family": 369,
+    "max": 599,
+    "ultra": 799,
+}
+
+RENEWAL_PRESET_TARIFFS = {
+    code: Tariff(
+        code=code,
+        name=data["name"],
+        devices=data["devices"],
+        traffic_gb=data["traffic_gb"],
+        months=data["months"],
+        price_rub=RENEWAL_PRESET_PRICES_RUB[code],
+        price_stars=rub_to_stars(RENEWAL_PRESET_PRICES_RUB[code]),
+    )
+    for code, data in _PRESET_DATA.items()
+}
+
 # Interpolate between the same anchors used by preset purchases and the editor.
 CUSTOM_DEVICE_PRICES = {}
 for _lower, _upper in zip(tuple(PRESET_TARIFFS.values()), tuple(PRESET_TARIFFS.values())[1:]):
@@ -152,6 +193,55 @@ for _lower, _upper in zip(tuple(PRESET_TARIFFS.values()), tuple(PRESET_TARIFFS.v
             (_devices - _lower.devices) * (_upper.price_rub - _lower.price_rub) + _span - 1
         ) // _span
         CUSTOM_DEVICE_PRICES[_devices] = {"rubles": _price, "stars": rub_to_stars(_price)}
+
+RENEWAL_CUSTOM_DEVICE_PRICES = {}
+for _lower, _upper in zip(tuple(RENEWAL_PRESET_TARIFFS.values()), tuple(RENEWAL_PRESET_TARIFFS.values())[1:]):
+    for _devices in range(_lower.devices, _upper.devices + 1):
+        _span = _upper.devices - _lower.devices
+        _price = _lower.price_rub + (
+            (_devices - _lower.devices) * (_upper.price_rub - _lower.price_rub) + _span - 1
+        ) // _span
+        RENEWAL_CUSTOM_DEVICE_PRICES[_devices] = {"rubles": _price, "stars": rub_to_stars(_price)}
+
+
+def renewal_price_catalog() -> dict:
+    """Return the Jan 1 renewal price grid in the shared catalog shape."""
+    return {
+        "presets": {
+            code: {
+                "rubles": RENEWAL_PRESET_TARIFFS[code].price_rub,
+                "stars": RENEWAL_PRESET_TARIFFS[code].price_stars,
+            }
+            for code in PRESET_ORDER
+        },
+        "custom": {
+            str(devices): dict(RENEWAL_CUSTOM_DEVICE_PRICES[devices])
+            for devices in range(CUSTOM_MIN_DEVICES, CUSTOM_MAX_DEVICES + 1)
+        },
+    }
+
+
+def compute_subscription_price(
+    devices: int,
+    months: int,
+    base_prices: Mapping[int, Mapping[str, int]],
+    renewal_prices: Mapping[int, Mapping[str, int]] = RENEWAL_CUSTOM_DEVICE_PRICES,
+    *,
+    first_month_eligible: bool,
+    now: datetime | None = None,
+) -> tuple[int, int]:
+    """Compute (rubles, stars) honoring the Jan 1 renewal cutover."""
+    base = base_prices[devices]
+    if not is_renewal_pricing_active(now):
+        return base["rubles"] * months, base["stars"] * months
+    renewal = renewal_prices[devices]
+    if first_month_eligible and months >= 1:
+        extra = months - 1
+        return (
+            base["rubles"] + renewal["rubles"] * extra,
+            base["stars"] + renewal["stars"] * extra,
+        )
+    return renewal["rubles"] * months, renewal["stars"] * months
 
 
 def tariff_code_for_devices(devices: int) -> str:
@@ -247,6 +337,7 @@ def _validate_custom(
     devices: int,
     traffic_gb: int | None,
     months: int,
+    now: datetime | None = None,
 ) -> None:
     if not isinstance(devices, int) or isinstance(devices, bool):
         raise ValueError("devices must be an integer")
@@ -257,9 +348,10 @@ def _validate_custom(
             f"{CUSTOM_MIN_DEVICES} and {CUSTOM_MAX_DEVICES}"
         )
 
-    if months not in CUSTOM_ALLOWED_MONTHS:
+    max_months = current_max_months(now)
+    if months not in CUSTOM_ALLOWED_MONTHS or months > max_months:
         raise ValueError(
-            f"months must be one of {CUSTOM_ALLOWED_MONTHS}"
+            f"months must be between 1 and {max_months}"
         )
 
 def calculate_custom_tariff(
@@ -267,6 +359,8 @@ def calculate_custom_tariff(
     devices: int,
     traffic_gb: int | None,
     months: int,
+    now: datetime | None = None,
+    first_month_eligible: bool = True,
 ) -> CustomTariff:
     """Calculate a custom tariff from devices and duration.
 
@@ -277,21 +371,24 @@ def calculate_custom_tariff(
         devices=devices,
         traffic_gb=traffic_gb,
         months=months,
+        now=now,
     )
 
     monthly = CUSTOM_DEVICE_PRICES[devices]
-    monthly_price = monthly["rubles"]
-    subtotal = monthly_price * months
+    rubles, stars = compute_subscription_price(
+        devices, months, CUSTOM_DEVICE_PRICES, RENEWAL_CUSTOM_DEVICE_PRICES,
+        first_month_eligible=first_month_eligible, now=now,
+    )
 
     return CustomTariff(
         devices=devices,
         traffic_gb=None,
         months=months,
-        monthly_price_rub=monthly_price,
-        subtotal_rub=subtotal,
+        monthly_price_rub=monthly["rubles"] if (not is_renewal_pricing_active(now) or first_month_eligible) else RENEWAL_CUSTOM_DEVICE_PRICES[devices]["rubles"],
+        subtotal_rub=rubles,
         discount_percent=0,
-        total_price_rub=subtotal,
-        price_stars=monthly["stars"] * months,
+        total_price_rub=rubles,
+        price_stars=stars,
     )
 
 
@@ -342,7 +439,7 @@ def encode_awg_addon(gb: int, months: int) -> str:
     return f"-awg{int(gb)}x{int(months)}"
 
 
-def awg_addon_quote(gb: int, months: int) -> dict:
+def awg_addon_quote(gb: int, months: int, *, now: datetime | None = None) -> dict:
     """Цена добавочного AWG-объёма без включённых 30 ГБ."""
     gb, months = int(gb), int(months)
     if gb <= 0 or gb % AWG_ADDON_GB_STEP \
@@ -351,8 +448,9 @@ def awg_addon_quote(gb: int, months: int) -> dict:
             f"объём AmneziaWG-аддона: кратен {AWG_ADDON_GB_STEP} ГБ "
             f"в диапазоне {AWG_ADDON_GB_MIN}–{AWG_ADDON_GB_MAX} ГБ"
         )
-    if not AWG_ADDON_MONTHS_MIN <= months <= AWG_ADDON_MONTHS_MAX:
-        raise ValueError("срок AWG-аддона: 1–36 месяцев")
+    max_months = min(AWG_ADDON_MONTHS_MAX, current_max_months(now))
+    if not AWG_ADDON_MONTHS_MIN <= months <= max_months:
+        raise ValueError(f"срок AWG-аддона: 1–{max_months} месяцев")
     quantity = gb // AWG_ADDON_GB_STEP
     base_rubles = quantity * AWG_ADDON_BASE_RUB_PER_STEP * months
     rubles = quantity * AWG_ADDON_RUB_PER_STEP * months
@@ -407,7 +505,7 @@ def split_proxy_addon(code: str) -> tuple[str, dict | None]:
     return base, addon
 
 
-def proxy_addon_quote(gb: int, months: int) -> dict:
+def proxy_addon_quote(gb: int, months: int, *, now: datetime | None = None) -> dict:
     """Цена аддона: +20 ₽ за каждые 10 ГБ × срок; звёзды — округление вверх."""
     gb, months = int(gb), int(months)
     if gb <= 0 or gb % PROXY_ADDON_GB_STEP \
@@ -416,8 +514,9 @@ def proxy_addon_quote(gb: int, months: int) -> dict:
             f"объём MTProto-аддона: кратен {PROXY_ADDON_GB_STEP} ГБ "
             f"в диапазоне {PROXY_ADDON_GB_MIN}–{PROXY_ADDON_GB_MAX} ГБ"
         )
-    if not PROXY_ADDON_MONTHS_MIN <= months <= PROXY_ADDON_MONTHS_MAX:
-        raise ValueError("срок аддона: 1–36 месяцев")
+    max_months = min(PROXY_ADDON_MONTHS_MAX, current_max_months(now))
+    if not PROXY_ADDON_MONTHS_MIN <= months <= max_months:
+        raise ValueError(f"срок аддона: 1–{max_months} месяцев")
     quantity = gb // PROXY_ADDON_GB_STEP
     base_rubles = quantity * PROXY_ADDON_BASE_RUB_PER_STEP * months
     rubles = quantity * PROXY_ADDON_RUB_PER_STEP * months

@@ -17,9 +17,16 @@ from app import tariff_catalog as catalog
 def test_manual_device_selection_resolves_identity_and_price_at_any_duration(devices, code, monthly):
     assert catalog.tariff_code_for_devices(devices) == code
     assert catalog.tariff_name_for_devices(devices) == f"deytt./{code}"
-    for months in (1, 6, 36):
-        tariff = catalog.calculate_custom_tariff(devices=devices, traffic_gb=None, months=months)
+    from datetime import timedelta, timezone
+    msk = timezone(timedelta(hours=3))
+    before = datetime(2026, 12, 31, 23, 59, 59, tzinfo=msk)
+    after = datetime(2027, 1, 1, 0, 0, 0, tzinfo=msk)
+    for months in (1, 3, 6):
+        tariff = catalog.calculate_custom_tariff(devices=devices, traffic_gb=None, months=months, now=before)
         assert tariff.total_price_rub == monthly * months
+    with pytest.raises(ValueError):
+        catalog.calculate_custom_tariff(devices=devices, traffic_gb=None, months=7, now=before)
+    assert catalog.calculate_custom_tariff(devices=devices, traffic_gb=None, months=12, now=after).months == 12
 
 
 @pytest.mark.parametrize("devices", [0, 31, -1, True, 2.5, "5"])

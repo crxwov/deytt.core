@@ -43,11 +43,12 @@ def test_miniapp_pricing_matches_bot_amounts(monkeypatch):
 
     for code in (
         "start", "plus", "pro", "ultra",
-        "custom_3_6", "custom_10_36",
-        "custom_add_devices_2_5_45", "custom_add_time_4_12",
+        "custom_3_6", "custom_10_6",
+        "custom_add_devices_2_5_45", "custom_add_time_4_6",
     ):
         assert miniapp_pricing.resolve_tariff(code) == bot_pricing._tariff(code), code
 
+    assert miniapp_pricing.resolve_tariff("custom_10_7") is None
     assert miniapp_pricing.resolve_tariff("custom_add_devices_9_31_10") is None
     assert miniapp_pricing.resolve_tariff("nope") is None
     assert os.environ.get("BOT_TOKEN") == "dummy"
