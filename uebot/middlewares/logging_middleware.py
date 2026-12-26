@@ -138,7 +138,8 @@ class LoggingMiddleware(BaseMiddleware):
                         await event.answer(t(lang, "auth_blocked"))
                     return None
         except Exception as e:
-            logger.debug(f"[LOG MW] Ошибка проверки блокировки: {e}")
+            logger.error(f"[LOG MW] Ошибка проверки блокировки (fail-closed): {e}")
+            return None
 
         return await handler(event, data)
 

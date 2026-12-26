@@ -164,6 +164,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             response.headers["Pragma"] = "no-cache"
             response.headers["Referrer-Policy"] = "no-referrer"
             response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        elif path.startswith("/api/tg/") and "cache-control" not in response.headers:
+            response.headers["Cache-Control"] = "no-store, max-age=0"
+            response.headers["Pragma"] = "no-cache"
         elif static_asset_path and response.status_code == 200:
             if path.startswith("/admin/static/") and path not in PUBLIC_ADMIN_STATIC_PATHS:
                 response.headers["Cache-Control"] = "private, max-age=300"
@@ -449,7 +452,7 @@ class AdminSessionMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next) -> Response:  # type: ignore[override]
         path = request.url.path
-        if not path.startswith("/admin/") or path in PUBLIC_ADMIN_STATIC_PATHS:
+        if (path != "/admin" and not path.startswith("/admin/")) or path in PUBLIC_ADMIN_STATIC_PATHS:
             return await call_next(request)
         if path == "/admin/login":
             return await call_next(request)

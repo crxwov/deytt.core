@@ -422,9 +422,15 @@ export default function App({ telegramMiniApp = false }) {
     if (hash && (hash.includes('id_token=') || hash.includes('access_token='))) {
       const params = new URLSearchParams(hash.replace(/^#/, ''));
       const idToken = params.get('id_token');
-      if (idToken) {
+      const returnedState = params.get('state');
+      const expectedState = sessionStorage.getItem('deytt_google_oauth_state');
+      const expectedNonce = sessionStorage.getItem('deytt_google_oauth_nonce');
+      sessionStorage.removeItem('deytt_google_oauth_state');
+      sessionStorage.removeItem('deytt_google_oauth_nonce');
+      window.history.replaceState({}, '', window.location.pathname + window.location.search);
+      if (idToken && expectedState && returnedState === expectedState) {
         const payload = parseGoogleJwt(idToken);
-        if (payload && payload.email) {
+        if (payload && payload.email && expectedNonce && payload.nonce === expectedNonce) {
           const googleUser = {
             id: 'usr_g_' + (payload.sub ? payload.sub.slice(0, 8) : Math.random().toString(36).substring(2, 9)),
             email: payload.email,
@@ -460,36 +466,6 @@ export default function App({ telegramMiniApp = false }) {
         }
       }
     }
-
-    // Google Identity Services (GIS) global callback
-    window.onGoogleCredentialSuccess = (response) => {
-      if (response && response.credential) {
-        const payload = parseGoogleJwt(response.credential);
-        if (payload && payload.email) {
-          const googleUser = {
-            id: 'usr_g_' + (payload.sub ? payload.sub.slice(0, 8) : Math.random().toString(36).substring(2, 9)),
-            email: payload.email,
-            googleIdToken: response.credential,
-            username: `@${payload.email.split('@')[0]}`,
-            name: payload.name || payload.email.split('@')[0],
-            avatar: payload.picture || (payload.name ? payload.name.slice(0, 2).toUpperCase() : 'G'),
-            provider: 'google',
-            isSubscribed: false,
-            plan: null,
-            planCode: null,
-            devicesLimit: 0,
-            devicesUsed: 0,
-            daysLeft: 0,
-            expireDate: null,
-            trafficUsed: '0 ГБ',
-            trafficLimit: '—',
-            subToken: null,
-            devices: [],
-          };
-          handleAuthSuccess(googleUser);
-        }
-      }
-    };
   }, [handleAuthSuccess, telegramMiniApp]);
 
   const handleLogout = () => {
@@ -501,6 +477,7 @@ export default function App({ telegramMiniApp = false }) {
     }
     setUser(null);
     localStorage.removeItem('deytt_user');
+    localStorage.removeItem('tg_session_token');
     showToast('вы вышли из аккаунта');
   };
 
@@ -515,7 +492,7 @@ export default function App({ telegramMiniApp = false }) {
     } else if (heroPlatform === 'android') {
       downloadConnect('apk');
     } else if (heroPlatform === 'ios') {
-      window.open('https://t.me/deyttbot', '_blank');
+      window.open('https://t.me/deyttbot', '_blank', 'noopener,noreferrer');
     } else {
       navigate('/connect');
     }

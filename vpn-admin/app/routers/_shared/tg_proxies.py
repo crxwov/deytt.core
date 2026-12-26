@@ -38,6 +38,10 @@ def _internal_token_ok(request) -> bool:
     # only from the loopback reverse-proxy/bot boundary.
     if client_host and client_host not in {"127.0.0.1", "::1", "testclient"}:
         return False
+    if client_host in {"127.0.0.1", "::1"} and (
+        request.headers.get("X-Forwarded-For") or request.headers.get("X-Real-IP")
+    ):
+        return False
     if not expected or not provided:
         return False
     return hmac.compare_digest(str(expected), str(provided))

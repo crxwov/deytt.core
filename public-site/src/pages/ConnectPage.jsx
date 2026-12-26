@@ -194,7 +194,7 @@ export default function ConnectPage({ onNavigate }) {
                   <div className="py-2.5 flex gap-2 justify-between max-sm:flex-wrap max-sm:[&>:last-child]:text-right">
                     <span className="text-[#8b94a3]">подписка happ</span>
                     <button
-                      onClick={() => window.open('https://t.me/deyttbot', '_blank')}
+                      onClick={() => window.open('https://t.me/deyttbot', '_blank', 'noopener,noreferrer')}
                       className="text-[#38bdf8] hover:underline"
                     >
                       получить в боте
@@ -213,7 +213,7 @@ export default function ConnectPage({ onNavigate }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => window.open('https://t.me/deyttbot', '_blank')}
+                  onClick={() => window.open('https://t.me/deyttbot', '_blank', 'noopener,noreferrer')}
                 >
                   импорт в happ
                 </Button>
@@ -241,7 +241,7 @@ export default function ConnectPage({ onNavigate }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <Button onClick={() => window.open('https://t.me/deyttbot', '_blank')}>
+              <Button onClick={() => window.open('https://t.me/deyttbot', '_blank', 'noopener,noreferrer')}>
                 открыть бота <ExternalLink className="w-4 h-4 ml-2" strokeWidth={1.5} />
               </Button>
               <Button variant="outline" onClick={() => onNavigate('/faq')}>

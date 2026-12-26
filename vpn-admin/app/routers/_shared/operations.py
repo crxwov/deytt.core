@@ -56,9 +56,15 @@ async def _remember_hysteria_client_ip(d, client_db_id: int, addr: str) -> None:
     return
 
 
+_MAX_RATE_LIMIT_KEYS = 10_000
+_last_rate_limit_cleanup = 0.0
+
+
 def _cleanup_rate_limits():
     """Drop entries that have outlived their configured window."""
+    global _last_rate_limit_cleanup
     now = time.time()
+    _last_rate_limit_cleanup = now
     stale_keys = [
         key for key, hits in rate_limits.items()
         if not hits or now - max(hits) > _rate_limit_periods.get(key, 600)
@@ -66,14 +72,24 @@ def _cleanup_rate_limits():
     for k in stale_keys:
         del rate_limits[k]
         _rate_limit_periods.pop(k, None)
+    if len(rate_limits) > _MAX_RATE_LIMIT_KEYS:
+        oldest = sorted(
+            rate_limits.items(),
+            key=lambda item: max(item[1]) if item[1] else 0.0,
+        )[: len(rate_limits) - _MAX_RATE_LIMIT_KEYS]
+        for k, _ in oldest:
+            del rate_limits[k]
+            _rate_limit_periods.pop(k, None)
 
 
 def check_rate_limit(ip: str, endpoint: str, limit: int = 5, period: int = 300) -> bool:
     now = time.time()
     key = (ip, endpoint)
     _rate_limit_periods[key] = period
-    # Cleanup stale entries every 100 calls
-    if len(rate_limits) > 100:
+    # Throttle full cleanup scans to at most once every 30s unless over capacity.
+    if len(rate_limits) > _MAX_RATE_LIMIT_KEYS or (
+        len(rate_limits) > 100 and now - _last_rate_limit_cleanup >= 30.0
+    ):
         _cleanup_rate_limits()
     rate_limits[key] = [t for t in rate_limits[key] if now - t < period]
     if len(rate_limits[key]) >= limit:

@@ -113,14 +113,27 @@ async def send_quality_poll_to_user(bot, tg_id: int) -> bool:
         return False
 
 
+_ALLOWED_POLL_COUNTRIES = {"nl", "de", "fi", "it", "all"}
+_ALLOWED_POLL_PROTOS = {"happ", "vless", "trojan", "hysteria", "awg", "unknown"}
+
+
+def _valid_poll_score(raw: str) -> int | None:
+    if not raw.isdigit():
+        return None
+    score = int(raw)
+    return score if 1 <= score <= 10 else None
+
+
 @router.callback_query(F.data.startswith("poll_rate:"))
 async def on_poll_rate(callback: CallbackQuery, state: FSMContext):
     """Пользователь выбрал оценку 1..10."""
     await callback.answer()
     parts = callback.data.split(":")
-    if len(parts) < 2 or not parts[1].isdigit():
+    if len(parts) < 2:
         return
-    score = int(parts[1])
+    score = _valid_poll_score(parts[1])
+    if score is None:
+        return
 
     if score >= 8:
         # Высокая оценка — сразу благодарим и удаляем через 15 сек
@@ -160,10 +173,12 @@ async def on_poll_country(callback: CallbackQuery):
     """Пользователь выбрал локацию."""
     await callback.answer()
     parts = callback.data.split(":")
-    if len(parts) < 3 or not parts[1].isdigit():
+    if len(parts) < 3:
         return
-    score = int(parts[1])
+    score = _valid_poll_score(parts[1])
     country = parts[2]
+    if score is None or country not in _ALLOWED_POLL_COUNTRIES:
+        return
 
     try:
         await callback.message.edit_text(
@@ -179,11 +194,13 @@ async def on_poll_protocol(callback: CallbackQuery, state: FSMContext):
     """Пользователь выбрал протокол."""
     await callback.answer()
     parts = callback.data.split(":")
-    if len(parts) < 4 or not parts[1].isdigit():
+    if len(parts) < 4:
         return
-    score = int(parts[1])
+    score = _valid_poll_score(parts[1])
     country = parts[2]
     proto = parts[3]
+    if score is None or country not in _ALLOWED_POLL_COUNTRIES or proto not in _ALLOWED_POLL_PROTOS:
+        return
 
     await state.set_state(PollState.waiting_for_comment)
     await state.update_data(
@@ -208,9 +225,11 @@ async def on_poll_skip(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     await state.clear()
     parts = callback.data.split(":")
-    score = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 7
-    country = parts[2] if len(parts) > 2 else None
-    proto = parts[3] if len(parts) > 3 else None
+    score = _valid_poll_score(parts[1]) if len(parts) > 1 else 7
+    if score is None:
+        return
+    country = parts[2] if len(parts) > 2 and parts[2] in _ALLOWED_POLL_COUNTRIES else None
+    proto = parts[3] if len(parts) > 3 and parts[3] in _ALLOWED_POLL_PROTOS else None
 
     await Database.record_quality_feedback(
         tg_id=callback.from_user.id,
@@ -242,7 +261,7 @@ async def on_poll_comment_text(message: Message, state: FSMContext):
     country = data.get("country")
     proto = data.get("proto")
     poll_msg_id = data.get("poll_msg_id")
-    user_comment = (message.text or "").strip()
+    user_comment = (message.text or "").strip()[:1000]
 
     await state.clear()
 

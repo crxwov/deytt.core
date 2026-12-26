@@ -1,4 +1,5 @@
 import AccountDialog from './AccountDialog';
+import { isSafeUrl, openSafeExternal } from '../lib/safeUrl';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   ShieldCheck,
@@ -22,18 +23,30 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
+  computePlanTotal,
+  getMaxPurchaseMonths,
   resolveCheckoutSelection,
   resolveTariffForDevices,
   tariffPlans,
 } from '../lib/tariffs';
 
 // Duration options with human-readable labels
-const DURATION_OPTIONS = [
+const BASE_DURATION_OPTIONS = [
   { id: 'month', months: 1, label: '1 месяц', badge: null, multiplier: 1.0 },
   { id: 'quarter', months: 3, label: '3 месяца', badge: null, multiplier: 3.0 },
   { id: 'half_year', months: 6, label: '6 месяцев', badge: null, multiplier: 6.0 },
-  { id: 'year', months: 12, label: '12 месяцев', badge: null, multiplier: 12.0 },
 ];
+const YEAR_DURATION_OPTION = { id: 'year', months: 12, label: '12 месяцев', badge: null, multiplier: 12.0 };
+
+function getDurationOptions(maxMonths) {
+  return maxMonths >= 12 ? [...BASE_DURATION_OPTIONS, YEAR_DURATION_OPTION] : BASE_DURATION_OPTIONS;
+}
+
+function normalizeDurationId(value, maxMonths = getMaxPurchaseMonths()) {
+  const options = getDurationOptions(maxMonths);
+  if (value === 'year' && maxMonths < 12) return 'half_year';
+  return options.some((item) => item.id === value) ? value : 'month';
+}
 
 export default function CheckoutModal({
   isOpen,
@@ -46,9 +59,11 @@ export default function CheckoutModal({
   onPaymentSuccess,
   onOpenAuth,
 }) {
+  const maxMonths = getMaxPurchaseMonths(tariffCatalog);
+  const DURATION_OPTIONS = getDurationOptions(maxMonths);
   // 1. Selection states
   const [selectedDevices, setSelectedDevices] = useState(() => (plan?.devices || 3));
-  const [selectedDurationId, setSelectedDurationId] = useState(() => billingPeriod || 'month');
+  const [selectedDurationId, setSelectedDurationId] = useState(() => normalizeDurationId(billingPeriod, maxMonths));
   const [selectedMethod, setSelectedMethod] = useState('platega'); // 'platega' | 'stars' | 'crypto'
   const [guestEmail, setGuestEmail] = useState('');
   const [promoInput, setPromoInput] = useState('');
@@ -77,7 +92,7 @@ export default function CheckoutModal({
     const requestedDevices = plan?.devices || 3;
     setSelectedDevices(user?.unlimitedDevices ? requestedDevices : Math.max(requestedDevices, activeLimit || 1));
     if (billingPeriod) {
-      setSelectedDurationId(billingPeriod);
+      setSelectedDurationId(normalizeDurationId(billingPeriod, maxMonths));
     }
   }, [plan, billingPeriod, isOpen, user?.devicesLimit, user?.unlimitedDevices]);
 
@@ -160,15 +175,25 @@ export default function CheckoutModal({
     DURATION_OPTIONS.find((d) => d.id === selectedDurationId) || DURATION_OPTIONS[0];
 
   // Calculate price dynamically (parity with backend custom calculation & promo discounts)
-  const basePrice = Math.round((currentPlan?.priceRubMonth || 0) * currentDuration.months);
-  const calculatedRubles = activeSubscription
-    ? (activeQuoteMatches ? activeQuote.rubles : 0)
+  const fallbackTotals = computePlanTotal({
+    devices: currentPlan?.devices || selectedDevices,
+    months: currentDuration.months,
+    firstMonthEligible: !activeSubscription,
+    catalog: tariffCatalog,
+  });
+  const basePrice = activeQuoteMatches ? activeQuote.rubles : fallbackTotals.rubles;
+  const calculatedRubles = activeQuoteMatches
+    ? activeQuote.rubles
+    : activeSubscription
+    ? 0
     : discountPercent > 0
     ? Math.max(1, Math.round(basePrice * (100 - discountPercent) / 100))
     : basePrice;
-  const calculatedStars = activeSubscription
-    ? (activeQuoteMatches ? activeQuote.stars : 0)
-    : Math.round((currentPlan?.priceStarsMonth || 0) * currentDuration.months);
+  const calculatedStars = activeQuoteMatches
+    ? activeQuote.stars
+    : activeSubscription
+    ? 0
+    : fallbackTotals.stars;
   const displayedRubles = paymentRubles ?? calculatedRubles;
 
   const paymentSuccessDetails = (name = currentPlanName, amount = displayedRubles) => {
@@ -209,7 +234,7 @@ export default function CheckoutModal({
       params.set('months', String(checkoutSelection.months));
     }
     const controller = new AbortController();
-    const token = user?.token || localStorage.getItem('tg_session_token') || '';
+    const token = user?.token || '';
     fetch(`/api/tg/quote?${params}`, {
       headers: { 'X-TG-App-Token': token },
       signal: controller.signal,
@@ -273,7 +298,7 @@ export default function CheckoutModal({
   const checkStatusOnce = useCallback(
     async (txId, token) => {
       if (!txId || txId.startsWith('fallback_')) return false;
-      const sessionToken = token || user?.token || (telegramMiniApp ? '' : localStorage.getItem('tg_session_token')) || '';
+      const sessionToken = token || user?.token || '';
       try {
         const res = await fetch(`/api/tg/payment-status?external_id=${encodeURIComponent(txId)}`, {
           headers: {
@@ -339,7 +364,7 @@ export default function CheckoutModal({
     setStage('creating');
     setPaymentRubles(null);
     const months = currentDuration.months;
-    const token = user?.token || (telegramMiniApp ? '' : localStorage.getItem('tg_session_token')) || '';
+    const token = user?.token || '';
     const resolvedEmail = (
       user?.email ||
       (user?.username && !user.username.startsWith('@') ? `${user.username}@deytt.space` : '') ||
@@ -376,6 +401,11 @@ export default function CheckoutModal({
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && selectedMethod === 'stars' && data.invoice_url) {
+        if (!isSafeUrl(data.invoice_url)) {
+          setStage('configure');
+          setErrorMsg('не удалось открыть счёт telegram stars.');
+          return;
+        }
         setPayUrl(data.invoice_url);
         const handleStarsPaid = () => {
           setStage('paid');
@@ -394,13 +424,18 @@ export default function CheckoutModal({
             }
           });
         } else {
-          window.open(data.invoice_url, '_blank', 'noopener');
+          openSafeExternal(data.invoice_url);
           setStage('stars_pending');
         }
         return;
       }
 
       if (res.ok && data.pay_url) {
+        if (!isSafeUrl(data.pay_url)) {
+          setStage('configure');
+          setErrorMsg('не удалось открыть ссылку на оплату.');
+          return;
+        }
         setPayUrl(data.pay_url);
         if (Number.isFinite(data.rubles)) setPaymentRubles(data.rubles);
         setExternalId(data.external_id || '');
@@ -413,7 +448,7 @@ export default function CheckoutModal({
         try {
           const webApp = window.Telegram?.WebApp;
           if (telegramMiniApp && webApp?.openLink) webApp.openLink(data.pay_url);
-          else window.open(data.pay_url, '_blank', 'noopener');
+          else openSafeExternal(data.pay_url);
         } catch (_) {}
         return;
       }

@@ -3,6 +3,8 @@ import StarryBackdrop from './StarryBackdrop';
 import CountryFlag from './CountryFlag';
 import AccountDialog from './AccountDialog';
 import ConnectSignIn from './ConnectSignIn';
+import LocalQrCode from './LocalQrCode';
+import { openSafeExternal } from '../lib/safeUrl';
 import { motion } from 'framer-motion';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
@@ -854,7 +856,7 @@ export default function CabinetConsole({
                   <Button
                     size="sm"
                     disabled={linksDisabled}
-                    onClick={() => window.open(subAddUrl, '_blank')}
+                    onClick={() => openSafeExternal(subAddUrl)}
                     className="gap-2 text-xs bg-[var(--cab-active)] text-[var(--cab-base)] hover:bg-[var(--cab-active)]/90 font-semibold px-4 py-2"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -945,7 +947,7 @@ export default function CabinetConsole({
                       <Button
                         size="sm"
                         disabled={linksDisabled}
-                        onClick={() => window.open(amneziaUrl, '_blank')}
+                        onClick={() => openSafeExternal(amneziaUrl)}
                         className="gap-2 text-xs bg-[var(--cab-raised)] hover:bg-[var(--cab-hover)] text-[var(--cab-active)] border border-[var(--cab-line)]"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -987,7 +989,7 @@ export default function CabinetConsole({
                               variant="ghost"
                               size="sm"
                               disabled={linksDisabled}
-                              onClick={() => window.open(serverOpenUrl, '_blank')}
+                              onClick={() => openSafeExternal(serverOpenUrl)}
                               className="h-7 px-2 text-[11px] text-[var(--cab-active)] hover:text-[var(--cab-active)] hover:bg-[var(--cab-raised)] shrink-0"
                             >
                               <span>открыть</span>
@@ -1061,7 +1063,7 @@ export default function CabinetConsole({
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  onClick={() => window.open(prx.link, '_blank')}
+                                  onClick={() => openSafeExternal(prx.link, ['https:', 'tg:'])}
                                   className="h-7 px-2 text-[11px] text-[var(--cab-active)] hover:text-[var(--cab-active)] hover:bg-[var(--cab-raised)]"
                                   title="подключить в telegram"
                                 >
@@ -1114,7 +1116,7 @@ export default function CabinetConsole({
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => window.open(proxyChannelUrl, '_blank', 'noopener,noreferrer')}
+                                  onClick={() => openSafeExternal(proxyChannelUrl)}
                                 >
                                   <span>подписаться на канал</span>
                                   <ExternalLink className="w-3 h-3 ml-1" />
@@ -1571,7 +1573,7 @@ export default function CabinetConsole({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => window.open('https://t.me/deyttbot', '_blank')}
+              onClick={() => openSafeExternal('https://t.me/deyttbot')}
               className="gap-2 text-xs"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1604,15 +1606,13 @@ export default function CabinetConsole({
               </p>
             </div>
 
-            {/* QR SVG Mockup */}
+            {/* Local QR Code (never sends secrets to third-party services) */}
             <div className="p-4 rounded-2xl bg-white mx-auto inline-block ">
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrModalKey.text)}`}
+              <LocalQrCode
+                value={qrModalKey.text}
+                size={180}
                 alt="QR Code"
                 className="w-44 h-44 block"
-                onError={(e) => {
-                  e.target.style.display = 'none';
-                }}
               />
             </div>
 

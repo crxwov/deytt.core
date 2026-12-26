@@ -198,48 +198,11 @@ class CoreMixin:
                 applied_at TIMESTAMP NOT NULL DEFAULT NOW()
             )
         """)
-        await cls.execute("""
-            INSERT INTO promo_codes
-                (code, reward_type, reward_value, reward_tariff_code, max_uses,
-                 discount_percent, expires_at, is_active)
-            SELECT 'EXAMPLE_TRIAL_PROMO', 'trial_discount', 14, 'family', NULL,
-                   20, TIMESTAMP '2026-12-01 00:00:00', TRUE
-            WHERE NOT EXISTS (
-                SELECT 1 FROM promo_campaign_migrations
-                WHERE campaign_key='example-trial-discount-v1'
-            )
-            ON CONFLICT (code) DO UPDATE SET
-                reward_type=EXCLUDED.reward_type,
-                reward_value=EXCLUDED.reward_value,
-                reward_tariff_code=EXCLUDED.reward_tariff_code,
-                max_uses=EXCLUDED.max_uses,
-                discount_percent=EXCLUDED.discount_percent,
-                expires_at=EXCLUDED.expires_at,
-                is_active=TRUE
-        """)
-        await cls.execute("""
-            INSERT INTO promo_campaign_migrations (campaign_key)
-            VALUES ('example-trial-discount-v1') ON CONFLICT DO NOTHING
-        """)
-        await cls.execute("""
-            INSERT INTO promo_codes
-                (code, reward_type, max_uses, discount_percent, expires_at, is_active)
-            SELECT 'EXAMPLE_DISCOUNT_PROMO', 'discount', 1, 35, TIMESTAMP '2026-12-10 00:00:00', TRUE
-            WHERE NOT EXISTS (
-                SELECT 1 FROM promo_campaign_migrations
-                WHERE campaign_key='example-discount-v1'
-            )
-            ON CONFLICT (code) DO UPDATE SET
-                reward_type=EXCLUDED.reward_type,
-                max_uses=EXCLUDED.max_uses,
-                discount_percent=EXCLUDED.discount_percent,
-                expires_at=EXCLUDED.expires_at,
-                is_active=TRUE
-        """)
-        await cls.execute("""
-            INSERT INTO promo_campaign_migrations (campaign_key)
-            VALUES ('example-discount-v1') ON CONFLICT DO NOTHING
-        """)
+        # Deactivate legacy example promo codes that may exist from older migrations.
+        await cls.execute(
+            "UPDATE promo_codes SET is_active = FALSE "
+            "WHERE code IN ('EXAMPLE_TRIAL_PROMO', 'EXAMPLE_DISCOUNT_PROMO') AND is_active = TRUE"
+        )
         await cls.execute(
             "ALTER TABLE payments ADD COLUMN IF NOT EXISTS reversed_at TIMESTAMP"
         )
@@ -265,12 +228,16 @@ class CoreMixin:
         """)
         await cls.execute("""
             CREATE TABLE IF NOT EXISTS promo_code_attempts (
-                tg_id BIGINT PRIMARY KEY REFERENCES tg_users(tg_id) ON DELETE CASCADE,
+                tg_id BIGINT PRIMARY KEY,
                 failed_count INTEGER NOT NULL DEFAULT 0 CHECK (failed_count >= 0),
                 window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                 blocked_until TIMESTAMPTZ
             )
         """)
+        # Ensure /forget_me cannot clear promo brute-force lockouts via ON DELETE CASCADE.
+        await cls.execute(
+            "ALTER TABLE promo_code_attempts DROP CONSTRAINT IF EXISTS promo_code_attempts_tg_id_fkey"
+        )
         await cls.execute("""
             CREATE TABLE IF NOT EXISTS proxy_grant_outbox (
                 operation_id VARCHAR(255) PRIMARY KEY,
@@ -310,13 +277,20 @@ class CoreMixin:
                 CHECK (reward_days IS NULL OR reward_days > 0)
             )
         """)
+        await cls.execute(
+            "ALTER TABLE referrals ADD COLUMN IF NOT EXISTS payment_rewarded_at TIMESTAMPTZ"
+        )
         await cls.execute("""
             CREATE TABLE IF NOT EXISTS user_claim_history (
                 tg_id BIGINT PRIMARY KEY,
                 trial_claimed_at TIMESTAMPTZ,
-                referral_rewarded_at TIMESTAMPTZ
+                referral_rewarded_at TIMESTAMPTZ,
+                first_paid_at TIMESTAMPTZ
             )
         """)
+        await cls.execute(
+            "ALTER TABLE user_claim_history ADD COLUMN IF NOT EXISTS first_paid_at TIMESTAMPTZ"
+        )
         await cls.execute("""
             CREATE TABLE IF NOT EXISTS happ_devices (
                 id BIGSERIAL PRIMARY KEY,

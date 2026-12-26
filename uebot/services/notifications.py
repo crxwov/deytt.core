@@ -2,6 +2,7 @@
 """Фоновый сервис отправки спокойных уведомлений и алертов безопасности."""
 
 import asyncio
+import html
 import logging
 from datetime import datetime, timezone
 from typing import Optional
@@ -66,7 +67,7 @@ async def check_and_notify_new_devices(bot) -> int:
             limit += dev.get("subscription_bonus_devices") or 0
         limit_str = "∞" if dev.get("subscription_unlimited_devices") else str(limit or 1)
 
-        text = f"подключено новое устройство: {model}. занято {active_count} из {limit_str} устройств."
+        text = f"подключено новое устройство: {html.escape(model)}. занято {active_count} из {limit_str} устройств."
         kb = device_new_alert_kb(dev["id"])
 
         try:
@@ -90,7 +91,7 @@ async def check_and_notify_inactive_devices(bot) -> int:
         hwid = dev.get("hwid") or str(dev["id"])
         model = (dev.get("device_model") or "").strip() or "устройство"
 
-        text = f"устройство {model} не выходило в сеть больше 30 дней. отключить его, чтобы освободить слот?"
+        text = f"устройство {html.escape(model)} не выходило в сеть больше 30 дней. отключить его, чтобы освободить слот?"
         kb = device_inactive_alert_kb(dev["id"])
 
         try:

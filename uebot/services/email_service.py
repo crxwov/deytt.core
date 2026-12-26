@@ -68,7 +68,7 @@ def _send_resend_http(api_key: str, from_addr: str, to_email: str, subject: str,
         )
         with urllib.request.urlopen(req, timeout=5) as resp:
             if resp.status in (200, 201):
-                logger.info("[EMAIL] Verification code successfully sent to %s via Resend API (HTTP %s)", to_email, resp.status)
+                logger.info("[EMAIL] Verification code sent via Resend API (HTTP %s)", resp.status)
                 return True
     except Exception as exc:
         logger.warning("[EMAIL] Resend API failed (%s), falling back to SMTP", exc)
@@ -115,12 +115,12 @@ def _send_smtp_sync(to_email: str, subject: str, text_body: str, html_body: str)
                 if user and password:
                     server.login(user, password)
                 server.send_message(msg)
-        logger.info("[EMAIL] Verification code successfully sent to %s via %s:%s", to_email, host, port)
+        logger.info("[EMAIL] Verification code sent via %s:%s", host, port)
         return True
     except Exception as exc:
         logger.warning(
-            "[EMAIL] SMTP send to %s via %s:%s failed (%s). Dev fallback: email code recorded in server logs.",
-            to_email, host, port, exc,
+            "[EMAIL] SMTP send via %s:%s failed (%s).",
+            host, port, exc,
         )
         return False
 
@@ -192,7 +192,7 @@ async def send_verification_code(email: str, code: str, purpose: str = "link") -
 </body>
 </html>"""
 
-    logger.info("[VERIFICATION CODE] Code for %s (%s): %s", email_clean, purpose, code)
+    logger.info("[VERIFICATION CODE] Sending verification code (purpose=%s)", purpose)
 
     _host, _port, _user, password, from_addr, _use_tls, _use_ssl = _get_smtp_config()
     resend_key = os.getenv("RESEND_API_KEY", "").strip()

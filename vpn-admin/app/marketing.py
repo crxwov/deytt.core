@@ -49,12 +49,24 @@ def validate_destination(value: str) -> str:
     return value
 
 
-def validate_upload(filename: str, content_type: str, size: int) -> str:
+def has_valid_image_magic(content: bytes, extension: str) -> bool:
+    if extension in {".jpg", ".jpeg"}:
+        return content.startswith(b"\xff\xd8\xff")
+    if extension == ".png":
+        return content.startswith(b"\x89PNG\r\n\x1a\n")
+    if extension == ".webp":
+        return len(content) >= 12 and content[:4] == b"RIFF" and content[8:12] == b"WEBP"
+    return False
+
+
+def validate_upload(filename: str, content_type: str, size: int, head: bytes | None = None) -> str:
     extension = Path(filename or "").suffix.lower()
     if content_type not in ALLOWED_TYPES or extension not in ALLOWED_EXTENSIONS:
         raise ValueError("разрешены только JPG, PNG и WebP")
     if size <= 0 or size > settings.marketing_max_upload_mb * 1024 * 1024:
         raise ValueError(f"размер изображения: до {settings.marketing_max_upload_mb} МБ")
+    if head is not None and not has_valid_image_magic(head, extension):
+        raise ValueError("файл не похож на корректное изображение JPG, PNG или WebP")
     return extension
 
 

@@ -63,8 +63,8 @@ def _set_trusted_device_cookie(response: Response, token: str) -> None:
         value=token,
         httponly=True,
         secure=True,
-        samesite="lax",
-        max_age=31536000,
+        samesite="strict",
+        max_age=30 * 86400,
         path="/admin",
     )
 
@@ -165,11 +165,23 @@ def register(app):
         role = row[3] or ("owner" if row[2] else "")
         if role not in {"owner", "support", "network_operator", "observer"}:
             logger.warning("[AUTH] Admin login denied for a non-admin account")
+            blocked = await login_limiter.record_failed_attempt(client_ip, reason="login_failed")
+            await _audit_login("login_failed", None, "", client_ip)
+            status_code = 401
+            if blocked:
+                if not is_protected_ip(client_ip):
+                    error_msg = "слишком много попыток. IP заблокирован навсегда"
+                    status_code = 403
+                else:
+                    error_msg = "слишком много попыток. вход заблокирован на 15 минут"
+            else:
+                attempts_left = await login_limiter.get_attempts_left(client_ip)
+                error_msg = f"неверный логин или пароль. осталось попыток: {attempts_left}"
             return templates.TemplateResponse(
                 r,
                 "login.html",
-                {"request": r, "has_device_cookie": bool(device_cookie), "error": "у этой учётной записи нет доступа к админке"},
-                status_code=403,
+                {"request": r, "has_device_cookie": bool(device_cookie), "error": error_msg},
+                status_code=status_code,
             )
 
         if row[5]:

@@ -59,7 +59,7 @@ def register(app):
 
         except Exception as e:
             logger.error(f"[SYSTEM] Error getting stats: {e}")
-            stats["error"] = str(e)
+            stats["error"] = "failed to load system stats"
 
         return JSONResponse(stats)
 

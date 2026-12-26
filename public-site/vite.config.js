@@ -11,7 +11,6 @@ export default defineConfig({
   },
   server: {
     port: 4174,
-    host: true,
     strictPort: true
   },
   worker: {

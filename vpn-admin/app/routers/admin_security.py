@@ -45,7 +45,7 @@ def _set_cookie(response, token: str) -> None:
     )
     response.set_cookie(
         "session_token", token, httponly=True, secure=True,
-        samesite="lax", max_age=86400, path="/admin",
+        samesite="strict", max_age=86400, path="/admin",
     )
 
 
@@ -55,7 +55,7 @@ def _set_trusted_device_cookie(response, token: str) -> None:
     )
     response.set_cookie(
         "admin_device_token", token, httponly=True, secure=True,
-        samesite="lax", max_age=31536000, path="/admin",
+        samesite="strict", max_age=30 * 86400, path="/admin",
     )
 
 
@@ -510,6 +510,11 @@ def register(app) -> None:
                     "UPDATE users SET admin_role=$1, is_active=$2 WHERE id=$3",
                     role, active, user_id,
                 )
+                if changed:
+                    await conn.execute(
+                        "UPDATE admin_trusted_devices SET is_active=FALSE WHERE user_id=$1",
+                        user_id,
+                    )
         for token in revoked_tokens:
             db._sessions.pop(token, None)
         return JSONResponse({"ok": True})
@@ -529,6 +534,10 @@ def register(app) -> None:
             )
             if result.endswith(" 0"):
                 return JSONResponse({"error": "учётная запись не найдена"}, status_code=404)
+            await conn.execute(
+                "UPDATE admin_trusted_devices SET is_active=FALSE WHERE user_id=$1",
+                user_id,
+            )
         await _revoke_user_sessions(user_id)
         return JSONResponse({"ok": True})
 

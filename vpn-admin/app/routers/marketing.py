@@ -106,7 +106,7 @@ def register_admin(app):
                 max_bytes = int(settings.marketing_max_upload_mb) * 1024 * 1024
                 for index, upload in enumerate(files):
                     data = await upload.read(max_bytes + 1)
-                    extension = validate_upload(upload.filename or "", upload.content_type or "", len(data))
+                    extension = validate_upload(upload.filename or "", upload.content_type or "", len(data), head=data[:16])
                     stored = stored_filename(extension)
                     path = root / stored
                     path.write_bytes(data)

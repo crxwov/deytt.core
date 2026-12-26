@@ -67,6 +67,8 @@ async def handle_miniapp_platega_checkout(request: web.Request, bot) -> web.Resp
         user = await Database.get_user(tg_id)
         if not user:
             return _json({"ok": False, "error": "not_registered"}, status=404)
+    if user.get("blocked_at") is not None:
+        return _json({"ok": False, "error": "blocked"}, status=403)
 
     purchase = await pricing.resolve_user_purchase(code, tg_id, user=user)
     if not purchase:

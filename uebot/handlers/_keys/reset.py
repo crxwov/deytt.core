@@ -95,6 +95,9 @@ async def reset_all_keys(callback, *, deps):
             new_token = await deps.Database.regenerate_sub_token(tg_id)
             hysteria_url = deps._generate_hysteria_url(new_token)
             await deps.Database.deactivate_user_clients(tg_id, "hysteria")
+            await deps.Database.deactivate_user_clients(tg_id, "multi")
+            await deps.Database.execute("DELETE FROM happ_devices WHERE tg_id=$1", tg_id)
+            await deps.Database.execute("DELETE FROM deytt_app_devices WHERE tg_id=$1", tg_id)
             await deps.Database.create_client(
                 tg_id=tg_id,
                 name=username,
@@ -104,6 +107,7 @@ async def reset_all_keys(callback, *, deps):
             await deps.Database.deactivate_user_clients(tg_id, "wireguard")
             await deps.Database.deactivate_user_clients(tg_id, "wireguard31")
             await deps._ensure_awg31_configs(tg_id, username=username)
+            await deps._sync_xray_clients()
             result_text = (
                 f"{deps.t(lang, 'keys_reset_success')}\n\n"
                 f"{deps.t(lang, 'result_hysteria_key')}\n\n"
@@ -166,12 +170,16 @@ async def reset_single_protocol(callback, *, deps):
                 new_token = await deps.Database.regenerate_sub_token(tg_id)
                 hysteria_url = deps._generate_hysteria_url(new_token)
                 await deps.Database.deactivate_user_clients(tg_id, "hysteria")
+                await deps.Database.deactivate_user_clients(tg_id, "multi")
+                await deps.Database.execute("DELETE FROM happ_devices WHERE tg_id=$1", tg_id)
+                await deps.Database.execute("DELETE FROM deytt_app_devices WHERE tg_id=$1", tg_id)
                 await deps.Database.create_client(
                     tg_id=tg_id,
                     name=username,
                     client_type="hysteria",
                     config=json.dumps({"sub_token": new_token, "hysteria_sub_url": hysteria_url}),
                 )
+                await deps._sync_xray_clients()
                 result_text = (
                     f"{deps.t(lang, 'keys_reset_success')}\n\n"
                     f"{deps.t(lang, 'result_hysteria_key')}\n"

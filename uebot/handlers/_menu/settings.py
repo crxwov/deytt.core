@@ -4,6 +4,7 @@
 import asyncio
 import contextlib
 import secrets
+import time
 from aiogram import F, Router
 from aiogram.filters import BaseFilter
 from aiogram.fsm.context import FSMContext
@@ -26,6 +27,34 @@ from utils.message_manager import MessageManager
 from handlers._menu import common as _common
 
 router = Router(name="menu_settings")
+
+
+_EMAIL_SEND_COOLDOWN_SEC = 60
+_EMAIL_SEND_HOURLY_LIMIT = 5
+_email_send_hits: dict[str, list[float]] = {}
+
+
+def _check_email_send_limit(tg_id: int, email_text: str) -> bool:
+    now = time.monotonic()
+    keys = (f"u:{tg_id}", f"e:{email_text.strip().lower()}")
+    pruned: dict[str, list[float]] = {}
+    for key in keys:
+        hits = [t for t in _email_send_hits.get(key, []) if now - t < 3600]
+        pruned[key] = hits
+        if len(hits) >= _EMAIL_SEND_HOURLY_LIMIT:
+            _email_send_hits[key] = hits
+            return False
+        if hits and now - hits[-1] < _EMAIL_SEND_COOLDOWN_SEC:
+            _email_send_hits[key] = hits
+            return False
+    for key in keys:
+        pruned[key].append(now)
+        _email_send_hits[key] = pruned[key]
+    if len(_email_send_hits) > 5000:
+        stale = [k for k, v in _email_send_hits.items() if not v or now - v[-1] >= 3600]
+        for k in stale:
+            _email_send_hits.pop(k, None)
+    return True
 
 
 class LinkGmailState(StatesGroup):
@@ -227,6 +256,17 @@ async def process_email_input(message: Message, state: FSMContext):
             return
         # Для временных веб-аккаунтов Google/Email (tg_id >= 100_000_000_000) разрешаем объединение
 
+    if not _check_email_send_limit(tg_id, email_text):
+        await MessageManager.send_or_edit(
+            message.bot,
+            message.chat.id,
+            "⏳ слишком частые запросы кода. подождите минуту и попробуйте снова.",
+            reply_markup=gmail_cancel_kb(lang),
+            parse_mode="HTML",
+            banner_name="settings",
+        )
+        return
+
     # Генерируем 6-значный код
     code = f"{secrets.randbelow(900000) + 100000}"
     await Database.create_email_code(email_text, code, tg_id=tg_id, purpose="link")
@@ -269,6 +309,10 @@ async def resend_gmail_code(callback: CallbackQuery, state: FSMContext):
             await callback.answer("сессия ввода истекла, введите email заново", show_alert=True)
             await show_gmail_settings(callback, state)
             return
+
+    if not _check_email_send_limit(tg_id, email_text):
+        await callback.answer("подождите минуту перед повторной отправкой кода", show_alert=True)
+        return
 
     code = f"{secrets.randbelow(900000) + 100000}"
     await Database.create_email_code(email_text, code, tg_id=tg_id, purpose="link")
@@ -342,7 +386,17 @@ async def process_code_input(message: Message, state: FSMContext):
         return
 
     # Код подтверждён — сохраняем привязку!
-    await Database.update_email(tg_id, email_text)
+    updated = await Database.update_email(tg_id, email_text)
+    if not updated:
+        await MessageManager.send_or_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ не удалось привязать эту почту: возможно, она уже занята другим аккаунтом.",
+            reply_markup=gmail_cancel_kb(lang),
+            parse_mode="HTML",
+            banner_name="settings",
+        )
+        return
     await state.clear()
 
     # Возвращаем в меню настроек с временной надписью об успешном подтверждении

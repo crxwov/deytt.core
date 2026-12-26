@@ -133,7 +133,7 @@ export default function FaqPage() {
             <h3 className="text-sm font-medium text-[#f2f4f7]">нужна помощь с настройкой?</h3>
             <p className="text-xs text-[#8b94a3]">напишите напрямую в официальную службу поддержки</p>
           </div>
-          <Button variant="outline" onClick={() => window.open('https://t.me/deytt_support', '_blank')}>
+          <Button variant="outline" onClick={() => window.open('https://t.me/deytt_support', '_blank', 'noopener,noreferrer')}>
             @deytt_support <ExternalLink className="w-3.5 h-3.5 ml-1.5" strokeWidth={1.5} />
           </Button>
         </Card>

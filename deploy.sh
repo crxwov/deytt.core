@@ -320,11 +320,28 @@ env_get() {
 }
 env_upsert() {
     local file="$1" key="$2" value="$3"
-    if grep -qE "^${key}=" "$file"; then
-        sed -i "s|^${key}=.*|${key}=${value}|" "$file"
-    else
-        printf '%s=%s\n' "$key" "$value" >> "$file"
-    fi
+    ENV_FILE_PATH="$file" ENV_KEY="$key" ENV_VALUE="$value" python3 - <<'PY'
+import os
+path = os.environ["ENV_FILE_PATH"]
+key = os.environ["ENV_KEY"]
+value = os.environ["ENV_VALUE"]
+lines = open(path, encoding="utf-8").read().splitlines(True)
+out = []
+found = False
+prefix = f"{key}="
+for line in lines:
+    if line.startswith(prefix):
+        out.append(f"{key}={value}\n")
+        found = True
+    else:
+        out.append(line)
+if not found:
+    if out and not out[-1].endswith("\n"):
+        out[-1] += "\n"
+    out.append(f"{key}={value}\n")
+with open(path, "w", encoding="utf-8") as fh:
+    fh.writelines(out)
+PY
 }
 for miniapp_key in BOT_TOKEN SUPPORT_GROUP_ID REQUIRED_CHANNEL_ID REQUIRED_CHANNEL_URL; do
     miniapp_value="$(env_get "$BOT_ENV_FILE" "$miniapp_key")"
@@ -446,7 +463,7 @@ fi
 
 if [ -n "$TOKEN" ]; then
     # Старые Happ-подписки используют чистые URI.
-    HY_RESPONSE=$(curl "${CURL_OPTS[@]}" "http://localhost:8000/sub/token/$TOKEN?format=hysteria")
+    HY_RESPONSE=$(printf 'url = "http://localhost:8000/sub/token/%s?format=hysteria"\n' "$TOKEN" | curl "${CURL_OPTS[@]}" -K -)
     if ! printf '%s' "$HY_RESPONSE" | (
         cd "$SERVICE_DIR"
         "$SERVICE_PYTHON" -m app.scripts.verify_happ_subscription
@@ -454,8 +471,8 @@ if [ -n "$TOKEN" ]; then
         echo "❌ Happ subscription validation failed"
         exit 1
     fi
-    AWG=$(curl "${CURL_OPTS[@]}" "http://localhost:8000/sub/token/$TOKEN?format=amneziawg" | head -1)
-    SB=$(curl "${CURL_OPTS[@]}" "http://localhost:8000/sub/token/$TOKEN?format=singbox" | python3 -c "import sys,json;d=json.load(sys.stdin);print(len(d.get('outbounds',[])))" 2>/dev/null || echo error)
+    AWG=$(printf 'url = "http://localhost:8000/sub/token/%s?format=amneziawg"\n' "$TOKEN" | curl "${CURL_OPTS[@]}" -K - | head -1)
+    SB=$(printf 'url = "http://localhost:8000/sub/token/%s?format=singbox"\n' "$TOKEN" | curl "${CURL_OPTS[@]}" -K - | python3 -c "import sys,json;d=json.load(sys.stdin);print(len(d.get('outbounds',[])))" 2>/dev/null || echo error)
     # Проверка что ответ содержит profile-title (новый формат)
     if echo "$HY_RESPONSE" | grep -q "#profile-title"; then
         echo "Hysteria format: ✅ (чистые URI с метаданными)"

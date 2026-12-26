@@ -1,4 +1,5 @@
 import AccountDialog from './AccountDialog';
+import { isSafeUrl } from '../lib/safeUrl';
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Check, X, Loader2, ArrowRight, Mail, Sparkles, ExternalLink, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -52,9 +53,9 @@ export default function AuthModal({
   const tgPollIntervalRef = useRef(null);
   const tgWidgetRef = useRef(null);
 
-  // Google client ID
+  // Google client ID (pinned from build config, never overridden by localStorage)
   const [googleClientId] = useState(() => {
-    return localStorage.getItem('deytt_google_client_id') || import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
+    return import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
   });
 
   // Cleanup on unmount or close
@@ -230,31 +231,12 @@ export default function AuthModal({
         return;
       }
     } catch (e) {
-      console.warn('Backend tg verification error, using fallback profile:', e);
+      console.warn('Backend tg verification error:', e);
     }
 
-    const cleanTgUser = {
-      id: `usr_tg_${tgData.id}`,
-      tgId: tgData.id,
-      username: tgData.username ? `@${tgData.username}` : `@${tgData.first_name || 'user'}`,
-      name: [tgData.first_name, tgData.last_name].filter(Boolean).join(' ') || tgData.username || 'telegram user',
-      avatar: tgData.photo_url || '',
-      provider: 'telegram',
-      isSubscribed: false,
-      plan: null,
-      planCode: null,
-      daysLeft: 0,
-      expireDate: null,
-      devicesLimit: 0,
-      devicesUsed: 0,
-      trafficUsed: '0 гб',
-      trafficLimit: '—',
-      subToken: null,
-      devices: [],
-    };
     setIsLoading(false);
     setLoadingProvider(null);
-    onSuccess(cleanTgUser);
+    setErrorMsg('не удалось подтвердить вход через telegram. попробуйте ещё раз.');
   };
 
   // Bot 1-click fallback pairing
@@ -272,7 +254,7 @@ export default function AuthModal({
       });
       if (res.ok) {
         const data = await res.json();
-        setTgBotUrl(data.bot_url);
+        setTgBotUrl(isSafeUrl(data.bot_url, ['https:', 'tg:']) ? data.bot_url : 'https://t.me/deyttbot');
         setIsLoading(false);
         setLoadingProvider(null);
         setTgPolling(true);
@@ -321,7 +303,15 @@ export default function AuthModal({
     setLoadingProvider('google');
 
     const redirectUri = window.location.origin;
-    const nonce = Math.random().toString(36).substring(2, 15);
+    const randomHex = (bytes = 16) => {
+      const buf = new Uint8Array(bytes);
+      window.crypto.getRandomValues(buf);
+      return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+    };
+    const nonce = randomHex(16);
+    const state = randomHex(16);
+    sessionStorage.setItem('deytt_google_oauth_nonce', nonce);
+    sessionStorage.setItem('deytt_google_oauth_state', state);
     const params = new URLSearchParams({
       client_id: googleClientId,
       redirect_uri: redirectUri,
@@ -330,6 +320,7 @@ export default function AuthModal({
       access_type: 'offline',
       prompt: 'select_account',
       nonce,
+      state,
     });
 
     const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;

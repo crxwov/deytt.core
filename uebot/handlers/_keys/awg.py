@@ -38,7 +38,7 @@ def _resolve_awg_lock_path(conf_path: str | Path) -> str:
     conf_parent = Path(conf_path).parent
     if conf_parent.is_dir() and os.access(conf_parent, os.W_OK):
         return str(conf_parent / f".{Path(conf_path).name}.lock")
-    return os.path.join(tempfile.gettempdir(), "sync_awg.lock")
+    raise RuntimeError("No safe writable lock directory available for AWG config lock")
 
 
 @asynccontextmanager
@@ -237,11 +237,12 @@ async def get_server_pubkey(
     rc, stdout, _ = await run(*command)
     if rc == 0 and stdout:
         return stdout
-    try:
-        with open("/etc/amnezia/amneziawg/server_pubkey.txt") as stream:
-            return stream.read().strip()
-    except FileNotFoundError:
-        pass
+    if not is_remote_server(server):
+        try:
+            with open("/etc/amnezia/amneziawg/server_pubkey.txt") as stream:
+                return stream.read().strip()
+        except FileNotFoundError:
+            pass
     raise RuntimeError(f"не удалось получить server pubkey для {interface}")
 
 

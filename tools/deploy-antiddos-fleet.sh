@@ -73,8 +73,9 @@ function apply_host() {
     echo "Backup saved to: $BDIR on $host"
 
     # 3. Create Rollback Script on Host
+    [[ "$BDIR" =~ ^/root/backup-antiddos-[0-9]{8}-[0-9]{6}$ ]] || { echo "ERROR: unexpected backup dir: $BDIR" >&2; exit 1; }
     echo "[3/6] Generating rollback script on $host..."
-    ssh -o BatchMode=yes "$host" "sudo bash -c 'cat > $BDIR/rollback.sh << \"EOF\"
+    ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$host" "sudo bash -c 'cat > $(printf '%q' "$BDIR")/rollback.sh << \"EOF\"
 #!/bin/bash
 set -eu
 echo \"[ROLLBACK] Restoring from $BDIR...\"
@@ -86,7 +87,7 @@ sysctl --system >/dev/null 2>&1 || true
 systemctl restart fail2ban 2>/dev/null || true
 echo \"[ROLLBACK] Completed.\"
 EOF
-chmod 700 $BDIR/rollback.sh
+chmod 700 $(printf '%q' "$BDIR")/rollback.sh
 '"
 
     # 4. Generate & Deploy Sysctl Tuning (calibrated to RAM)
@@ -167,8 +168,9 @@ case "$MODE" in
     --rollback)
         [[ -n "$TARGET_HOST" ]] && [[ -n "${3:-}" ]] || usage
         BACKUP_DIR="$3"
+        [[ "$BACKUP_DIR" =~ ^/root/backup-antiddos-[0-9]{8}-[0-9]{6}$ ]] || { echo "ERROR: invalid backup dir format" >&2; exit 1; }
         echo "Rolling back $TARGET_HOST using $BACKUP_DIR..."
-        ssh -o BatchMode=yes "$TARGET_HOST" "sudo $BACKUP_DIR/rollback.sh"
+        ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$TARGET_HOST" "sudo $(printf '%q' "$BACKUP_DIR")/rollback.sh"
         ;;
     *)
         usage

@@ -19,18 +19,24 @@ from app.config import settings
 from app.database import db
 from app.logging_config import get_logger
 from app.routers._shared.operations import check_rate_limit
+from app.security import get_client_ip
+from app.turnstile import GATE_COOKIE, gate_cookie_is_valid
 from app.tariff_prices import load_catalog
 from app.tariff_catalog import (
     AWG_ADDON_GB_MAX,
     AWG_ADDON_GB_STEP,
     AWG_BASE_GB,
     CUSTOM_MAX_DEVICES,
+    PRICING_CUTOVER_AT,
     PROXY_ADDON_GB_MAX,
     PROXY_ADDON_GB_STEP,
     awg_addon_quote,
+    current_max_months,
     encode_awg_addon,
     encode_proxy_addon,
+    is_renewal_pricing_active,
     proxy_addon_quote,
+    renewal_price_catalog,
 )
 
 from .bot_api import _channel_gate_ok, _create_platega_payment, _create_stars_invoice
@@ -52,6 +58,17 @@ logger = get_logger("tg-miniapp")
 def _guest_tg_id(email: str) -> int:
     identity_hash = int(hashlib.sha256(f"guest:{email}".encode("utf-8")).hexdigest()[:12], 16)
     return GUEST_TG_ID_MIN + identity_hash
+
+
+async def _user_has_paid(tg_id: int) -> bool:
+    if db._pool is None:
+        return False
+    async with db._pool.acquire() as conn:
+        row = await conn.fetchval(
+            "SELECT 1 FROM payments WHERE tg_id=$1 AND reversed_at IS NULL LIMIT 1",
+            tg_id,
+        )
+    return bool(row)
 
 
 async def _resolve_checkout_code(
@@ -121,7 +138,10 @@ async def _resolve_checkout_code(
         code = f"custom_upgrade_{current}_{target}_{days}_{months}"
     else:
         return "", {}, _err(400, "bad_kind")
-    purchase = miniapp_pricing.resolve_purchase(code, price_catalog) if code else None
+    first_month_eligible = not _active_paid_subscription(user) and not await _user_has_paid(tg_id)
+    purchase = miniapp_pricing.resolve_purchase(
+        code, price_catalog, first_month_eligible=first_month_eligible,
+    ) if code else None
     if not purchase:
         return "", {}, _err(400, "payment_unavailable")
     tariff = dict(purchase["tariff"])
@@ -167,9 +187,13 @@ def register(router: APIRouter):
             "tariffs": miniapp_pricing.tariff_catalog_public(price_catalog),
             "custom": {
                 "min_devices": 1, "max_devices": CUSTOM_MAX_DEVICES,
-                "min_months": 1, "max_months": 36,
+                "min_months": 1, "max_months": current_max_months(),
                 "prices": custom_prices,
+                "renewal_prices": renewal_price_catalog()["custom"],
             },
+            "renewal_pricing_active": is_renewal_pricing_active(),
+            "pricing_cutover_at": PRICING_CUTOVER_AT.isoformat(),
+            "renewal_prices": renewal_price_catalog(),
             "addons": {
                 "proxy": {
                     "min_gb": 0, "max_gb": PROXY_ADDON_GB_MAX,
@@ -224,25 +248,31 @@ def register(router: APIRouter):
     @router.post("/api/tg/checkout")
     async def tg_checkout(body: CheckoutBody, r: Request):
         tg_id, error = await _require_tg_id(r)
-        new_token = None
+        is_guest_checkout = False
+        guest_email = ""
         if error:
             if body.method == "platega":
+                client_ip = get_client_ip(r)
+                if not check_rate_limit(f"ip:{client_ip}", "guest_checkout", limit=10, period=300):
+                    return _err(429, "rate_limited")
+                if settings.turnstile_secret and not gate_cookie_is_valid(r.cookies.get(GATE_COOKIE, ""), settings.turnstile_secret):
+                    return _err(403, "captcha_required")
                 email_clean = (body.email or "").strip().lower()
                 if not email_clean or "@" not in email_clean:
-                    guest_token = (r.headers.get("X-Guest-ID") or secrets.token_hex(6)).strip().lower()
+                    guest_token = (r.headers.get("X-Guest-ID") or "").strip().lower()
+                    if not re.fullmatch(r"[a-z0-9_-]{8,64}", guest_token):
+                        guest_token = secrets.token_hex(12)
                     email_clean = f"web_{guest_token}@deytt.space"
                 tg_id = _guest_tg_id(email_clean)
                 async with db._pool.acquire() as conn:
-                    exists = await conn.fetchval("SELECT 1 FROM tg_users WHERE tg_id=$1", tg_id)
-                    if not exists:
-                        await conn.execute(
-                            "INSERT INTO tg_users (tg_id, username, first_name, registered_at, role, access_type, lang, last_activity) "
-                            "VALUES ($1, $2, $3, NOW(), 'user', 'none', 'ru', NOW())",
-                            tg_id, email_clean.split("@")[0], "Web User",
-                        )
-                new_token = await _create_session(
-                    tg_id, int(time.time()), auth_method="guest_checkout"
-                )
+                    exists = await conn.fetchval(
+                        "SELECT 1 FROM tg_users WHERE tg_id=$1 OR LOWER(email)=$2",
+                        tg_id, email_clean,
+                    )
+                if exists:
+                    return _err(409, "account_exists")
+                is_guest_checkout = True
+                guest_email = email_clean
             else:
                 return error
 
@@ -251,19 +281,14 @@ def register(router: APIRouter):
             return error
         if not check_rate_limit(f"tg:{tg_id}", "checkout", limit=12, period=60):
             return _err(429, "rate_limited")
-        user = await _fetch_user(tg_id)
-        if user is None:
-            async with db._pool.acquire() as conn:
-                await conn.execute(
-                    "INSERT INTO tg_users (tg_id, username, first_name, registered_at, role, access_type, lang, last_activity) "
-                    "VALUES ($1, 'web_user', 'Web User', NOW(), 'user', 'none', 'ru', NOW()) ON CONFLICT DO NOTHING",
-                    tg_id,
-                )
+        if is_guest_checkout:
+            user = {"tg_id": tg_id, "lang": "ru", "access_type": "none", "blocked_at": None}
+        else:
             user = await _fetch_user(tg_id)
             if user is None:
                 return _err(404, "not_registered")
-        if user.get("blocked_at") is not None:
-            return _err(403, "blocked")
+            if user.get("blocked_at") is not None:
+                return _err(403, "blocked")
         if body.method != "platega" and not await _channel_gate_ok(tg_id):
             return _err(403, "channel_required", channel_url=settings.required_channel_url)
 
@@ -278,7 +303,10 @@ def register(router: APIRouter):
             if not settings.bot_token:
                 return _err(503, "miniapp_unavailable")
             try:
-                purchase = miniapp_pricing.resolve_purchase(code, price_catalog)
+                first_month_eligible = not _active_paid_subscription(user) and not await _user_has_paid(tg_id)
+                purchase = miniapp_pricing.resolve_purchase(
+                    code, price_catalog, first_month_eligible=first_month_eligible,
+                )
                 if not purchase:
                     return _err(400, "checkout_unavailable")
                 purchase["tariff"] = dict(tariff)
@@ -298,10 +326,27 @@ def register(router: APIRouter):
                     "stars": tariff["stars"]}
 
         if body.method == "platega":
+            if is_guest_checkout:
+                # Use a fresh random guest id if the derived id collided concurrently.
+                async with db._pool.acquire() as conn:
+                    inserted = await conn.fetchval(
+                        "INSERT INTO tg_users (tg_id, username, first_name, registered_at, role, access_type, lang, last_activity) "
+                        "VALUES ($1, $2, $3, NOW(), 'user', 'none', 'ru', NOW()) "
+                        "ON CONFLICT (tg_id) DO NOTHING RETURNING tg_id",
+                        tg_id, guest_email.split("@")[0][:32], "Web User",
+                    )
+                if inserted is None:
+                    return _err(409, "account_exists")
             try:
                 data = await _create_platega_payment(tg_id, code, lang)
             except Exception as error_body:
                 logger.error("[TG] platega checkout failed for %s: %s", tg_id, error_body)
+                if is_guest_checkout:
+                    async with db._pool.acquire() as conn:
+                        await conn.execute(
+                            "DELETE FROM tg_users WHERE tg_id=$1 AND access_type='none'",
+                            tg_id,
+                        )
                 return _err(502, "checkout_unavailable")
             resp = {
                 "method": "platega",
@@ -310,30 +355,28 @@ def register(router: APIRouter):
                 "rubles": data.get("amount", tariff["rubles"]),
                 "code": code,
             }
-            if new_token:
-                resp["token"] = new_token
+            if is_guest_checkout:
+                resp["token"] = await _create_session(
+                    tg_id, int(time.time()), auth_method="guest_checkout"
+                )
             return resp
 
         return _err(400, "bad_method")
 
     @router.get("/api/tg/payment-status")
     async def tg_payment_status(r: Request, external_id: str):
-        tg_id, _ = await _require_tg_id(r)
+        tg_id, error = await _require_tg_id(r)
+        if error:
+            return error
+        if not check_rate_limit(f"tg:{tg_id}", "payment_status", limit=60, period=60):
+            return _err(429, "rate_limited")
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", external_id or ""):
             return _err(400, "bad_id")
         async with db._pool.acquire() as conn:
-            if tg_id:
-                row = await conn.fetchval(
-                    "SELECT 1 FROM payments "
-                    "WHERE tg_id=$1 AND telegram_charge_id = 'platega:' || $2 "
-                    "AND reversed_at IS NULL",
-                    tg_id, external_id,
-                )
-            else:
-                row = await conn.fetchval(
-                    "SELECT 1 FROM payments "
-                    "WHERE telegram_charge_id = 'platega:' || $1 "
-                    "AND reversed_at IS NULL LIMIT 1",
-                    external_id,
-                )
+            row = await conn.fetchval(
+                "SELECT 1 FROM payments "
+                "WHERE tg_id=$1 AND telegram_charge_id = 'platega:' || $2 "
+                "AND reversed_at IS NULL",
+                tg_id, external_id,
+            )
         return {"status": "paid" if row else "pending"}

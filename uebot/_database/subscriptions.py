@@ -260,15 +260,21 @@ class SubscriptionsMixin:
             async with conn.transaction():
                 await conn.execute(
                     """
-                    INSERT INTO user_claim_history (tg_id, trial_claimed_at, referral_rewarded_at)
-                    SELECT u.tg_id, u.trial_used_at, r.rewarded_at
+                    INSERT INTO user_claim_history (tg_id, trial_claimed_at, referral_rewarded_at, first_paid_at)
+                    SELECT u.tg_id, u.trial_used_at, r.rewarded_at,
+                           (SELECT MIN(p.created_at) FROM payments p WHERE p.tg_id = u.tg_id)
                     FROM tg_users u
                     LEFT JOIN referrals r ON r.invitee_tg_id = u.tg_id
                     WHERE u.tg_id = $1
-                      AND (u.trial_used_at IS NOT NULL OR r.rewarded_at IS NOT NULL)
+                      AND (
+                          u.trial_used_at IS NOT NULL
+                          OR r.rewarded_at IS NOT NULL
+                          OR EXISTS (SELECT 1 FROM payments p WHERE p.tg_id = u.tg_id)
+                      )
                     ON CONFLICT (tg_id) DO UPDATE SET
                         trial_claimed_at = COALESCE(user_claim_history.trial_claimed_at, EXCLUDED.trial_claimed_at),
-                        referral_rewarded_at = COALESCE(user_claim_history.referral_rewarded_at, EXCLUDED.referral_rewarded_at)
+                        referral_rewarded_at = COALESCE(user_claim_history.referral_rewarded_at, EXCLUDED.referral_rewarded_at),
+                        first_paid_at = COALESCE(user_claim_history.first_paid_at, EXCLUDED.first_paid_at)
                     """,
                     tg_id,
                 )
@@ -617,7 +623,10 @@ class SubscriptionsMixin:
     @classmethod
     async def has_paid_subscription(cls, tg_id: int) -> bool:
         row = await cls.fetchrow(
-            "SELECT 1 FROM payments WHERE tg_id = $1 LIMIT 1",
+            "SELECT 1 FROM payments WHERE tg_id = $1 "
+            "UNION ALL "
+            "SELECT 1 FROM user_claim_history WHERE tg_id = $1 AND first_paid_at IS NOT NULL "
+            "LIMIT 1",
             tg_id,
         )
         return row is not None

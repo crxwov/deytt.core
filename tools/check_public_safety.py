@@ -22,7 +22,8 @@ FORBIDDEN_NAME_PATTERNS = (
     re.compile(r"(^|/)\.sops\.yaml$", re.I),
     re.compile(r"(^|/)ROADMAP[^/]*\.md$", re.I),
     re.compile(r"(^|/)AGENTS\.md$", re.I),
-    re.compile(r"\.(pem|key|p12|pfx|sqlite|sqlite3|db|log)$", re.I),
+    re.compile(r"(^|/)(id_rsa|id_ed25519|known_hosts)$", re.I),
+    re.compile(r"\.(pem|key|p12|pfx|ppk|sqlite|sqlite3|db|log)$", re.I),
 )
 
 CONTENT_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -31,7 +32,9 @@ CONTENT_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("api-key-sk", re.compile(r"\bsk-[A-Za-z0-9]{20,}\b")),
     ("telegram-bot-token", re.compile(r"(?<!\d)\d{8,10}:[A-Za-z0-9_-]{35}(?!\w)")),
     ("age-secret-key", re.compile("AGE-SECRET-" + "KEY-")),
-    ("mtproxy-ee-secret", re.compile(r"\bee(?!1601020304)[0-9a-fA-F]{66}\b")),
+    ("mtproxy-ee-secret", re.compile(r"\bee(?!1601020304)[0-9a-fA-F]{34,128}\b")),
+    ("wireguard-private-key", re.compile(r"^\s*PrivateKey\s*=\s*(?!<|YOUR_|\$|[a-zA-Z]A{30,})[A-Za-z0-9+/]{42,44}={0,2}\s*$", re.M)),
+    ("postgres-credential-uri", re.compile(r"postgres(?:ql)?://[^:\s/@]+:(?!<|password\b|PASSWORD\b|\$|\{|\*+)[^@\s{}/]+@(?!db\.internal\b)", re.I)),
 )
 
 IPV4_RE = re.compile(r"(?<![\d.])((?:\d{1,3}\.){3}\d{1,3})(?![\d.])")

@@ -199,14 +199,13 @@ async def _release_revoked_app_devices(conn, tg_id: int, token_hash: str) -> Non
 
 
 async def _require_tg_id(request: Request) -> tuple[Optional[int], Optional[JSONResponse]]:
-    """Достаёт tg_id из заголовка или cookie; (tg_id, None) либо (None, ответ-ошибка)."""
+    """Достаёт tg_id из заголовка авторизации; (tg_id, None) либо (None, ответ-ошибка)."""
     auth_header = request.headers.get("Authorization", "")
     bearer_token = auth_header[7:].strip() if auth_header.startswith("Bearer ") else ""
     token = (
         request.headers.get(SESSION_HEADER, "")
         or request.headers.get("X-Session-Token", "")
         or bearer_token
-        or request.cookies.get("tg_session_token", "")
     )
     tg_id = await _resolve_session(token)
     if tg_id is None:

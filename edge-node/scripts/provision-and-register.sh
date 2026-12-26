@@ -124,14 +124,17 @@ umask 077
 
 tar --exclude='edge-node/generated' -czf "$bootstrap_archive" -C "$project_root" \
     edge-node vpn-admin/app/scripts/xray_config_guard.py
-scp "${scp_options[@]}" "$bootstrap_archive" "$target:/tmp/deytt-edge-bootstrap.tar.gz"
-scp "${scp_options[@]}" "$temporary_env" "$target:/tmp/deytt-edge.env"
+remote_stage=$(ssh "${ssh_options[@]}" "$target" "umask 077 && mktemp -d /tmp/deytt-edge.XXXXXXXXXX")
+[ -n "$remote_stage" ] || { echo "failed to create remote stage dir" >&2; exit 1; }
+[[ "$remote_stage" =~ ^/tmp/deytt-edge\.[A-Za-z0-9]{10}$ ]] || { echo "unexpected remote stage dir" >&2; exit 1; }
+scp "${scp_options[@]}" "$bootstrap_archive" "$target:$remote_stage/deytt-edge-bootstrap.tar.gz"
+scp "${scp_options[@]}" "$temporary_env" "$target:$remote_stage/deytt-edge.env"
 if [ "$edge_user" = root ]; then
     ssh "${ssh_options[@]}" "$target" \
-        "install -d -m 0755 /opt/deytt-edge-bootstrap && tar --no-same-owner --no-same-permissions -xzf /tmp/deytt-edge-bootstrap.tar.gz -C /opt/deytt-edge-bootstrap && install -m 0600 /tmp/deytt-edge.env /opt/deytt-edge-bootstrap/edge-node/.env && rm -f /tmp/deytt-edge.env /tmp/deytt-edge-bootstrap.tar.gz && cd /opt/deytt-edge-bootstrap/edge-node && ./scripts/install-${deployment_mode}.sh"
+        "install -d -m 0755 /opt/deytt-edge-bootstrap && tar --no-same-owner --no-same-permissions -xzf '$remote_stage/deytt-edge-bootstrap.tar.gz' -C /opt/deytt-edge-bootstrap && install -m 0600 '$remote_stage/deytt-edge.env' /opt/deytt-edge-bootstrap/edge-node/.env && rm -rf '$remote_stage' && cd /opt/deytt-edge-bootstrap/edge-node && ./scripts/install-${deployment_mode}.sh"
 else
     ssh -tt "${ssh_options[@]}" "$target" \
-        "sudo install -d -m 0755 /opt/deytt-edge-bootstrap && sudo tar --no-same-owner --no-same-permissions -xzf /tmp/deytt-edge-bootstrap.tar.gz -C /opt/deytt-edge-bootstrap && sudo install -m 0600 /tmp/deytt-edge.env /opt/deytt-edge-bootstrap/edge-node/.env && sudo rm -f /tmp/deytt-edge.env /tmp/deytt-edge-bootstrap.tar.gz && cd /opt/deytt-edge-bootstrap/edge-node && sudo ./scripts/install-${deployment_mode}.sh"
+        "sudo install -d -m 0755 /opt/deytt-edge-bootstrap && sudo tar --no-same-owner --no-same-permissions -xzf '$remote_stage/deytt-edge-bootstrap.tar.gz' -C /opt/deytt-edge-bootstrap && sudo install -m 0600 '$remote_stage/deytt-edge.env' /opt/deytt-edge-bootstrap/edge-node/.env && rm -rf '$remote_stage' && cd /opt/deytt-edge-bootstrap/edge-node && sudo ./scripts/install-${deployment_mode}.sh"
 fi
 
 cd "$vpn_admin_root"

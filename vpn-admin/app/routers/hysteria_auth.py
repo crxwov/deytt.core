@@ -1,11 +1,16 @@
 """Route group extracted from the legacy admin router: hysteria_auth."""
 
 import hmac
+import re
 
 from app.external_probe import probe_subscription_token
+from app.routers._shared.operations import check_rate_limit
+from app.security import get_client_ip
 from app.vpn_diagnostics import mark_vpn_outcome
 
 from .shared import *  # noqa: F403
+
+_VALID_AUTH_RE = re.compile(r"^[A-Za-z0-9._-]{8,128}$")
 
 
 def register(app):
@@ -27,11 +32,27 @@ def register(app):
             tx = body.get("tx", 0)
             mark_vpn_outcome(r, "auth_received", token=auth)
 
-            if not auth:
+            if not auth or not isinstance(auth, str) or not _VALID_AUTH_RE.fullmatch(auth):
+                client_ip = get_client_ip(r)
+                if not check_rate_limit(f"hyst:{client_ip}", "hysteria_auth_bad", limit=30, period=60):
+                    mark_vpn_outcome(r, "rate_limited")
+                    return StarletteResponse(
+                        content=json.dumps({"ok": False, "error": "rate limited"}),
+                        status_code=429,
+                        media_type="application/json"
+                    )
                 mark_vpn_outcome(r, "missing_auth")
                 return StarletteResponse(
                     content=json.dumps({"ok": False, "error": "no auth"}),
                     status_code=200,
+                    media_type="application/json"
+                )
+
+            if not check_rate_limit(f"hyst:{get_client_ip(r)}", "hysteria_auth", limit=600, period=60):
+                mark_vpn_outcome(r, "rate_limited")
+                return StarletteResponse(
+                    content=json.dumps({"ok": False, "error": "rate limited"}),
+                    status_code=429,
                     media_type="application/json"
                 )
 

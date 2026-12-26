@@ -42,7 +42,7 @@ def _resolve_lock_file() -> str:
     run_lock_dir = Path("/run/lock")
     if run_lock_dir.is_dir() and os.access(run_lock_dir, os.W_OK):
         return str(run_lock_dir / "sync_awg.lock")
-    return os.path.join(tempfile.gettempdir(), "sync_awg.lock")
+    raise RuntimeError("No safe writable lock directory available (/run/lock)")
 
 
 # Конфигурация интерфейсов: {conf_path: subnet_prefix}
@@ -176,8 +176,15 @@ async def get_active_clients_from_pg():
                 FROM clients c
                 LEFT JOIN tg_users u ON u.tg_id = c.tg_id
                 WHERE c.type IN ('wireguard', 'wireguard31')
-                  AND c.is_active=TRUE AND c.client_pubkey IS NOT NULL
-                  AND (c.tg_id IS NULL OR u.blocked_at IS NULL)
+                  AND c.is_active = 1 AND c.client_pubkey IS NOT NULL
+                  AND (
+                      c.tg_id IS NULL
+                      OR (
+                          u.blocked_at IS NULL
+                          AND u.access_type IN ('trial', 'premium')
+                          AND (u.subscription_expires_at IS NULL OR u.subscription_expires_at > NOW())
+                      )
+                  )
             """)
             return [(row['client_pubkey'], row['ip_address']) for row in rows]
         finally:

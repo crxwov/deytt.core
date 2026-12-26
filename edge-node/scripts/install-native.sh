@@ -46,9 +46,9 @@ bash "$tmp_dir/install-hysteria.sh" --version "$HYSTERIA_VERSION"
 "$EDGE_ROOT/scripts/render.sh"
 if [ -s /usr/local/etc/xray/config.json ]; then
     # Повторная установка не должна обнулить уже синхронизированные UUID.
-    install -m 0644 /usr/local/etc/xray/config.json "$EDGE_ROOT/generated/xray/config.json"
+    install -m 0640 /usr/local/etc/xray/config.json "$EDGE_ROOT/generated/xray/config.json"
 fi
-install -D -o root -g root -m 0644 "$EDGE_ROOT/generated/xray/config.json" \
+install -D -o root -g root -m 0640 "$EDGE_ROOT/generated/xray/config.json" \
     /usr/local/etc/xray/config.json
 install -d -o root -g root -m 0755 /var/www/deytt-transport-cover
 install -o root -g root -m 0644 "$EDGE_ROOT/generated/transport-cover/"*.html \

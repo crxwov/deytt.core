@@ -4,6 +4,7 @@ After=network.target xray.service
 
 [Service]
 Type=simple
+User=nobody
 EnvironmentFile=/etc/deytt/personal-lte.env
 RuntimeDirectory=deytt-personal-lte
 RuntimeDirectoryMode=0700
@@ -12,6 +13,12 @@ ExecStart=/usr/local/bin/xray run -config /run/deytt-personal-lte/config.json
 Restart=on-failure
 RestartSec=5
 UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
 
 [Install]
 WantedBy=multi-user.target

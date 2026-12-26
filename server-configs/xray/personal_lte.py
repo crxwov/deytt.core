@@ -55,7 +55,28 @@ def build_config(clients: list[dict]) -> dict:
                 "serverMaxHeaderBytes": 32768,
             }},
         }],
-        "outbounds": [{"protocol": "freedom", "tag": "direct"}],
+        "routing": {
+            "domainStrategy": "IPIfNonMatch",
+            "rules": [{
+                "type": "field",
+                "ip": [
+                    "geoip:private",
+                    "127.0.0.0/8",
+                    "::1/128",
+                    "10.0.0.0/8",
+                    "172.16.0.0/12",
+                    "192.168.0.0/16",
+                    "169.254.0.0/16",
+                    "fc00::/7",
+                    "fe80::/10",
+                ],
+                "outboundTag": "block",
+            }],
+        },
+        "outbounds": [
+            {"protocol": "freedom", "tag": "direct"},
+            {"protocol": "blackhole", "tag": "block"},
+        ],
     }
 
 

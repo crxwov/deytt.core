@@ -266,18 +266,30 @@ class UsersMixin:
     async def update_email(cls, tg_id: int, email: Optional[str]) -> bool:
         """Обновляет привязанный email пользователя (или очищает при None)."""
         clean = email.strip().lower() if email else None
-        if clean:
-            # Очищаем эту почту у других аккаунтов (например, временных веб-аккаунтов Google/Email)
-            await cls.execute(
-                "UPDATE tg_users SET email = NULL WHERE LOWER(email) = $1 AND tg_id != $2",
-                clean,
-                tg_id,
-            )
-        res = await cls.execute(
-            "UPDATE tg_users SET email = $1 WHERE tg_id = $2",
-            clean,
-            tg_id,
-        )
+        async with cls._pool.acquire() as conn:
+            async with conn.transaction():
+                if clean:
+                    real_owner = await conn.fetchval(
+                        "SELECT tg_id FROM tg_users "
+                        "WHERE LOWER(email) = $1 AND tg_id != $2 AND tg_id < 100000000000 "
+                        "LIMIT 1 FOR UPDATE",
+                        clean,
+                        tg_id,
+                    )
+                    if real_owner is not None:
+                        return False
+                    # Очищаем эту почту только у временных веб-аккаунтов (tg_id >= 100_000_000_000)
+                    await conn.execute(
+                        "UPDATE tg_users SET email = NULL "
+                        "WHERE LOWER(email) = $1 AND tg_id != $2 AND tg_id >= 100000000000",
+                        clean,
+                        tg_id,
+                    )
+                res = await conn.execute(
+                    "UPDATE tg_users SET email = $1 WHERE tg_id = $2",
+                    clean,
+                    tg_id,
+                )
         return "UPDATE 1" in str(res)
 
     @classmethod

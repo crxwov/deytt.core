@@ -49,29 +49,37 @@ class ReferralsMixin:
     async def reward_referral_on_payment(
         cls, invitee_tg_id: int, discount_percent: int = 10
     ) -> Optional[int]:
-        """Начисляет пригласившему скидку (по умолчанию 10%) на следующее продление при оплате друга."""
+        """Начисляет пригласившему скидку (по умолчанию 10%) один раз при первой оплате друга."""
         if discount_percent <= 0:
             return None
         async with cls._pool.acquire() as conn:
             async with conn.transaction():
                 referral = await conn.fetchrow(
-                    "SELECT inviter_tg_id FROM referrals WHERE invitee_tg_id=$1",
+                    "SELECT inviter_tg_id, payment_rewarded_at FROM referrals "
+                    "WHERE invitee_tg_id=$1 FOR UPDATE",
                     invitee_tg_id,
                 )
-                if not referral:
+                if not referral or referral.get("payment_rewarded_at") is not None:
                     return None
                 inviter_tg_id = referral["inviter_tg_id"]
                 if not inviter_tg_id or inviter_tg_id == invitee_tg_id:
                     return None
-                # Устанавливаем скидку на следующее продление
                 await conn.execute(
                     """
                     UPDATE tg_users
-                    SET promo_discount_percent = GREATEST(COALESCE(promo_discount_percent, 0), $2)
+                    SET promo_discount_percent = GREATEST(COALESCE(promo_discount_percent, 0), $2),
+                        promo_discount_expires_at = GREATEST(
+                            COALESCE(promo_discount_expires_at, NOW()),
+                            NOW() + INTERVAL '30 days'
+                        )
                     WHERE tg_id = $1
                     """,
                     inviter_tg_id,
                     discount_percent,
+                )
+                await conn.execute(
+                    "UPDATE referrals SET payment_rewarded_at = NOW() WHERE invitee_tg_id = $1",
+                    invitee_tg_id,
                 )
                 return int(inviter_tg_id)
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { QrCode, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import LocalQrCode from './LocalQrCode';
 
 export default function QrCodeInsert() {
   const [activeTab, setActiveTab] = useState('apk');
@@ -60,13 +61,13 @@ export default function QrCodeInsert() {
 
       {/* High-Contrast Crisp QR Visual Box */}
       <div className="shrink-0 p-4 rounded-2xl bg-[#ffffff] shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-center gap-2">
-        <img
-          src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=111418&bgcolor=ffffff&data=${encodeURIComponent(
-            activeTab === 'apk' ? apkUrl : botUrl
-          )}`}
+        <LocalQrCode
+          value={activeTab === 'apk' ? apkUrl : botUrl}
+          size={160}
+          color="#111418"
+          bgColor="#ffffff"
           alt="qr-код для загрузки клиента deytt"
           className="w-36 h-36 block rounded-xl select-none"
-          loading="lazy"
         />
         <span className="text-[11px] font-mono text-[#111418] font-semibold tracking-tight">
           {activeTab === 'apk' ? 'deytt./connect apk' : '@deyttbot'}

@@ -170,7 +170,7 @@ def register(app):
                         )
                 logger.error(f"[ADD CLIENT ERROR] {e}", exc_info=True)
                 return RedirectResponse(
-                    url=f"/clients?error={urllib.parse.quote(str(e))}", status_code=302
+                    url="/clients?error=failed_to_add_client", status_code=302
                 )
 
             return RedirectResponse(url="/clients?success=1", status_code=302)

@@ -11,10 +11,15 @@ from tariff_catalog import (
     AWG_BASE_GB,
     CUSTOM_MAX_DEVICES,
     PRESET_BY_DEVICES,
+    RENEWAL_CUSTOM_DEVICE_PRICES,
+    RENEWAL_PRESET_TARIFFS,
+    compute_subscription_price,
+    current_max_months,
     encode_awg_addon,
     encode_proxy_addon,
-    tariff_name_for_devices,
+    is_renewal_pricing_active,
     split_purchase_addons,
+    tariff_name_for_devices,
 )
 
 # Raw callbacks lack quote snapshots, so their pre-grid entitlements must stay fixed.
@@ -43,7 +48,10 @@ _LEGACY_CUSTOM_PRICES.update({
 })
 
 
-def _custom_tariff(code: str, custom_prices: dict | None = None) -> dict | None:
+def _custom_tariff(
+    code: str, custom_prices: dict | None = None, *,
+    first_month_eligible: bool = True, now: datetime | None = None,
+) -> dict | None:
     parts = code.split("_")
     if len(parts) != 3 or parts[0] != "custom":
         return None
@@ -51,22 +59,30 @@ def _custom_tariff(code: str, custom_prices: dict | None = None) -> dict | None:
         devices, months = int(parts[1]), int(parts[2])
     except ValueError:
         return None
-    if not 1 <= devices <= CUSTOM_MAX_DEVICES or not 1 <= months <= 36:
+    if not 1 <= devices <= CUSTOM_MAX_DEVICES or not 1 <= months <= current_max_months(now):
         return None
-    monthly = (custom_prices or CUSTOM_TARIFFS_BY_DEVICES)[devices]
+    base_prices = custom_prices or CUSTOM_TARIFFS_BY_DEVICES
+    rubles, stars = compute_subscription_price(
+        devices, months, base_prices, RENEWAL_CUSTOM_DEVICE_PRICES,
+        first_month_eligible=first_month_eligible, now=now,
+    )
     return {
         "name": tariff_name_for_devices(devices), "devices": devices, "months": months,
-        "rubles": monthly["rubles"] * months, "stars": monthly["stars"] * months,
+        "rubles": rubles, "stars": stars,
     }
 
 
 def _device_addon_tariff(
-    current: int, target: int, days: int, custom_prices: dict | None = None,
+    current: int, target: int, days: int, custom_prices: dict | None = None, *,
+    now: datetime | None = None,
 ) -> dict | None:
     if not 1 <= current < target <= CUSTOM_MAX_DEVICES or not 1 <= days <= 1095:
         return None
-    custom_prices = custom_prices or CUSTOM_TARIFFS_BY_DEVICES
-    before, after = custom_prices[current], custom_prices[target]
+    if is_renewal_pricing_active(now):
+        prices = RENEWAL_CUSTOM_DEVICE_PRICES
+    else:
+        prices = custom_prices or CUSTOM_TARIFFS_BY_DEVICES
+    before, after = prices[current], prices[target]
     return {
         "name": tariff_name_for_devices(target), "devices": target, "months": 0,
         "rubles": max(20, ceil((after["rubles"] - before["rubles"]) * days / 30)),
@@ -76,11 +92,13 @@ def _device_addon_tariff(
 
 
 def _time_addon_tariff(
-    devices: int, months: int, custom_prices: dict | None = None,
+    devices: int, months: int, custom_prices: dict | None = None, *,
+    now: datetime | None = None,
 ) -> dict | None:
-    if not 1 <= devices <= CUSTOM_MAX_DEVICES or not 1 <= months <= 36:
+    if not 1 <= devices <= CUSTOM_MAX_DEVICES or not 1 <= months <= current_max_months(now):
         return None
-    monthly = (custom_prices or CUSTOM_TARIFFS_BY_DEVICES)[devices]
+    prices = RENEWAL_CUSTOM_DEVICE_PRICES if is_renewal_pricing_active(now) else (custom_prices or CUSTOM_TARIFFS_BY_DEVICES)
+    monthly = prices[devices]
     return {
         "name": tariff_name_for_devices(devices), "devices": devices, "months": months,
         "rubles": monthly["rubles"] * months, "stars": monthly["stars"] * months,
@@ -90,14 +108,14 @@ def _time_addon_tariff(
 
 def _upgrade_tariff(
     current: int, extra: int, days: int, months: int,
-    custom_prices: dict | None = None,
+    custom_prices: dict | None = None, *, now: datetime | None = None,
 ) -> dict | None:
     """Апгрейд текущей подписки: доплата за разницу устройств за остаток срока плюс целые месяцы по новому лимиту."""
     target = current + extra
     if (
         not 1 <= current <= CUSTOM_MAX_DEVICES
         or not 1 <= target <= CUSTOM_MAX_DEVICES
-        or not 0 <= months <= 36
+        or not 0 <= months <= current_max_months(now)
         or extra < 0
     ):
         return None
@@ -105,13 +123,13 @@ def _upgrade_tariff(
         return None
     rubles, stars = 0, 0
     if extra > 0:
-        device_part = _device_addon_tariff(current, target, days, custom_prices)
+        device_part = _device_addon_tariff(current, target, days, custom_prices, now=now)
         if not device_part:
             return None
         rubles += device_part["rubles"]
         stars += device_part["stars"]
     if months > 0:
-        time_part = _time_addon_tariff(target, months, custom_prices)
+        time_part = _time_addon_tariff(target, months, custom_prices, now=now)
         if not time_part:
             return None
         rubles += time_part["rubles"]
@@ -137,13 +155,14 @@ def _proxy_only_tariff(addon: dict) -> dict:
 
 
 def custom_purchase_code(
-    devices: int, months: int, proxy_gb: int = 0, awg_extra_gb: int = 0,
+    devices: int, months: int, proxy_gb: int = 0, awg_extra_gb: int = 0, *,
+    now: datetime | None = None,
 ) -> str | None:
     """Собирает серверно проверяемый код единого custom-конструктора."""
     devices, months, proxy_gb, awg_extra_gb = (
         int(devices), int(months), int(proxy_gb), int(awg_extra_gb)
     )
-    if not 0 <= devices <= CUSTOM_MAX_DEVICES or not 1 <= months <= 36:
+    if not 0 <= devices <= CUSTOM_MAX_DEVICES or not 1 <= months <= current_max_months(now):
         return None
     if devices == 0 and proxy_gb <= 0:
         return None
@@ -163,11 +182,18 @@ def custom_purchase(devices: int, months: int, proxy_gb: int = 0) -> dict | None
 
 
 def _tariff(
-    code: str, tariffs: dict | None = None, custom_prices: dict | None = None,
+    code: str, tariffs: dict | None = None, custom_prices: dict | None = None, *,
+    first_month_eligible: bool = True, now: datetime | None = None,
 ) -> dict | None:
     tariffs = tariffs or TARIFFS
     custom_prices = custom_prices or CUSTOM_TARIFFS_BY_DEVICES
-    tariff = tariffs.get(code) or _custom_tariff(code, custom_prices)
+    preset = tariffs.get(code)
+    if preset:
+        if is_renewal_pricing_active(now) and not first_month_eligible and code in RENEWAL_PRESET_TARIFFS:
+            renewal = RENEWAL_PRESET_TARIFFS[code]
+            return {**preset, "rubles": renewal.price_rub, "stars": renewal.price_stars}
+        return preset
+    tariff = _custom_tariff(code, custom_prices, first_month_eligible=first_month_eligible, now=now)
     if tariff:
         return tariff
     parts = code.split("_")
@@ -176,17 +202,17 @@ def _tariff(
             current, target, days, months = (int(part) for part in parts[2:6])
         except ValueError:
             return None
-        return _upgrade_tariff(current, target - current, days, months, custom_prices)
+        return _upgrade_tariff(current, target - current, days, months, custom_prices, now=now)
     if len(parts) == 6 and parts[:3] == ["custom", "add", "devices"]:
         try:
             return _device_addon_tariff(
-                int(parts[3]), int(parts[4]), int(parts[5]), custom_prices,
+                int(parts[3]), int(parts[4]), int(parts[5]), custom_prices, now=now,
             )
         except ValueError:
             return None
     if len(parts) == 5 and parts[:3] == ["custom", "add", "time"]:
         try:
-            return _time_addon_tariff(int(parts[3]), int(parts[4]), custom_prices)
+            return _time_addon_tariff(int(parts[3]), int(parts[4]), custom_prices, now=now)
         except ValueError:
             return None
     return None
@@ -278,6 +304,7 @@ def _price_tables(
 def resolve_purchase(
     code: str, price_catalog: dict | None = None, *,
     tariffs: dict | None = None, custom_prices: dict | None = None,
+    first_month_eligible: bool = True, now: datetime | None = None,
 ) -> dict | None:
     """Разобрать код покупки: база + AWG-квота + опциональный прокси-аддон.
 
@@ -322,7 +349,10 @@ def resolve_purchase(
             "proxy_addon": proxy_addon,
             "awg_addon": None,
         }
-    tariff = _tariff(base_code, tariffs, custom_prices)
+    tariff = _tariff(
+        base_code, tariffs, custom_prices,
+        first_month_eligible=first_month_eligible, now=now,
+    )
     if not tariff:
         return None
     if (proxy_addon or awg_addon) and tariff.get("kind"):
@@ -374,6 +404,8 @@ async def _validate_user_addon_purchase(
         # покупка нового базового тарифа с иным числом устройств запрещена.
         if user is None:
             user = await _fetch_user_for_validation(tg_id)
+        if user and user.get("blocked_at") is not None:
+            return False
         if user and user.get("access_type") == "premium" and user.get("blocked_at") is None:
             expires_at = user.get("subscription_expires_at")
             if expires_at is not None:
@@ -416,9 +448,29 @@ async def _validate_user_addon_purchase(
     return max(1, actual_days - 1) <= days <= actual_days + 1
 
 
+async def _is_first_month_eligible(tg_id: int, user: dict | None = None) -> bool:
+    """New users get first-month prices; active or previously paid users pay renewal rates."""
+    if user and user.get("access_type") == "premium" and user.get("blocked_at") is None:
+        expires_at = user.get("subscription_expires_at")
+        if expires_at is not None:
+            now = datetime.now(timezone.utc) if getattr(expires_at, "tzinfo", None) else datetime.utcnow()
+            if expires_at > now:
+                return False
+    from database import Database
+    from _database.subscriptions import SubscriptionsMixin
+
+    if (
+        Database._pool is None
+        and getattr(Database.has_paid_subscription, "__func__", None)
+        is getattr(SubscriptionsMixin.has_paid_subscription, "__func__", None)
+    ):
+        return True
+    return not bool(await Database.has_paid_subscription(tg_id))
+
+
 async def resolve_user_purchase(
     code: str, tg_id: int, *, user: dict | None = None,
-    use_current_catalog: bool = True,
+    use_current_catalog: bool = True, now: datetime | None = None,
 ) -> dict | None:
     """Resolve a purchase with the user's currently active promo discount."""
     from database import Database
@@ -428,7 +480,10 @@ async def resolve_user_purchase(
         price_catalog = await Database.get_tariff_price_catalog()
         if price_catalog is None:
             return None
-    purchase = resolve_purchase(code, price_catalog)
+    first_month_eligible = await _is_first_month_eligible(tg_id, user=user)
+    purchase = resolve_purchase(
+        code, price_catalog, first_month_eligible=first_month_eligible, now=now,
+    )
     if not purchase:
         return None
     if not await _validate_user_addon_purchase(
@@ -480,14 +535,25 @@ async def resolve_checkout_reference(
     return (reference, purchase, None) if purchase else None
 
 
-async def current_tariffs() -> dict:
+async def current_tariffs(tg_id: int | None = None, *, now: datetime | None = None) -> dict:
     """Return tariff metadata overlaid with the shared catalog's active prices."""
     from database import Database
 
-    if Database._pool is None:
-        return TARIFFS
-    tables = _price_tables(await Database.get_tariff_price_catalog())
-    return tables[0] if tables else TARIFFS
+    base = TARIFFS
+    if Database._pool is not None:
+        tables = _price_tables(await Database.get_tariff_price_catalog())
+        if tables:
+            base = tables[0]
+    if is_renewal_pricing_active(now) and tg_id is not None and not await _is_first_month_eligible(tg_id):
+        return {
+            code: {
+                **tariff,
+                "rubles": RENEWAL_PRESET_TARIFFS[code].price_rub,
+                "stars": RENEWAL_PRESET_TARIFFS[code].price_stars,
+            }
+            for code, tariff in base.items()
+        }
+    return base
 
 
 async def active_promo_discount_percent(tg_id: int) -> int:

@@ -483,7 +483,8 @@ class AdminRepositoryMixin:
             async with self._pool.acquire() as conn:
                 row = await conn.fetchrow(
                     "SELECT id FROM admin_trusted_devices "
-                    "WHERE user_id=$1 AND device_token_hash=$2 AND is_active=TRUE",
+                    "WHERE user_id=$1 AND device_token_hash=$2 AND is_active=TRUE "
+                    "AND created_at > NOW() - INTERVAL '30 days'",
                     user_id, token_hash,
                 )
                 if row:
