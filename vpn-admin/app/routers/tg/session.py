@@ -21,10 +21,9 @@ from app.telegram_webapp import (
     session_expiry,
 )
 
-from .common import _err, _iso, _utcnow
+from .bot_api import _channel_gate_ok
+from .common import TELEGRAM_TG_ID_MAX, _err, _iso, _utcnow
 
-# Telegram user IDs range from 1 to 0xFFFFFFFFFF (core.telegram.org/api/bots/ids).
-TELEGRAM_TG_ID_MAX = 0xFFFFFFFFFF
 GOOGLE_TG_ID_MIN = 1_000_000_000_000_000
 GOOGLE_TG_ID_MAX = GOOGLE_TG_ID_MIN + 16**13
 GUEST_TG_ID_MIN = 6_000_000_000_000_000
@@ -58,6 +57,9 @@ async def _fetch_login_user(tg_id: int, *, conn) -> Optional[dict]:
         or user.get("access_type") not in (None, "none")
         or user.get("trial_used_at") is not None
     ):
+        return user
+
+    if not await _channel_gate_ok(tg_id, conn=conn):
         return user
 
     # Share the bot's claim history so both entry points grant at most one trial.

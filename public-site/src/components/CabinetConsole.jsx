@@ -132,6 +132,7 @@ export default function CabinetConsole({
   onOpenCheckout,
   onOpenAuth,
   onNavigate,
+  onRefreshUser,
 }) {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'keys' | 'devices' | 'settings'
   const [copiedKey, setCopiedKey] = useState(null);
@@ -184,8 +185,12 @@ export default function CabinetConsole({
 
   const [awgVersion, setAwgVersion] = useState('31'); // '31' | '15'
   const sessionToken = user && (user.token || localStorage.getItem('tg_session_token'));
-  const [subscriptionToken, setSubscriptionToken] = useState(effectiveUser.subToken || '');
+  const [subscriptionToken, setSubscriptionToken] = useState(effectiveUser.channelRequired ? '' : (effectiveUser.subToken || ''));
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [keysChannelRequired, setKeysChannelRequired] = useState(Boolean(effectiveUser.channelRequired));
+  const [keysChannelUrl, setKeysChannelUrl] = useState(effectiveUser.channelUrl || '');
+  const [checkingChannel, setCheckingChannel] = useState(false);
+  const [channelCheckNotice, setChannelCheckNotice] = useState('');
   const subAddUrl = subscriptionToken ? `https://getmy.deytt.space/sub/token/${subscriptionToken}/add` : '';
   const amneziaUrl = subscriptionToken ? `https://getmy.deytt.space/amnezia/token/${subscriptionToken}?version=${awgVersion}&name=deytt` : '';
 
@@ -457,7 +462,17 @@ export default function CabinetConsole({
         setDevicesList(mapped);
         setSubscriptionToken(token);
         setSessionExpired(false);
+        setKeysChannelRequired(false);
+        setChannelCheckNotice('');
         return Boolean(token);
+      } else if (res.status === 403) {
+        const data = await res.json().catch(() => ({}));
+        if (!request.signal.aborted && data?.error === 'channel_required') {
+          setKeysChannelRequired(true);
+          setKeysChannelUrl(data.channel_url || effectiveUser.channelUrl || '');
+          setSubscriptionToken('');
+          return false;
+        }
       } else if (res.status === 401) {
         if (!request.signal.aborted) {
           setSessionExpired(true);
@@ -471,14 +486,49 @@ export default function CabinetConsole({
         setLoadingDevices(false);
       }
     }
-    if (!request.signal.aborted && !subscriptionToken && effectiveUser.subToken) {
-      setSubscriptionToken(effectiveUser.subToken);
+    if (!request.signal.aborted && effectiveUser.subToken && !effectiveUser.channelRequired && !keysChannelRequired) {
+      setSubscriptionToken((current) => current || effectiveUser.subToken);
     }
     return false;
-  }, [sessionToken, effectiveUser.subToken]);
+  }, [sessionToken, effectiveUser.subToken, effectiveUser.channelRequired, effectiveUser.channelUrl, keysChannelRequired]);
 
   useEffect(() => {
-    if (effectiveUser.subToken) {
+    setKeysChannelRequired(Boolean(effectiveUser.channelRequired));
+    setKeysChannelUrl(effectiveUser.channelUrl || '');
+    if (effectiveUser.channelRequired) {
+      setSubscriptionToken('');
+    } else if (effectiveUser.subToken) {
+      setSubscriptionToken(effectiveUser.subToken);
+    }
+  }, [effectiveUser.channelRequired, effectiveUser.channelUrl, effectiveUser.subToken]);
+
+  const handleCheckChannel = useCallback(async () => {
+    if (checkingChannel) return;
+    setCheckingChannel(true);
+    setChannelCheckNotice('');
+    try {
+      const refreshed = await onRefreshUser?.();
+      if (refreshed?.channelRequired) {
+        setKeysChannelRequired(true);
+        setKeysChannelUrl(refreshed.channelUrl || keysChannelUrl || effectiveUser.channelUrl || '');
+        setSubscriptionToken('');
+        setChannelCheckNotice('подписка пока не найдена, подпишитесь на канал и попробуйте ещё раз');
+        return;
+      }
+      const hasToken = await fetchDevices();
+      if (!hasToken && !refreshed?.isSubscribed) {
+        setChannelCheckNotice('подписка пока не найдена, подпишитесь на канал и попробуйте ещё раз');
+      } else if (hasToken) {
+        setKeysChannelRequired(false);
+        setChannelCheckNotice('');
+      }
+    } finally {
+      setCheckingChannel(false);
+    }
+  }, [checkingChannel, effectiveUser.channelUrl, fetchDevices, keysChannelUrl, onRefreshUser]);
+
+  useEffect(() => {
+    if (effectiveUser.subToken && !effectiveUser.channelRequired) {
       setSubscriptionToken(effectiveUser.subToken);
     }
     if (effectiveUser.devices?.length && devicesList.length === 0) {
@@ -494,7 +544,7 @@ export default function CabinetConsole({
       keysRequest.current?.abort();
       keysRequest.current = null;
     };
-  }, [fetchDevices, effectiveUser.subToken, effectiveUser.devices]);
+  }, [fetchDevices, effectiveUser.subToken, effectiveUser.channelRequired, effectiveUser.devices]);
 
   const handleCopy = async (text, keyId) => {
     if (!text) return;
@@ -785,7 +835,48 @@ export default function CabinetConsole({
       {/* Tab 1: Keys & Protocols */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          {!isSubscribed ? (
+          {(keysChannelRequired || effectiveUser.channelRequired) ? (
+            <div className="p-8 sm:p-12 rounded-3xl border border-[var(--cab-line)] bg-[var(--cab-surface)] text-center space-y-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--cab-raised)] border border-[var(--cab-line)] flex items-center justify-center text-[var(--cab-active)]">
+                <Send className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5 max-w-md mx-auto">
+                <h3 className="text-base sm:text-lg font-medium text-[var(--cab-text)]">
+                  подпишитесь на канал
+                </h3>
+                <p className="text-xs sm:text-sm text-[var(--cab-muted)] leading-relaxed">
+                  чтобы получить пробный доступ и ссылки подключения, подпишитесь на наш telegram-канал и нажмите проверить подписку.
+                </p>
+              </div>
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                {(keysChannelUrl || effectiveUser.channelUrl) && (
+                  <Button
+                    type="button"
+                    onClick={() => openSafeExternal(keysChannelUrl || effectiveUser.channelUrl)}
+                    className="px-6 py-2.5 rounded-2xl bg-[var(--cab-active)] hover:bg-[var(--cab-active)]/90 text-[var(--cab-base)] text-xs font-semibold transition-colors gap-1.5"
+                  >
+                    <span>подписаться на канал</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={checkingChannel}
+                  onClick={handleCheckChannel}
+                  className="px-5 py-2.5 rounded-2xl text-xs font-medium gap-1.5"
+                >
+                  {checkingChannel && <RefreshCw className="w-3.5 h-3.5 motion-safe:animate-spin" />}
+                  <span>проверить подписку</span>
+                </Button>
+              </div>
+              {channelCheckNotice && (
+                <p role="status" className="text-xs text-[var(--cab-muted)]">
+                  {channelCheckNotice}
+                </p>
+              )}
+            </div>
+          ) : !isSubscribed ? (
             <div className="p-8 sm:p-12 rounded-3xl border border-[var(--cab-line)] bg-[var(--cab-surface)] text-center space-y-4 ">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--cab-raised)] border border-[var(--cab-line)] flex items-center justify-center text-[var(--cab-muted)]">
                 <Lock className="w-6 h-6 text-[var(--cab-muted)]" />

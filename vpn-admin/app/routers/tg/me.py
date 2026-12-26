@@ -11,9 +11,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
 from app.config import settings
+from app.database import db
 from .common import BOT_USERNAME, _err
 from .profile import _profile_response
-from .session import _require_tg_id, _fetch_user
+from .session import _require_tg_id, _fetch_login_user
 
 MAX_AVATAR_BYTES = 2_000_000
 AVATAR_CACHE_SIZE = 32
@@ -42,10 +43,11 @@ def register(router: APIRouter):
         tg_id, error = await _require_tg_id(r)
         if error:
             return error
-        user = await _fetch_user(tg_id)
-        if user is None:
-            return _err(404, "not_registered", bot=f"https://t.me/{BOT_USERNAME}")
-        return JSONResponse(await _profile_response(user))
+        async with db._pool.acquire() as conn:
+            user = await _fetch_login_user(tg_id, conn=conn)
+            if user is None:
+                return _err(404, "not_registered", bot=f"https://t.me/{BOT_USERNAME}")
+            return JSONResponse(await _profile_response(user, conn=conn))
 
     @router.get("/api/tg/me/avatar")
     async def tg_avatar(r: Request):

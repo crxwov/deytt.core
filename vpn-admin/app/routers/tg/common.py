@@ -11,7 +11,9 @@ from app.tariff_catalog import PRESET_ORDER, resolve_subscription_device_limit
 
 BOT_USERNAME = "deyttbot"  # только для косметических ссылок «открыть бота»
 
-ACTIVE_MEMBER_STATUSES = {"member", "administrator", "creator"}
+# Telegram user IDs range from 1 to 0xFFFFFFFFFF (core.telegram.org/api/bots/ids).
+TELEGRAM_TG_ID_MAX = 0xFFFFFFFFFF
+ACTIVE_MEMBER_STATUSES = {"member", "administrator", "creator", "owner"}
 ALLOWED_LANGS = ("ru", "en", "uk", "kk")
 PAYLOAD_PREFIX = "subscription:"  # helpers.PAYLOAD_PREFIX в uebot
 REFERRAL_REWARD_DAYS = 3  # handlers/_auth/start.py

@@ -106,6 +106,8 @@ def register(router: APIRouter):
         user = await _fetch_user(tg_id)
         if user is None:
             return _err(404, "not_registered")
+        if not await _channel_gate_ok(tg_id):
+            return _err(403, "channel_required", channel_url=settings.required_channel_url)
         sub_token = user.get("sub_token") or ""
         origin = _origin(r)
 

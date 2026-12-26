@@ -14,6 +14,7 @@ from app.tariff_catalog import (
     resolve_subscription_tariff_name,
 )
 
+from .bot_api import _channel_gate_ok
 from .common import (
     _active_paid_subscription,
     _iso,
@@ -64,7 +65,7 @@ def _registration_metadata(value) -> tuple[str | None, int | None]:
     return _iso(value), max(0, elapsed.days)
 
 
-def _profile_payload(user: dict) -> dict:
+def _profile_payload(user: dict, *, channel_ok: bool = True) -> dict:
     active = _subscription_is_active(user)
     paid = _active_paid_subscription(user)
     expires_at = user.get("subscription_expires_at")
@@ -88,7 +89,9 @@ def _profile_payload(user: dict) -> dict:
         "lang": user.get("lang") or "ru",
         "ui_theme": user.get("ui_theme") or "theme3",
         "blocked": user.get("blocked_at") is not None,
-        "sub_token": user.get("sub_token") if active else None,
+        "sub_token": user.get("sub_token") if (active and channel_ok) else None,
+        "channel_required": not channel_ok,
+        "channel_url": (settings.required_channel_url or "") if not channel_ok else "",
         "subscription": {
             "active": active,
             "paid_active": paid,
@@ -112,7 +115,8 @@ async def _profile_response(user: dict, *, conn=None) -> dict:
         async with db._pool.acquire() as connection:
             return await _profile_response(user, conn=connection)
     used = await _used_devices(user["tg_id"], conn=conn)
-    profile = _profile_payload(user)
+    channel_ok = await _channel_gate_ok(user["tg_id"], conn=conn)
+    profile = _profile_payload(user, channel_ok=channel_ok)
     subscription = profile["subscription"]
     # Match Subscription-Userinfo: aggregate the same active client counters.
     # The separate traffic_used_bytes field remains the subscription quota counter.

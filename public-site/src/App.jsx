@@ -178,7 +178,7 @@ export default function App({ telegramMiniApp = false }) {
   const syncWebUser = useCallback(async (baseUser, telegramProfile) => {
     if (!baseUser) return baseUser;
 
-    if (baseUser.provider === 'telegram' || (baseUser.tgId && Number(baseUser.tgId) < 8000000000)) {
+    if (baseUser.provider === 'telegram' || (baseUser.tgId && Number(baseUser.tgId) <= 0xFFFFFFFFFF)) {
       const token = baseUser.token || localStorage.getItem('tg_session_token');
       if (!token) return null;
 
@@ -198,6 +198,8 @@ export default function App({ telegramMiniApp = false }) {
         const isActive = Boolean(sub.active || sub.paid_active);
         const isPaidActive = Boolean(sub.paid_active);
         const isUnlimited = Boolean(isActive && (sub.unlimited_time || !sub.expires_at));
+        const channelRequired = Boolean(p.channel_required);
+        const channelUrl = p.channel_url || '';
         const tgId = p.tg_id || baseUser.tgId;
         const rawUsername = p.username || (baseUser.username ? baseUser.username.replace('@', '') : '');
         const rawFirstName = p.first_name || baseUser.name || '';
@@ -206,7 +208,7 @@ export default function App({ telegramMiniApp = false }) {
           : (rawFirstName ? `@${rawFirstName}` : (tgId ? `@user_${tgId}` : '@telegram'));
 
         let devices = baseUser.devices || [];
-        if (isActive) {
+        if (isActive && !channelRequired) {
           try {
             const keysRes = await fetch('/api/tg/keys', {
               headers: authHeaders,
@@ -268,7 +270,9 @@ export default function App({ telegramMiniApp = false }) {
           devicesUsed: sub.devices_used !== undefined ? sub.devices_used : (devices.length || data.devices?.happ_devices || 0),
           trafficUsed: sub.traffic_total_bytes ? `${(sub.traffic_total_bytes / (1024 * 1024 * 1024)).toFixed(1)} ГБ` : '0 ГБ',
           trafficLimit: isActive ? 'безлимит' : '—',
-          subToken: p.sub_token || baseUser.subToken,
+          channelRequired,
+          channelUrl,
+          subToken: channelRequired ? null : (p.sub_token || baseUser.subToken),
           devices,
         };
       } catch (e) {
@@ -389,6 +393,16 @@ export default function App({ telegramMiniApp = false }) {
     });
     return () => { active = false; };
   }, [authAttempt, syncWebUser, telegramMiniApp]);
+
+  const refreshCurrentUser = useCallback(async () => {
+    if (!user) return null;
+    const synced = await syncWebUser(user);
+    if (synced) {
+      setUser(synced);
+      localStorage.setItem('deytt_user', JSON.stringify(synced));
+    }
+    return synced;
+  }, [syncWebUser, user]);
 
   const handleAuthSuccess = useCallback(async (userData) => {
     const synced = await syncWebUser(userData);
@@ -694,6 +708,7 @@ export default function App({ telegramMiniApp = false }) {
                     onOpenCheckout={() => setCheckoutModalOpen(true)}
                     onOpenAuth={telegramMiniApp ? retryTelegram : () => setAuthModalOpen(true)}
                     onNavigate={navigate}
+                    onRefreshUser={refreshCurrentUser}
                   />
                 )}
               </motion.div>

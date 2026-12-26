@@ -8,7 +8,7 @@ from app.config import settings
 from app.database import db
 from app.logging_config import get_logger
 
-from .common import ACTIVE_MEMBER_STATUSES, PAYLOAD_PREFIX
+from .common import ACTIVE_MEMBER_STATUSES, PAYLOAD_PREFIX, TELEGRAM_TG_ID_MAX
 
 logger = get_logger("tg-miniapp")
 
@@ -84,15 +84,21 @@ async def _create_platega_payment(tg_id: int, code: str, lang: str) -> dict:
 
 # ── Обязательный канал (middleware бота) ────────────────────────────────────
 
-async def _channel_gate_ok(tg_id: int) -> bool:
+async def _channel_gate_ok(tg_id: int, *, conn=None) -> bool:
     """True, если канал не требуется либо членство подтверждено (с кэшем бота)."""
-    if not settings.required_channel_id or tg_id >= 8_000_000_000:
+    if not settings.required_channel_id or tg_id > TELEGRAM_TG_ID_MAX:
         return True
-    async with db._pool.acquire() as conn:
+    if conn is not None:
         row = await conn.fetchrow(
             "SELECT is_member FROM channel_membership_checks "
             "WHERE tg_id=$1 AND checked_at > NOW() - INTERVAL '10 minutes'", tg_id
         )
+    else:
+        async with db._pool.acquire() as connection:
+            row = await connection.fetchrow(
+                "SELECT is_member FROM channel_membership_checks "
+                "WHERE tg_id=$1 AND checked_at > NOW() - INTERVAL '10 minutes'", tg_id
+            )
     if row and row["is_member"]:
         return True
     try:
@@ -107,7 +113,7 @@ async def _channel_gate_ok(tg_id: int) -> bool:
     is_member = status in ACTIVE_MEMBER_STATUSES or (
         status == "restricted" and bool(member.get("is_member"))
     )
-    async with db._pool.acquire() as conn:
+    if conn is not None:
         await conn.execute(
             "INSERT INTO channel_membership_checks (tg_id, is_member, checked_at) "
             "VALUES ($1, $2, NOW()) "
@@ -115,5 +121,14 @@ async def _channel_gate_ok(tg_id: int) -> bool:
             "checked_at=EXCLUDED.checked_at",
             tg_id, is_member,
         )
+    else:
+        async with db._pool.acquire() as connection:
+            await connection.execute(
+                "INSERT INTO channel_membership_checks (tg_id, is_member, checked_at) "
+                "VALUES ($1, $2, NOW()) "
+                "ON CONFLICT (tg_id) DO UPDATE SET is_member=EXCLUDED.is_member, "
+                "checked_at=EXCLUDED.checked_at",
+                tg_id, is_member,
+            )
     return is_member
 
