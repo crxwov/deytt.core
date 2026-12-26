@@ -460,3 +460,84 @@ async def test_survey_rejects_invalid_answer_tokens(monkeypatch):
     state.update_data.assert_not_awaited()
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("/start ad_tonads", "ad_tonads"),
+        ("/start AD_TonAds_1", "ad_tonads_1"),
+        ("/start src_tt", "src_tt"),
+        ("/start ref_42", None),
+        ("/start app_abcdef1234567890abcdef123456", None),
+        ("/start web_abcdef1234567890abcdef123456", None),
+        ("/start ad_bad!", None),
+        ("/start", None),
+        (None, None),
+    ],
+)
+def test_source_tag_parser(text, expected):
+    assert auth._parse_source_tag(text) == expected
+
+
+@pytest.mark.asyncio
+async def test_start_logs_source_tag_without_referral_reward(monkeypatch):
+    message = SimpleNamespace(
+        from_user=SimpleNamespace(id=202, username="visitor", first_name="Visitor"),
+        text="/start ad_tonads",
+        bot=SimpleNamespace(send_message=AsyncMock()),
+        chat=SimpleNamespace(id=202),
+    )
+    state = SimpleNamespace(clear=AsyncMock())
+    monkeypatch.setattr(
+        auth.Database,
+        "get_user",
+        AsyncMock(return_value={"lang": "ru", "access_type": "none", "trial_used_at": None, "onboarding_completed_at": "2026-01-01"}),
+    )
+    monkeypatch.setattr(auth.Database, "is_blocked", AsyncMock(return_value=False))
+    ensure = AsyncMock()
+    monkeypatch.setattr(auth.Database, "ensure_sales_user", ensure)
+    log_action = AsyncMock()
+    monkeypatch.setattr(auth.Database, "log_action", log_action)
+    monkeypatch.setattr(auth.Database, "reward_referral_on_join", AsyncMock(return_value=None))
+    monkeypatch.setattr(auth.Database, "activate_trial", AsyncMock(return_value=False))
+    monkeypatch.setattr(auth_start, "show_main_menu", AsyncMock())
+    monkeypatch.setattr(auth_start, "ensure_required_channel_member", AsyncMock(return_value=True))
+
+    await auth.cmd_start(message, state)
+
+    ensure.assert_awaited_once_with(202, "visitor", "Visitor", None)
+    log_action.assert_any_await(202, "start_source", "ad_tonads")
+
+
+@pytest.mark.asyncio
+async def test_admin_ad_stats_command(monkeypatch):
+    from handlers import admin
+
+    monkeypatch.setattr(admin, "ADMIN_TG_ID", 999)
+    stats_mock = AsyncMock(
+        return_value=[{"tag": "ad_tonads", "clicks": 12, "unique_users": 9, "paid_users": 2}]
+    )
+    monkeypatch.setattr(admin.Database, "get_start_source_stats", stats_mock)
+
+    non_admin_msg = SimpleNamespace(
+        from_user=SimpleNamespace(id=123),
+        text="/ad_stats",
+        reply=AsyncMock(),
+    )
+    await admin.cmd_ad_stats(non_admin_msg)
+    stats_mock.assert_not_awaited()
+    non_admin_msg.reply.assert_not_awaited()
+
+    admin_msg = SimpleNamespace(
+        from_user=SimpleNamespace(id=999),
+        text="/ad_stats tonads",
+        reply=AsyncMock(),
+    )
+    await admin.cmd_ad_stats(admin_msg)
+    stats_mock.assert_awaited_once_with(tag="ad_tonads")
+    reply_text = admin_msg.reply.await_args.args[0]
+    assert "ad_tonads" in reply_text
+    assert "переходов: 12" in reply_text
+    assert "уников: 9" in reply_text
+    assert "оплатили: 2" in reply_text
+
+

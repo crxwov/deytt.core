@@ -30,6 +30,7 @@ from handlers._auth.start import (
     REFERRAL_PREFIX,
     REFERRAL_REWARD_DAYS,
     _parse_referrer_tg_id,
+    _parse_source_tag,
     _send_referral_reward_notifications,
     cmd_start,
 )

@@ -144,3 +144,31 @@ async def cmd_send_quality_poll(message: Message):
         await message.reply("ошибка отправки опроса.")
 
 
+@router.message(Command("ad_stats"))
+async def cmd_ad_stats(message: Message):
+    """Статистика переходов по ссылкам ?start=ad_* / ?start=src_*."""
+    if not message.from_user or message.from_user.id != ADMIN_TG_ID:
+        return
+
+    parts = (message.text or "").strip().split(maxsplit=1)
+    tag_filter = None
+    if len(parts) == 2 and parts[1].strip():
+        raw_tag = parts[1].strip().lower()
+        tag_filter = raw_tag if raw_tag.startswith(("ad_", "src_")) else f"ad_{raw_tag}"
+
+    rows = await Database.get_start_source_stats(tag=tag_filter)
+    if not rows:
+        await message.reply(
+            "пока нет переходов по рекламным ссылкам.\n"
+            "формат ссылки: <code>https://t.me/deyttbot?start=ad_tonads</code>",
+            parse_mode="HTML",
+        )
+        return
+
+    lines = [
+        f"<code>{row['tag']}</code> — переходов: {row['clicks']}, уников: {row['unique_users']}, оплатили: {row['paid_users']}"
+        for row in rows
+    ]
+    await message.reply("\n".join(lines), parse_mode="HTML")
+
+

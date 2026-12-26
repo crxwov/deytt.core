@@ -14,6 +14,7 @@ from .start import (
     REFERRAL_PREFIX,
     REFERRAL_REWARD_DAYS,
     _parse_referrer_tg_id,
+    _parse_source_tag,
     _send_referral_reward_notifications,
     cmd_start,
 )
@@ -24,6 +25,7 @@ __all__ = [
     "_finish_onboarding",
     "_info_lang",
     "_parse_referrer_tg_id",
+    "_parse_source_tag",
     "_send_referral_reward_notifications",
     "cmd_start",
     "forget_me",

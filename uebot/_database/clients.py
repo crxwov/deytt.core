@@ -122,3 +122,40 @@ class ClientsMixin:
             tg_id, limit
         )
         return [dict(r) for r in rows]
+
+    @classmethod
+    async def get_start_source_stats(
+        cls,
+        tag: Optional[str] = None,
+        limit: int = 30,
+    ) -> List[Dict]:
+        """Возвращает статистику переходов по рекламным меткам /start ad_* и src_*."""
+        if tag:
+            rows = await cls.fetch(
+                "SELECT ua.payload AS tag, "
+                "COUNT(*)::int AS clicks, "
+                "COUNT(DISTINCT ua.tg_id)::int AS unique_users, "
+                "COUNT(DISTINCT CASE WHEN u.access_type = 'paid' THEN ua.tg_id END)::int AS paid_users, "
+                "MAX(ua.timestamp) AS last_seen "
+                "FROM user_actions ua "
+                "LEFT JOIN users u ON u.tg_id = ua.tg_id "
+                "WHERE ua.action_type = 'start_source' AND ua.payload = $1 "
+                "GROUP BY ua.payload",
+                tag,
+            )
+        else:
+            rows = await cls.fetch(
+                "SELECT ua.payload AS tag, "
+                "COUNT(*)::int AS clicks, "
+                "COUNT(DISTINCT ua.tg_id)::int AS unique_users, "
+                "COUNT(DISTINCT CASE WHEN u.access_type = 'paid' THEN ua.tg_id END)::int AS paid_users, "
+                "MAX(ua.timestamp) AS last_seen "
+                "FROM user_actions ua "
+                "LEFT JOIN users u ON u.tg_id = ua.tg_id "
+                "WHERE ua.action_type = 'start_source' AND COALESCE(ua.payload, '') <> '' "
+                "GROUP BY ua.payload "
+                "ORDER BY unique_users DESC, clicks DESC "
+                "LIMIT $1",
+                limit,
+            )
+        return [dict(r) for r in rows]

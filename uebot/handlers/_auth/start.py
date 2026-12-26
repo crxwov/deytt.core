@@ -27,6 +27,7 @@ REFERRAL_PREFIX = "ref_"
 REFERRAL_REWARD_DAYS = 3
 logger = logging.getLogger(__name__)
 _MOBILE_PAIR_PAYLOAD_RE = re.compile(r"^(app|web)_([A-Za-z0-9_-]{24,64})$")
+_SOURCE_TAG_RE = re.compile(r"^(?:ad|src)_[A-Za-z0-9_-]{1,44}$", re.IGNORECASE)
 _MOBILE_PAIR_CODE_CONTEXT = b"deytt-mobile-pair:v1:"
 
 # _show_main_menu удалена — используется универсальная show_main_menu из handlers.menu
@@ -41,6 +42,14 @@ def _parse_referrer_tg_id(text: str | None, invitee_tg_id: int) -> int | None:
         return None
     referrer_tg_id = int(raw_id)
     return referrer_tg_id if referrer_tg_id > 0 and referrer_tg_id != invitee_tg_id else None
+
+
+def _parse_source_tag(text: str | None) -> str | None:
+    parts = (text or "").strip().split(maxsplit=1)
+    if len(parts) != 2:
+        return None
+    tag = parts[1].strip()
+    return tag.lower() if _SOURCE_TAG_RE.fullmatch(tag) else None
 
 
 def _parse_mobile_pair_payload(text: str | None) -> tuple[str, str] | None:
@@ -170,6 +179,9 @@ async def cmd_start(message: Message, state: FSMContext):
 
     referrer_tg_id = _parse_referrer_tg_id(getattr(message, "text", None), tg_id)
     await Database.ensure_sales_user(tg_id, username, first_name, referrer_tg_id)
+    source_tag = _parse_source_tag(getattr(message, "text", None))
+    if source_tag:
+        await Database.log_action(tg_id, "start_source", source_tag)
     await _send_mobile_pair_code(message, tg_id, username)
     await state.clear()
     is_member = await ensure_required_channel_member(
