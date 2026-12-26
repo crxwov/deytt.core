@@ -527,6 +527,7 @@ class AdminRepositoryMixin:
                     "SELECT id, device_label, user_agent, last_ip, created_at, last_used_at "
                     "FROM admin_trusted_devices "
                     "WHERE user_id=$1 AND is_active=TRUE "
+                    "AND created_at > NOW() - INTERVAL '30 days' "
                     "ORDER BY last_used_at DESC",
                     user_id,
                 )

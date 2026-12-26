@@ -102,7 +102,7 @@ if ! (cd "$SERVICE_DIR" && "$SERVICE_PYTHON" -c 'from app.config import settings
 fi
 
 # Извлекаем PG_PASS из .env безопасно
-PG_PASS=$(grep -E "^PG_PASS=" "$ENV_FILE" | cut -d'=' -f2 | tr -d '"' | tr -d "'")
+PG_PASS=$(grep -E "^PG_PASS=" "$ENV_FILE" | cut -d'=' -f2- | tr -d '"' | tr -d "'")
 if [ -z "$PG_PASS" ]; then
     echo "❌ Ошибка: PG_PASS не найден в $ENV_FILE"
     echo "Добавьте строку 'PG_PASS=ваш_пароль' в файл .env"

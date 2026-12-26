@@ -343,7 +343,7 @@ def register(router: APIRouter):
                     email_clean,
                 )
                 if not user_exists:
-                    return _err(404, "account_not_found")
+                    return {"ok": True, "sent": True}
 
             # Помечаем устаревшими старые неиспользованные коды
             await conn.execute(

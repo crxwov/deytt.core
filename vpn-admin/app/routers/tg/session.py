@@ -198,15 +198,19 @@ async def _release_revoked_app_devices(conn, tg_id: int, token_hash: str) -> Non
     """, tg_id, token_hash, _utcnow())
 
 
-async def _require_tg_id(request: Request) -> tuple[Optional[int], Optional[JSONResponse]]:
-    """Достаёт tg_id из заголовка авторизации; (tg_id, None) либо (None, ответ-ошибка)."""
+def _extract_session_token(request: Request) -> str:
     auth_header = request.headers.get("Authorization", "")
     bearer_token = auth_header[7:].strip() if auth_header.startswith("Bearer ") else ""
-    token = (
+    return (
         request.headers.get(SESSION_HEADER, "")
         or request.headers.get("X-Session-Token", "")
         or bearer_token
     )
+
+
+async def _require_tg_id(request: Request) -> tuple[Optional[int], Optional[JSONResponse]]:
+    """Достаёт tg_id из заголовка авторизации; (tg_id, None) либо (None, ответ-ошибка)."""
+    token = _extract_session_token(request)
     tg_id = await _resolve_session(token)
     if tg_id is None:
         return None, _err(401, "session_expired")
@@ -229,7 +233,7 @@ def register(router: APIRouter) -> None:
         tg_id, error = await _require_tg_id(request)
         if error:
             return error
-        current_hash = hash_session_token(request.headers.get(SESSION_HEADER, ""))
+        current_hash = hash_session_token(_extract_session_token(request))
         async with db._pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT token_hash, created_at, expires_at, "
