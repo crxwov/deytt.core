@@ -48,6 +48,21 @@ function normalizeDurationId(value, maxMonths = getMaxPurchaseMonths()) {
   return options.some((item) => item.id === value) ? value : 'month';
 }
 
+const CHECKOUT_ERROR_MESSAGES = {
+  extend_unavailable: 'подписка изменилась — обновите кабинет',
+  subscription_active_extend_only: 'подписка уже активна — обновите кабинет',
+  unlimited_devices_plan: 'тариф без лимита устройств нельзя изменить',
+  devices_max: 'превышен максимум устройств',
+  payment_unavailable: 'этот тариф сейчас недоступен для оплаты',
+  tariffs_unavailable: 'тарифы временно недоступны, попробуйте позже',
+  checkout_unavailable: 'платёжный шлюз Platega временно недоступен. попробуйте ещё раз.',
+};
+
+function formatCheckoutError(raw, fallback = 'не удалось выполнить запрос') {
+  if (!raw) return fallback;
+  return CHECKOUT_ERROR_MESSAGES[raw] || raw;
+}
+
 export default function CheckoutModal({
   isOpen,
   onClose,
@@ -86,15 +101,19 @@ export default function CheckoutModal({
 
   const pollIntervalRef = useRef(null);
 
+  const activeSubscription = typeof user?.isPaidSubscribed === 'boolean'
+    ? user.isPaidSubscribed
+    : Boolean(user?.isSubscribed);
+
   // Sync selected plan when opened with an external plan prop
   useEffect(() => {
-    const activeLimit = Number.isInteger(user?.devicesLimit) ? user.devicesLimit : null;
+    const activeLimit = activeSubscription && Number.isInteger(user?.devicesLimit) ? user.devicesLimit : null;
     const requestedDevices = plan?.devices || 3;
-    setSelectedDevices(user?.unlimitedDevices ? requestedDevices : Math.max(requestedDevices, activeLimit || 1));
+    setSelectedDevices(activeSubscription && user?.unlimitedDevices ? requestedDevices : Math.max(requestedDevices, activeLimit || 1));
     if (billingPeriod) {
       setSelectedDurationId(normalizeDurationId(billingPeriod, maxMonths));
     }
-  }, [plan, billingPeriod, isOpen, user?.devicesLimit, user?.unlimitedDevices]);
+  }, [plan, billingPeriod, isOpen, activeSubscription, user?.devicesLimit, user?.unlimitedDevices]);
 
   // Clean state when modal opens/closes
   useEffect(() => {
@@ -143,7 +162,6 @@ export default function CheckoutModal({
 
   const catalogPlans = tariffPlans(tariffCatalog);
   const currentPlan = resolveTariffForDevices(selectedDevices, tariffCatalog) || resolveTariffForDevices(3, tariffCatalog);
-  const activeSubscription = Boolean(user?.isSubscribed);
   const activeUnlimited = activeSubscription && (user?.unlimitedDevices === true || user?.devicesLimit === null);
   const checkoutSubscription = user ? {
     active: activeSubscription,
@@ -241,11 +259,11 @@ export default function CheckoutModal({
     })
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || data.detail || 'не удалось рассчитать стоимость');
+        if (!response.ok) throw new Error(formatCheckoutError(data.error || data.detail, 'не удалось рассчитать стоимость'));
         setActiveQuote(data);
       })
       .catch((error) => {
-        if (error.name !== 'AbortError') setQuoteError(error.message || 'не удалось рассчитать стоимость');
+        if (error.name !== 'AbortError') setQuoteError(formatCheckoutError(error.message, 'не удалось рассчитать стоимость'));
       });
     return () => controller.abort();
   }, [
@@ -455,9 +473,10 @@ export default function CheckoutModal({
 
       setStage('configure');
       setErrorMsg(
-        data?.error === 'checkout_unavailable'
-          ? 'платёжный шлюз Platega временно недоступен. Попробуйте еще раз.'
-          : (data?.error || data?.detail || 'не удалось сформировать платёж в Platega. Попробуйте еще раз.')
+        formatCheckoutError(
+          data?.error || data?.detail,
+          'не удалось сформировать платёж в Platega. попробуйте ещё раз.',
+        )
       );
     } catch (e) {
       console.warn('Checkout failed:', e);
@@ -750,9 +769,9 @@ export default function CheckoutModal({
                 <span>Период:</span>
                 <span className="text-[var(--cab-text)] font-medium">{currentDuration.label}</span>
               </div>
-              <div className="flex items-center justify-between text-[var(--cab-muted)]">
-                <span>Протоколы:</span>
-                <span className="text-[var(--cab-text)] font-mono">VLESS, Hysteria 2, MTProto, AWG</span>
+              <div className="flex items-center justify-between gap-3 text-[var(--cab-muted)]">
+                <span className="shrink-0">Протоколы:</span>
+                <span className="text-[var(--cab-text)] font-mono text-right">VLESS, Hysteria 2, MTProto, AWG</span>
               </div>
               {discountPercent > 0 && (
                 <div className="flex items-center justify-between text-[var(--cab-good)]">
@@ -767,7 +786,7 @@ export default function CheckoutModal({
                     <span className="text-xs text-[var(--cab-muted)] line-through font-mono">{basePrice} ₽</span>
                   )}
                     <span className="text-lg font-bold text-[var(--cab-active)]">
-                      {activeSubscription && !activeQuote ? (quoteError || 'расчёт…') : `${displayedRubles} ₽`}
+                      {activeSubscription && !activeQuote ? (quoteError ? '—' : 'расчёт…') : `${displayedRubles} ₽`}
                     </span>
                 </div>
                 </div>

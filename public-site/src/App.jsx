@@ -107,6 +107,7 @@ export default function App({ telegramMiniApp = false }) {
         // Remove obsolete Google demo entitlements from cached sessions.
         if (parsed.provider === 'google' && parsed.daysLeft === 60) {
           parsed.isSubscribed = false;
+          parsed.isPaidSubscribed = false;
           parsed.plan = null;
           parsed.planCode = null;
           parsed.daysLeft = 0;
@@ -195,6 +196,7 @@ export default function App({ telegramMiniApp = false }) {
         const p = data.profile || data;
         const sub = p.subscription || {};
         const isActive = Boolean(sub.active || sub.paid_active);
+        const isPaidActive = Boolean(sub.paid_active);
         const isUnlimited = Boolean(isActive && (sub.unlimited_time || !sub.expires_at));
         const tgId = p.tg_id || baseUser.tgId;
         const rawUsername = p.username || (baseUser.username ? baseUser.username.replace('@', '') : '');
@@ -254,6 +256,7 @@ export default function App({ telegramMiniApp = false }) {
           name: rawFirstName || rawUsername || baseUser.name || 'Telegram User',
           avatar: '',
           isSubscribed: isActive,
+          isPaidSubscribed: isPaidActive,
           unlimitedTime: isUnlimited,
           unlimitedDevices: subscriptionTariff.unlimitedDevices,
           plan: isActive ? subscriptionTariff.name : null,
@@ -306,6 +309,7 @@ export default function App({ telegramMiniApp = false }) {
       const profile = data.profile || data;
       const sub = profile.subscription || {};
       const isActive = Boolean(sub.active || sub.paid_active);
+      const isPaidActive = Boolean(sub.paid_active);
       const isUnlimited = Boolean(isActive && (sub.unlimited_time || !sub.expires_at));
       const subscriptionTariff = resolveSubscriptionTariff(sub, tariffCatalog);
       const tgId = profile.tg_id || baseUser.tgId;
@@ -320,6 +324,7 @@ export default function App({ telegramMiniApp = false }) {
         username: username.startsWith('@') ? username : `@${username}`,
         name,
         isSubscribed: isActive,
+        isPaidSubscribed: isPaidActive,
         unlimitedTime: isUnlimited,
         unlimitedDevices: subscriptionTariff.unlimitedDevices,
         plan: isActive ? subscriptionTariff.name : null,
@@ -440,6 +445,7 @@ export default function App({ telegramMiniApp = false }) {
             avatar: payload.picture || (payload.name ? payload.name.slice(0, 2).toUpperCase() : 'G'),
             provider: 'google',
             isSubscribed: false,
+            isPaidSubscribed: false,
             plan: null,
             planCode: null,
             devicesLimit: 0,
@@ -775,6 +781,7 @@ export default function App({ telegramMiniApp = false }) {
                 const updated = {
                   ...(user || {}),
                   isSubscribed: true,
+                  isPaidSubscribed: true,
                   plan: subDetails.planName || 'deytt./plus',
                   planCode: subDetails.planCode || 'plus',
                   daysLeft: subDetails.days || 30,
