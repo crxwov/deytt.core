@@ -1,3 +1,4 @@
+import base64
 import contextlib
 import hashlib
 import io
@@ -60,3 +61,52 @@ class AndroidMirrorTest(unittest.TestCase):
         self.assertFalse(self.versioned.exists())
         self.assertFalse(self.canonical.exists())
         self.assertEqual(list(self.dest.glob("*.tmp")), [])
+
+    def test_writes_windows_msi_signature_from_release_body_and_cli(self):
+        msi_bytes = b"fake msi"
+        sig_b64 = base64.b64encode(b"\x42" * 64).decode("ascii")
+        msi_asset = {
+            "name": "connect-windows-0.11.165.msi",
+            "size": len(msi_bytes),
+            "browser_download_url": "https://example.test/connect.msi",
+        }
+        with patch.object(sync, "fetch_github_release", return_value={
+            "tag_name": self.tag,
+            "body": f"обновление\n\nmsi-sig:{sig_b64}\n",
+            "assets": [self.asset, msi_asset],
+        }), patch.object(
+            sync.urllib.request,
+            "urlopen",
+            side_effect=lambda req, *_args, **_kwargs: io.BytesIO(
+                msi_bytes if req.full_url.endswith(".msi") else self.apk
+            ),
+        ):
+            sync.sync_from_github(str(self.dest), self.tag)
+
+        manifest = json.loads(self.manifest.read_bytes())
+        self.assertEqual(manifest["windows_msi_signature"], sig_b64)
+
+        override_sig = base64.b64encode(b"\x99" * 64).decode("ascii")
+        sync.sync_from_github(str(self.dest), self.tag, msi_signature=override_sig)
+        manifest = json.loads(self.manifest.read_bytes())
+        self.assertEqual(manifest["windows_msi_signature"], override_sig)
+
+    def test_preserves_existing_windows_msi_signature_on_android_only_sync(self):
+        existing_sig = base64.b64encode(b"\x24" * 64).decode("ascii")
+        self.manifest.write_text(json.dumps({
+            "version": "0.11.164",
+            "windows_msi_url": "https://deytt.space/connect/releases/connect-windows-0.11.164.msi",
+            "windows_msi_size": 123,
+            "windows_msi_sha256": "a" * 64,
+            "windows_msi_signature": existing_sig,
+        }), encoding="utf-8")
+
+        sync.sync_from_github(str(self.dest), self.tag)
+        manifest = json.loads(self.manifest.read_bytes())
+        self.assertEqual(manifest["windows_msi_signature"], existing_sig)
+
+        local_apk = self.dest / "local.apk"
+        local_apk.write_bytes(b"local apk")
+        sync.sync_local_apk(str(self.dest), str(local_apk), "0.11.166")
+        manifest = json.loads(self.manifest.read_bytes())
+        self.assertEqual(manifest["windows_msi_signature"], existing_sig)

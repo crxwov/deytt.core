@@ -17,7 +17,14 @@ SCHEME_NAMES = {"vless": "vless", "trojan": "trojan", "hy2": "hysteria"}
 
 
 def validate_subscription(text: str) -> Counter[str]:
-    edges = ProtocolManager._get_additional_edge_nodes()
+    supported_edges: dict[str, dict] = {}
+    for edge in ProtocolManager._get_additional_edge_nodes():
+        short_label = ProtocolManager._short_region_label(str(edge.get("label", "")))
+        region_code = short_label.rsplit(" ", 1)[-1]
+        if region_code == "pl" or region_code not in HAPP_COUNTRY_ORDER or region_code in supported_edges:
+            continue
+        supported_edges[region_code] = edge
+    edges = list(supported_edges.values())
     uris = [
         line.strip() for line in text.splitlines()
         if line.strip() and urlsplit(line.strip()).scheme in SCHEME_NAMES
@@ -46,14 +53,15 @@ def validate_subscription(text: str) -> Counter[str]:
     expected_xhttp = {expected_names[0]: xhttp_routes["auto"]} if "auto" in xhttp_routes else {}
     regions = [
         # Зеркало генератора: у primary PL-строки транспорт — primary-настройка.
-        ("🇵🇱 pl", settings.vless_primary_transport or settings.vless_transport),
+        ("🇵🇱 pl", settings.vless_primary_transport or settings.vless_transport, settings.hysteria_primary_front_host.strip()),
         *((
             ProtocolManager._short_region_label(edge["label"]),
             edge.get("vless_transport", settings.vless_transport),
+            str(edge.get("hysteria_front_host", "")).strip(),
         ) for edge in edges),
     ]
     regions.sort(key=lambda region: HAPP_COUNTRY_ORDER.index(region[0].rsplit(" ", 1)[-1]))
-    for label, regional_transport in regions:
+    for label, regional_transport, hysteria_front_host in regions:
         flag, sep, code = label.partition(" ")
         code_part = code if sep else label
         flag_part = f"{flag} " if sep else ""
@@ -64,10 +72,13 @@ def validate_subscription(text: str) -> Counter[str]:
         )
         if xhttp_route:
             expected_xhttp[vless_name] = xhttp_route
+        hysteria_cascaded = code_part.lower() != "ru" and bool(hysteria_front_host)
+        hysteria_icon = "[🛰️]" if hysteria_cascaded else "[⚡]"
+        hysteria_mode = "stable" if hysteria_cascaded else "speed"
         expected_names.extend([
             vless_name,
             ProtocolManager._regional_trojan_profile_name(label),
-            f"{flag_part}[⚡]  {display_code} • hysteria (speed)",
+            f"{flag_part}{hysteria_icon}  {display_code} • hysteria ({hysteria_mode})",
         ])
     if lte_count:
         expected_names.insert(1, "🇪🇺 lte • белые списки")

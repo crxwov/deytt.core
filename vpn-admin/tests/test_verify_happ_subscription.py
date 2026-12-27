@@ -4,7 +4,7 @@ from urllib.parse import unquote, urlsplit
 
 import pytest
 
-from app.config import settings
+from app.config import VlessXhttpRoute, settings
 from app.protocols import ProtocolManager
 from app.scripts.verify_happ_subscription import validate_subscription
 
@@ -169,3 +169,70 @@ def test_validator_rejects_incomplete_reality_auto_pick(monkeypatch, broken_row)
 
     with pytest.raises(ValueError, match="vless:"):
         validate_subscription(broken_row + "\n" + _tail_rows())
+
+
+def test_validator_accepts_prod_cascaded_hysteria_and_xhttp_routes(monkeypatch):
+    monkeypatch.setattr(settings, "happ_hysteria_profile", "apple_proxy")
+    monkeypatch.setattr(settings, "happ_auto_pick_host", "multi.example.com")
+    monkeypatch.setattr(settings, "trojan_endpoint_host", "tr-pl.example.com")
+    monkeypatch.setattr(settings, "vless_uuid_namespace", "12345678-1234-5678-1234-567812345678")
+    monkeypatch.setattr(settings, "hysteria_endpoint_host", "pl.example.com")
+    monkeypatch.setattr(settings, "hysteria_primary_front_host", "de.example.com")
+    monkeypatch.setattr(settings, "hysteria_primary_sni_host", "pl.example.com")
+    monkeypatch.setattr(settings, "vpn_endpoint_host", "pl.example.com")
+    monkeypatch.setattr(settings, "vless_cdn_host", "pl.example.com")
+    monkeypatch.setattr(settings, "hysteria_obfs_password", "")
+    monkeypatch.setattr(settings, "hysteria_edge_obfs_enabled", False)
+    monkeypatch.setattr(settings, "subscription_route_overrides_json", "")
+    monkeypatch.setattr(settings, "vless_xhttp_routes", {
+        "auto": VlessXhttpRoute(host="multi.deytt.space", sni="multi.deytt.space"),
+        "de": VlessXhttpRoute(host="de-ingress.deytt.space", sni="de-ingress.deytt.space"),
+        "fi": VlessXhttpRoute(host="fi-ingress.deytt.space", sni="fi-ingress.deytt.space"),
+        "pl": VlessXhttpRoute(host="ru.deytt.space", sni="ru.deytt.space"),
+        "ru": VlessXhttpRoute(host="ru.deytt.space", sni="ru.deytt.space"),
+    })
+    monkeypatch.setattr(
+        settings,
+        "edge_nodes_json",
+        '[{"label":"🇷🇺","hysteria_host":"ru.example.com",'
+        '"vless_host":"ru.example.com","trojan_host":"tr-ru.example.com"},'
+        '{"label":"🇩🇪","hysteria_host":"de.example.com",'
+        '"vless_host":"de.example.com","trojan_host":"tr-de.example.com"},'
+        '{"label":"🇫🇮","hysteria_host":"fi.example.com",'
+        '"vless_host":"fi.example.com","trojan_host":"tr-fi.example.com"},'
+        '{"label":"🇮🇹","hysteria_host":"it.example.com",'
+        '"hysteria_front_host":"tr-it.example.com","hysteria_sni_host":"it.example.com",'
+        '"vless_host":"it.example.com","trojan_host":"tr-it.example.com","vless_transport":"ws"},'
+        '{"label":"🇨🇦","hysteria_host":"ca.deytt.space",'
+        '"vless_host":"ca.example.com","trojan_host":"ru.example.com","vless_transport":"xhttp"}]',
+    )
+    monkeypatch.setattr(
+        "app.protocols.subprocess.run",
+        lambda *args, **kwargs: SimpleNamespace(stdout="SHA256 Fingerprint=AA:BB"),
+    )
+    manager = ProtocolManager()
+    text = "\n".join(manager.generate_happ_country_uris(
+        "client", "pl.example.com", [_profile()], "subscription-token",
+    ))
+
+    assert validate_subscription(text) == Counter({
+        "vless": 7,
+        "trojan": 6,
+        "hysteria": 6,
+    })
+    profile_names = {unquote(urlsplit(uri).fragment) for uri in text.splitlines()}
+    assert "🇨🇦 [🛰️]  ca • hysteria (stable)" in profile_names
+    assert "🇵🇱 [🛰️]  pl • hysteria (stable)" in profile_names
+    assert "🇮🇹 [🛰️]  it • hysteria (stable)" in profile_names
+    assert "🇩🇪 [⚡]  de • hysteria (speed)" in profile_names
+    assert "🇫🇮 [⚡]  fi • hysteria (speed)" in profile_names
+    assert "🇷🇺 [⚡]  ru • hysteria (speed)" in profile_names
+
+    from urllib.parse import quote
+    broken = text.replace(
+        quote("🇨🇦 [🛰️]  ca • hysteria (stable)"),
+        quote("🇨🇦 [⚡]  ca • hysteria (speed)"),
+    )
+    assert broken != text
+    with pytest.raises(ValueError, match="profile order"):
+        validate_subscription(broken)

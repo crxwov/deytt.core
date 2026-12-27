@@ -126,7 +126,7 @@ jobs:
       - name: Run tests
         run: |
           cd uebot
-          pytest -v --cov=. --cov-report=xml
+          python -m pytest -v --cov=. --cov-report=xml
       
       - name: Upload coverage
         uses: codecov/codecov-action@0f8570b1a125f4937846a11fcfa3bcd548bd8c97 # v4.6.0
@@ -189,7 +189,7 @@ jobs:
       - name: Run tests
         run: |
           cd vpn-admin
-          pytest -v --cov=. --cov-report=xml
+          python -m pytest -v --cov=. --cov-report=xml
       
       - name: Upload coverage
         uses: codecov/codecov-action@0f8570b1a125f4937846a11fcfa3bcd548bd8c97 # v4.6.0
