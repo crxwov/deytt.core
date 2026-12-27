@@ -572,8 +572,8 @@ class SessionRepositoryMixin:
                     if not raw_token.startswith("sha256$"):
                         try:
                             await conn.execute("DELETE FROM sessions WHERE token=$1", raw_token)
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            logger.warning("[SESSIONS] Failed to delete expired session: %s", type(exc).__name__)
                         continue
                     try:
                         self._sessions[raw_token] = json.loads(row["data"])

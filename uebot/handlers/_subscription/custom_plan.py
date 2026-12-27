@@ -8,7 +8,6 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
-from config import CUSTOM_TARIFFS_BY_DEVICES
 from database import Database
 from keyboards import (
     custom_plan_kb,

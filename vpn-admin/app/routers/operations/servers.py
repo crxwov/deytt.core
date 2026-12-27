@@ -1,7 +1,33 @@
-# ruff: noqa: F401, F403, F405
+from app.routers.shared import (
+    HTMLResponse,
+    JSONResponse,
+    ProvisioningError,
+    RETRYABLE_PROVISIONING_STATUSES,
+    RedirectResponse,
+    Request,
+    StarletteResponse,
+    _admin_api_guard,
+    _provision_tasks,
+    asyncio,
+    db,
+    json,
+    logger,
+    probe_fingerprint,
+    provisioning_manager,
+    re,
+    settings,
+    templates,
+    validate_request,
+)
 import uuid
 
-from .common import *  # noqa: F401,F403
+from .common import (
+    _server_control_record,
+    _server_record,
+    inspect_services,
+    restart_service,
+    service_catalog,
+)
 from app.routers._shared.admin import _admin_page_allowed, is_owner_role
 from app.server_provisioning import CloudflareDNS, DNSChangeError
 
@@ -648,8 +674,8 @@ def register(app):
                         pass
                 try:
                     await db.update_provision_job(job)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("[SERVERS] Could not persist provision job state: %s", type(exc).__name__)
                 provisioning_manager.on_update = None
                 provisioning_manager.discard(job.id)
             return JSONResponse({"error": str(exc)}, status_code=400)
@@ -659,8 +685,8 @@ def register(app):
                 job.status, job.step, job.error = "failed", "не начато", "не удалось создать задание"
                 try:
                     await db.update_provision_job(job)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("[SERVERS] Could not persist provision job state: %s", type(exc).__name__)
                 provisioning_manager.on_update = None
                 provisioning_manager.discard(job.id)
             logger.error(

@@ -1,10 +1,25 @@
-# ruff: noqa: F401, F403, F405
+from app.routers.shared import (
+    Form,
+    HTMLResponse,
+    RedirectResponse,
+    Request,
+    check_rate_limit,
+    datetime,
+    db,
+    get_client_ip,
+    hashlib,
+    logger,
+    protocols,
+    re,
+    settings,
+    trigger_xray_sync,
+)
 import hmac
 
+from app._protocols.awg import awg_ip_allocation_lock
 from app.awg_config import STANDARD_AWG_PORT
 from app.routers._shared.admin import is_owner_role
 
-from .common import *  # noqa: F401,F403
 
 
 def register(app):
@@ -45,18 +60,26 @@ def register(app):
             pub = ""
             awg_port = STANDARD_AWG_PORT
             awg_peer_added = False
+            db_inserted = False
             try:
                 if client_type == "wireguard":
-                    cfg, pub, ip = await protocols.generate_amneziawg(
-                        name, d, profile_id=pid
-                    )
-                    if not re.match(r"^[A-Za-z0-9+/=]{43,44}$", pub):
-                        raise Exception("Invalid pubkey")
                     awg_port = STANDARD_AWG_PORT
                     if pid:
                         profile = await protocols.get_profile_by_id(d, pid)
                         if profile:
                             awg_port = profile.get("port", STANDARD_AWG_PORT)
+                    async with awg_ip_allocation_lock(d, awg_port):
+                        cfg, pub, ip = await protocols.generate_amneziawg(
+                            name, d, profile_id=pid
+                        )
+                        if not re.match(r"^[A-Za-z0-9+/=]{43,44}$", pub):
+                            raise Exception("Invalid pubkey")
+                        await d.execute(
+                            "INSERT INTO clients (name, type, config, client_pubkey, ip_address, created_at, first_seen, is_active, tg_id) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)",
+                            (name, client_type, cfg, pub or "", ip, ts, "never", None),
+                        )
+                        await d.commit()
+                        db_inserted = True
                     if not await protocols.add_awg_peer(pub, ip, port=awg_port):
                         raise Exception(
                             f"Failed to write to AWG interface (port {awg_port})"
@@ -128,7 +151,8 @@ def register(app):
                             (admin_tg_id, f"admin_{name}", sub_token_val, ts),
                         )
                         logger.info(
-                            f"[ADD CLIENT] Created tg_users entry for admin client '{name}' (tg_id={admin_tg_id}, sub_token={sub_token_val[:16]}...)"
+                            "[ADD CLIENT] Created tg_users entry for admin client '%s' (tg_id=%s)",
+                            name, admin_tg_id,
                         )
 
                     pub = ""
@@ -137,30 +161,39 @@ def register(app):
                     raise Exception("Unknown type")
 
                 # Для hysteria-клиентов проставляем tg_id для связи с tg_users
-                client_tg_id = admin_tg_id if client_type == "hysteria" else None
-
-                # ts уже строка в формате "%Y-%m-%d %H:%M:%S"
-                ts_str = ts
-                await d.execute(
-                    "INSERT INTO clients (name, type, config, client_pubkey, ip_address, created_at, first_seen, is_active, tg_id) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)",
-                    (
-                        name,
-                        client_type,
-                        cfg,
-                        pub or "",
-                        ip,
-                        ts_str,
-                        "never",
-                        client_tg_id,
-                    ),
-                )
-                await d.commit()
+                if not db_inserted:
+                    client_tg_id = admin_tg_id if client_type == "hysteria" else None
+                    ts_str = ts
+                    await d.execute(
+                        "INSERT INTO clients (name, type, config, client_pubkey, ip_address, created_at, first_seen, is_active, tg_id) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)",
+                        (
+                            name,
+                            client_type,
+                            cfg,
+                            pub or "",
+                            ip,
+                            ts_str,
+                            "never",
+                            client_tg_id,
+                        ),
+                    )
+                    await d.commit()
+                    db_inserted = True
                 trigger_xray_sync()
                 profile_info = f" (profile_id={pid})" if pid else ""
                 logger.info(
                     f"[CLIENT] Created new {client_type} client '{name}' (IP: {ip}){profile_info}"
                 )
             except Exception as e:
+                if db_inserted:
+                    try:
+                        await d.execute("UPDATE clients SET is_active=0 WHERE name=?", (name,))
+                        await d.commit()
+                    except Exception as db_cleanup_err:
+                        logger.critical(
+                            "[ADD CLIENT ROLLBACK] Failed to deactivate DB row for '%s': %s",
+                            name, db_cleanup_err,
+                        )
                 if awg_peer_added:
                     removed = await protocols.remove_awg_peer(pub, port=awg_port)
                     if not removed:

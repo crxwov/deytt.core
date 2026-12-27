@@ -1,5 +1,12 @@
-# ruff: noqa: F401, F403, F405
-from .common import *  # noqa: F401,F403
+from app.routers.shared import (
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Request,
+    _admin_api_guard,
+    db,
+    logger,
+)
 
 
 def register(app):

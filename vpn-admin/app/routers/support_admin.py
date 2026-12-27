@@ -228,8 +228,8 @@ def register(app):
                             "RETURNING id, ticket_id, tg_id, sender, message_text, delivery_status, created_at, idempotency_key, admin_user_id",
                             int(message["id"]),
                         ) or message
-                except Exception:
-                    pass
+                except Exception as mark_exc:
+                    logger.warning("Failed to mark ticket reply unresolved: %s", type(mark_exc).__name__)
                 logger.warning("Reply delivery unresolved for ticket %s (%s)", ticket_id, type(exc).__name__)
                 return JSONResponse({"message": _message_json(message)}, status_code=202)
             try:

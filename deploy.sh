@@ -47,6 +47,17 @@ if [[ "${1:-}" == "--mobile-pair-after-pull" ]]; then
         elif [[ "$relative_path" == uebot/*.py && "$relative_path" != */tests/* ]]; then
             source="$REPO_DIR/$relative_path"
             target="$BOT_SERVICE_DIR/${relative_path#uebot/}"
+        elif [[ "$relative_path" == shared/*.py ]]; then
+            source="$REPO_DIR/$relative_path"
+            target="$(dirname "$SERVICE_DIR")/$relative_path"
+            if [[ "$(dirname "$BOT_SERVICE_DIR")" != "$(dirname "$SERVICE_DIR")" ]]; then
+                mkdir -p "$(dirname "$(dirname "$BOT_SERVICE_DIR")/$relative_path")"
+                if [[ -f "$source" ]]; then
+                    cp -p -- "$source" "$(dirname "$BOT_SERVICE_DIR")/$relative_path"
+                else
+                    rm -f -- "$(dirname "$BOT_SERVICE_DIR")/$relative_path"
+                fi
+            fi
         elif [[ "$relative_path" == uebot/static/banners/*/*.png ]]; then
             source="$REPO_DIR/$relative_path"
             target="$BOT_SERVICE_DIR/${relative_path#uebot/}"
@@ -68,7 +79,7 @@ if [[ "${1:-}" == "--mobile-pair-after-pull" ]]; then
         fi
         changed_count=$((changed_count + 1))
         echo "✅ Synced $relative_path"
-    done < <(git -C "$REPO_DIR" diff --name-only "$before_revision" "$after_revision" -- vpn-admin/app uebot)
+    done < <(git -C "$REPO_DIR" diff --name-only "$before_revision" "$after_revision" -- vpn-admin/app uebot shared)
 
     if [[ "$changed_count" -eq 0 ]]; then
         echo "ℹ️ No API or bot runtime files changed; no runtime files were touched"
@@ -123,7 +134,15 @@ fi
 echo "✅ Running updated deploy script from $REPO_DIR"
 
 echo ""
-echo "=== 2. Sync vpn-admin code to service directory ==="
+echo "=== 2. Sync shared and vpn-admin code to service directory ==="
+if [ -d "$REPO_DIR/shared" ]; then
+    for shared_parent in "$(dirname "$SERVICE_DIR")" "$(dirname "$BOT_SERVICE_DIR")"; do
+        mkdir -p "$shared_parent/shared"
+        cp -f "$REPO_DIR/shared/"*.py "$shared_parent/shared/"
+        chmod 644 "$shared_parent/shared/"*.py 2>/dev/null || true
+    done
+    echo "✅ shared code synced"
+fi
 # Копируем только исходные файлы (не venv, не .env!)
 for f in main.py requirements.txt; do
     [ -f "$REPO_DIR/vpn-admin/$f" ] && cp "$REPO_DIR/vpn-admin/$f" "$SERVICE_DIR/$f"

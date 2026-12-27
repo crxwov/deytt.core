@@ -3,7 +3,13 @@
 import hashlib
 import hmac
 
-from database_shared import *  # noqa: F401,F403
+from database_shared import (
+    Dict,
+    Optional,
+    hashlib,
+    logger,
+    secrets,
+)
 
 
 AUTH_HASH_PREFIX = "sha256$"
@@ -361,6 +367,14 @@ class UsersMixin:
         clean_code = code.strip()
         async with cls._pool.acquire() as conn:
             async with conn.transaction():
+                if hasattr(conn, "fetchval"):
+                    daily_failed = await conn.fetchval(
+                        "SELECT COALESCE(SUM(attempts), 0) FROM email_verification_codes "
+                        "WHERE LOWER(email) = $1 AND created_at > NOW() - INTERVAL '24 hours'",
+                        clean_email,
+                    )
+                    if int(daily_failed or 0) >= 20:
+                        return False
                 row = await conn.fetchrow(
                     "SELECT id, attempts, code, tg_id FROM email_verification_codes "
                     "WHERE LOWER(email) = $1 AND purpose = $2 AND used_at IS NULL AND expires_at > NOW() "

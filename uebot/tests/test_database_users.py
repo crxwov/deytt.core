@@ -39,13 +39,46 @@ async def test_update_theme_uses_a_static_parameterized_query():
 
 @pytest.mark.asyncio
 async def test_update_email_detaches_previous_accounts():
+    class FakeTx:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return False
+
+    class FakeConn:
+        def transaction(self):
+            return FakeTx()
+
+        async def fetchval(self, query, *_args):
+            assert "FOR UPDATE" in query
+            return None
+
+        async def execute(self, *args):
+            UsersDatabase.calls.append(args)
+            return "UPDATE 1"
+
+    class FakeAcquire:
+        async def __aenter__(self):
+            return FakeConn()
+
+        async def __aexit__(self, *_args):
+            return False
+
+    class FakePool:
+        def acquire(self):
+            return FakeAcquire()
+
     UsersDatabase.calls = []
+    UsersDatabase._pool = FakePool()
 
-    await UsersDatabase.update_email(101, "user@gmail.com")
+    updated = await UsersDatabase.update_email(101, "user@gmail.com")
 
+    assert updated is True
     assert len(UsersDatabase.calls) == 2
     assert UsersDatabase.calls[0] == (
-        "UPDATE tg_users SET email = NULL WHERE LOWER(email) = $1 AND tg_id != $2",
+        "UPDATE tg_users SET email = NULL "
+        "WHERE LOWER(email) = $1 AND tg_id != $2 AND tg_id >= 100000000000",
         "user@gmail.com",
         101,
     )

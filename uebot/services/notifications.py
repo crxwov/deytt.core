@@ -5,7 +5,6 @@ import asyncio
 import html
 import logging
 from datetime import datetime, timezone
-from typing import Optional
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 

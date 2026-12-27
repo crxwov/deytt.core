@@ -1,27 +1,23 @@
 # -*- coding: utf-8 -*-
 """Тесты для новой системы взаимодействия и уведомлений бота deytt./vpn."""
 
-import asyncio
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.memory import MemoryStorage, StorageKey
 from aiogram.types import CallbackQuery, Chat, Message, User
 
-from _database.notifications import NotificationsMixin
 from _database.referrals import ReferralsMixin
 from handlers.poll import (
     PollState,
     get_poll_country_kb,
     get_poll_proto_kb,
-    get_poll_rating_kb,
     on_poll_comment_text,
     on_poll_country,
     on_poll_protocol,
     on_poll_rate,
-    on_poll_skip,
 )
 from services.notifications import (
     check_and_notify_expirations,
@@ -127,13 +123,14 @@ async def test_referral_10_percent_discount_on_payment():
     inviter_id = await FakeDatabase.reward_referral_on_payment(invitee_tg_id=12345, discount_percent=10)
     assert inviter_id == 99999
 
-    # Проверяем, что в базу ушел запрос на установку 10% скидки
+    # Проверяем, что в базу ушли установка 10% скидки и отметка о выдаче награды
     calls = mock_conn.execute.call_args_list
-    assert len(calls) == 1
+    assert len(calls) == 2
     query, target_tg, percent = calls[0][0]
     assert "promo_discount_percent" in query
     assert target_tg == 99999
     assert percent == 10
+    assert "payment_rewarded_at" in calls[1][0][0]
 
 
 @pytest.mark.asyncio

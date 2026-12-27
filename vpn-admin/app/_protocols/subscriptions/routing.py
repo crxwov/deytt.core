@@ -1,6 +1,6 @@
 """Happ-профиль маршрутизации (base64-кодированный JSON)."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import json
 
 from app.direct_domains import DIRECT_BYPASS_DOMAINS
 

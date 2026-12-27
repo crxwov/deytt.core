@@ -21,7 +21,6 @@ client_map = {}
 awg_ip_map = {}
 
 def refresh_users():
-    global user_map, client_map, awg_ip_map
     try:
         out = subprocess.check_output(
             ["sudo", "-u", "postgres", "psql", "-d", "vpn_db", "-t", "-A", "-F", "\t", "-c",

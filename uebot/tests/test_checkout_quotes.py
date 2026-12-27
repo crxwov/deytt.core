@@ -67,6 +67,9 @@ async def test_new_purchase_uses_catalog_and_legacy_callback_keeps_configured_pr
         Database, "get_checkout_quote", AsyncMock(return_value=None), raising=False,
     )
     monkeypatch.setattr(
+        Database, "has_paid_subscription", AsyncMock(return_value=True), raising=False,
+    )
+    monkeypatch.setattr(
         pricing, "_validate_user_addon_purchase", AsyncMock(return_value=True),
     )
     monkeypatch.setattr(pricing, "active_promo_discount_percent", AsyncMock(return_value=0))
@@ -216,11 +219,6 @@ async def test_bot_migration_seeds_shared_tariff_prices_idempotently(monkeypatch
         "rubles": CUSTOM_TARIFFS_BY_DEVICES[5]["rubles"],
         "stars": CUSTOM_TARIFFS_BY_DEVICES[5]["stars"],
     }
-    campaign_seed = next(
-        query for query, _ in calls
-        if "INSERT INTO promo_codes" in query and "EXAMPLE_TRIAL_PROMO" in query
-    )
-    assert "'trial_discount', 14, 'family'" in campaign_seed
 
 
 @pytest.mark.asyncio

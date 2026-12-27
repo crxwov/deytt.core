@@ -1,3 +1,4 @@
+# ruff: noqa: F401
 """Protocol management for VPN services (AmneziaWG, Hysteria2, Sing-box).
 
 Handles config generation, peer management, profile caching,

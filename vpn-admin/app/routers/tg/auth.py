@@ -33,6 +33,19 @@ from app.turnstile import (
     issue_gate_cookie,
     verify_token,
 )
+from pathlib import Path
+import sys
+
+_SHARED_PARENT = str(Path(__file__).resolve().parents[4])
+if _SHARED_PARENT not in sys.path:
+    sys.path.insert(0, _SHARED_PARENT)
+from shared.async_tasks import spawn_background_task  # noqa: E402
+
+EMAIL_SEND_COOLDOWN_SEC = 60
+EMAIL_SEND_HOURLY_LIMIT = 5
+EMAIL_SEND_DAILY_LIMIT = 15
+EMAIL_VERIFY_WINDOW_LIMIT = 10
+EMAIL_DAILY_FAILED_ATTEMPTS_LIMIT = 20
 
 from .common import BOT_USERNAME, _err
 from .profile import _profile_response
@@ -321,6 +334,21 @@ def register(router: APIRouter):
         email_clean = body.email.strip().lower()
         if not is_valid_email(email_clean):
             return _err(400, "invalid_email")
+        if (
+            not check_rate_limit(
+                f"email:{email_clean}", "email_send_cooldown",
+                limit=1, period=EMAIL_SEND_COOLDOWN_SEC,
+            )
+            or not check_rate_limit(
+                f"email:{email_clean}", "email_send_hour",
+                limit=EMAIL_SEND_HOURLY_LIMIT, period=3600,
+            )
+            or not check_rate_limit(
+                f"email:{email_clean}", "email_send_day",
+                limit=EMAIL_SEND_DAILY_LIMIT, period=86400,
+            )
+        ):
+            return _err(429, "rate_limited")
         target_tg_id = None
 
         if purpose == "link":
@@ -330,6 +358,13 @@ def register(router: APIRouter):
                 return _err(401, "unauthorized")
 
         async with db._pool.acquire() as conn:
+            daily_failed = await conn.fetchval(
+                "SELECT COALESCE(SUM(attempts), 0) FROM email_verification_codes "
+                "WHERE lower(email) = $1 AND created_at > NOW() - INTERVAL '24 hours'",
+                email_clean,
+            )
+            if int(daily_failed or 0) >= EMAIL_DAILY_FAILED_ATTEMPTS_LIMIT:
+                return _err(429, "too_many_attempts")
             if purpose == "link":
                 already_linked = await conn.fetchrow(
                     "SELECT tg_id FROM tg_users WHERE lower(email) = $1 AND tg_id != $2 AND blocked_at IS NULL",
@@ -358,8 +393,12 @@ def register(router: APIRouter):
                 email_clean, code, target_tg_id, purpose,
             )
 
-        # Отправляем в фоновой задаче, чтобы ответ API возвращался мгновенно (<30ms)
-        asyncio.create_task(send_verification_code(email_clean, code, purpose=purpose))
+        # Отправляем в фоновой задаче с сильной ссылкой, чтобы GC не собрал её до отправки
+        spawn_background_task(
+            send_verification_code(email_clean, code, purpose=purpose),
+            name=f"email-code-{purpose}",
+            logger=logger,
+        )
         return {"ok": True, "email": email_clean}
 
     @router.post("/api/tg/email/verify-code")
@@ -376,6 +415,11 @@ def register(router: APIRouter):
                 return _err(403, "turnstile_required")
         email_clean = body.email.strip().lower()
         code_clean = body.code.strip()
+        if not check_rate_limit(
+            f"email:{email_clean}", "email_verify_email",
+            limit=EMAIL_VERIFY_WINDOW_LIMIT, period=900,
+        ):
+            return _err(429, "rate_limited")
 
         if purpose == "link":
             session_token = r.headers.get(SESSION_HEADER, "")
@@ -385,6 +429,13 @@ def register(router: APIRouter):
 
         async with db._pool.acquire() as conn:
             async with conn.transaction():
+                daily_failed = await conn.fetchval(
+                    "SELECT COALESCE(SUM(attempts), 0) FROM email_verification_codes "
+                    "WHERE lower(email) = $1 AND created_at > NOW() - INTERVAL '24 hours'",
+                    email_clean,
+                )
+                if int(daily_failed or 0) >= EMAIL_DAILY_FAILED_ATTEMPTS_LIMIT:
+                    return _err(429, "too_many_attempts")
                 row = await conn.fetchrow(
                     "SELECT id, attempts, tg_id FROM email_verification_codes "
                     "WHERE lower(email) = $1 AND purpose = $2 AND used_at IS NULL AND expires_at > NOW() "

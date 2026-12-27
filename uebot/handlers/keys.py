@@ -1,3 +1,4 @@
+# ruff: noqa: F401
 # -*- coding: utf-8 -*-
 """Публичный фасад управления VPN-ключами и владелец aiogram router."""
 

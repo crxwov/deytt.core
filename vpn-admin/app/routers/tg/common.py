@@ -1,3 +1,4 @@
+# ruff: noqa: F401
 from __future__ import annotations
 
 import re
@@ -7,6 +8,9 @@ from typing import Optional
 from fastapi.responses import JSONResponse
 
 from app.database import db
+from app.logging_config import get_logger
+
+logger = get_logger("tg-miniapp")
 from app.tariff_catalog import PRESET_ORDER, resolve_subscription_device_limit
 
 BOT_USERNAME = "deyttbot"  # только для косметических ссылок «открыть бота»
@@ -75,5 +79,5 @@ async def _log_action(tg_id: int, action_type: str, payload: str = "") -> None:
                 "INSERT INTO user_actions (tg_id, action_type, payload) VALUES ($1, $2, $3)",
                 tg_id, action_type, (payload or "")[:500],
             )
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("[TG] Failed to record user action %s: %s", action_type, type(exc).__name__)

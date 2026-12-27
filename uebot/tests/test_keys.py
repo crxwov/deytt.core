@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from handlers import keys
-from handlers._keys import awg
+from handlers._keys import awg, reset as key_reset
 
 
 def decode_vpn_key(value):
@@ -480,6 +480,7 @@ async def test_reset_all_keys_removes_all_awg_peers_and_deactivates_wireguard(mo
     deactivate = AsyncMock()
     monkeypatch.setattr(keys.Database, "deactivate_user_clients", deactivate)
     monkeypatch.setattr(keys.Database, "create_client", AsyncMock())
+    monkeypatch.setattr(keys.Database, "execute", AsyncMock())
     monkeypatch.setattr(keys.Database, "log_action", AsyncMock())
     monkeypatch.setattr(keys, "_ensure_awg31_configs", AsyncMock())
 
@@ -514,4 +515,35 @@ def test_keys_manage_connect_kb_links_to_download_portal():
     kb = keys.keys_manage_connect_kb(lang="ru")
     urls = [btn.url for row in kb.inline_keyboard for btn in row if btn.url]
     assert urls == ["https://deytt.space/connect"]
+
+
+@pytest.mark.asyncio
+async def test_reset_all_keys_reports_error_when_deactivate_returns_false(monkeypatch):
+    callback = SimpleNamespace(
+        answer=AsyncMock(),
+        from_user=SimpleNamespace(id=77, username="alice"),
+        bot=SimpleNamespace(),
+        message=SimpleNamespace(chat=SimpleNamespace(id=77)),
+    )
+    send = AsyncMock(return_value=1)
+    monkeypatch.setattr(keys, "AWG31_BETA_ENABLED", True)
+    monkeypatch.setattr(keys, "AWG31_SERVERS", [{"port": 51823}])
+    monkeypatch.setattr(keys, "_get_user_lang", AsyncMock(return_value="ru"))
+    monkeypatch.setattr(keys, "_require_main_key_subscription", AsyncMock(return_value=True))
+    monkeypatch.setattr(keys.asyncio, "sleep", AsyncMock())
+    monkeypatch.setattr(keys.MessageManager, "send_or_edit", send)
+    monkeypatch.setattr(keys, "_remove_awg_peer_from_server", AsyncMock(return_value=True))
+    monkeypatch.setattr(keys.Database, "get_user_clients", AsyncMock(return_value=[]))
+    monkeypatch.setattr(keys.Database, "regenerate_sub_token", AsyncMock(return_value="fresh"))
+    monkeypatch.setattr(keys.Database, "deactivate_user_clients", AsyncMock(return_value=False))
+    monkeypatch.setattr(keys.Database, "create_client", AsyncMock(return_value=1))
+    monkeypatch.setattr(keys.Database, "execute", AsyncMock())
+    monkeypatch.setattr(keys.Database, "log_action", AsyncMock())
+    monkeypatch.setattr(keys, "_ensure_awg31_configs", AsyncMock())
+
+    await key_reset.reset_all_keys(callback, deps=keys)
+
+    last_args = send.await_args_list[-1]
+    assert keys.t("ru", "keys_reset_error") in str(last_args)
+    keys.Database.log_action.assert_not_awaited()
 

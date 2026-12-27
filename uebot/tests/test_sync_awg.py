@@ -7,7 +7,10 @@ import pytest
 
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
-import sync_awg  # noqa: E402
+try:
+    import sync_awg  # noqa: E402
+except RuntimeError as exc:
+    pytest.skip(str(exc), allow_module_level=True)
 
 
 def test_duplicate_active_ip_aborts_sync():

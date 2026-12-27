@@ -14,7 +14,6 @@ import socket
 import subprocess
 import sys
 import tarfile
-import tempfile
 import threading
 import urllib.error
 import urllib.parse
@@ -29,7 +28,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
 from app.config import settings
-from app.edge_registry import load_registry, remove_registry_node, upsert_registry_node
+from app.edge_registry import remove_registry_node, upsert_registry_node
 
 
 HOST_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$")

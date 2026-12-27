@@ -1,6 +1,6 @@
 """Transactional referral rewards."""
 
-from database_shared import *  # noqa: F401,F403
+from database_shared import Optional
 
 
 class ReferralsMixin:

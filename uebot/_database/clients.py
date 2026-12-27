@@ -1,6 +1,11 @@
 """Clients database operations."""
 
-from database_shared import *  # noqa: F401,F403
+from database_shared import (
+    Dict,
+    List,
+    Optional,
+    logger,
+)
 
 
 class ClientsMixin:
@@ -45,6 +50,9 @@ class ClientsMixin:
             return row["id"] if row else None
         except Exception as e:
             logger.error(f"[DB] Ошибка создания клиента: {e}")
+            from _database.core import _tx_conn
+            if _tx_conn.get() is not None:
+                raise
             return None
 
     @classmethod
@@ -55,6 +63,9 @@ class ClientsMixin:
             return True
         except Exception as e:
             logger.error(f"[DB] Ошибка деактивации: {e}")
+            from _database.core import _tx_conn
+            if _tx_conn.get() is not None:
+                raise
             return False
 
     @classmethod
@@ -73,6 +84,9 @@ class ClientsMixin:
             return True
         except Exception as e:
             logger.error(f"[DB] Ошибка деактивации клиентов: {e}")
+            from _database.core import _tx_conn
+            if _tx_conn.get() is not None:
+                raise
             return False
 
     @classmethod

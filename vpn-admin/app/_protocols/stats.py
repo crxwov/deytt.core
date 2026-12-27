@@ -1,6 +1,20 @@
 """Stats responsibilities for ProtocolManager."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    Dict,
+    XRAY_STATS_SERVER,
+    _endpoint_host,
+    _format_bytes,
+    _parse_xray_stats,
+    _traffic_bytes,
+    asyncio,
+    hashlib,
+    logger,
+    re,
+    settings,
+    shlex,
+    time,
+)
 
 ACTIVE_HANDSHAKE_SECONDS = 15 * 60
 # shortcut: fallback probes cover ports for 8443-8452; derive fallback ports from profiles if that range changes.

@@ -1,6 +1,19 @@
 """Route group extracted from the legacy admin router: profiles."""
 
-from .shared import *  # noqa: F401,F403
+from .shared import (
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Request,
+    StarletteResponse,
+    _admin_api_guard,
+    db,
+    json,
+    logger,
+    protocols,
+    re,
+    templates,
+)
 from app.promo_rewards import PROMO_TARIFFS, normalize_promo_reward
 
 

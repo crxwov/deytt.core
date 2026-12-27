@@ -86,10 +86,10 @@ def test_validator_accepts_vless_websocket(monkeypatch):
         "vless://id@auto.example.com:443?type=ws&security=tls&alpn=http%2F1.1"
         "&sni=auto.example.com&host=auto.example.com&path=/vless#🇪🇺 автоподбор • ws\n"
         "vless://id@nl.example.com:443?type=ws&security=tls&alpn=http%2F1.1"
-        "&sni=nl.example.com&host=nl.example.com&path=/vless#🇳🇱 [🛰️]  nl • ws (stable)\n"
+        "&sni=nl.example.com&host=nl.example.com&path=/vless#🇵🇱 [🛰️]  pl • ws (stable)\n"
         "trojan://pw@tr-nl.example.com:443?type=ws&security=tls&alpn=http%2F1.1"
-        "&sni=tr-nl.example.com&host=tr-nl.example.com&path=/x#🇳🇱 [🛰️]  nl • trojan (stable)\n"
-        "hy2://token@nl.example.com:8443?sni=nl.example.com#🇳🇱 [⚡]  nl • hysteria (speed)"
+        "&sni=tr-nl.example.com&host=tr-nl.example.com&path=/x#🇵🇱 [🛰️]  pl • trojan (stable)\n"
+        "hy2://token@nl.example.com:8443?sni=nl.example.com#🇵🇱 [⚡]  pl • hysteria (speed)"
     )
 
     assert validate_subscription(text)["vless"] == 2
@@ -103,10 +103,10 @@ def test_validator_accepts_tcp_tls_auto_pick(monkeypatch):
         "vless://id@auto.example.com:9443?type=tcp&security=tls&encryption=none"
         "&sni=auto.example.com&fp=chrome#🇪🇺 автоподбор • tcp-tls\n"
         "vless://id@nl.example.com:443?type=xhttp&security=tls&alpn=h2"
-        "&sni=nl.example.com&path=/x&mode=auto#🇳🇱 [🛰️]  nl • xhttp (stable)\n"
+        "&sni=nl.example.com&path=/x&mode=auto#🇵🇱 [🛰️]  pl • xhttp (stable)\n"
         "trojan://pw@tr-nl.example.com:443?type=ws&security=tls&alpn=http%2F1.1"
-        "&sni=tr-nl.example.com&host=tr-nl.example.com&path=/x#🇳🇱 [🛰️]  nl • trojan (stable)\n"
-        "hy2://token@nl.example.com:8443?sni=nl.example.com#🇳🇱 [⚡]  nl • hysteria (speed)"
+        "&sni=tr-nl.example.com&host=tr-nl.example.com&path=/x#🇵🇱 [🛰️]  pl • trojan (stable)\n"
+        "hy2://token@nl.example.com:8443?sni=nl.example.com#🇵🇱 [⚡]  pl • hysteria (speed)"
     )
 
     assert validate_subscription(text)["vless"] == 2
@@ -115,10 +115,10 @@ def test_validator_accepts_tcp_tls_auto_pick(monkeypatch):
 def _tail_rows() -> str:
     return (
         "vless://id@nl.example.com:443?type=xhttp&security=tls&alpn=h2"
-        "&sni=nl.example.com&path=/x&mode=auto#🇳🇱 [🛰️]  nl • xhttp (stable)\n"
+        "&sni=nl.example.com&path=/x&mode=auto#🇵🇱 [🛰️]  pl • xhttp (stable)\n"
         "trojan://pw@tr-nl.example.com:443?type=ws&security=tls&alpn=http%2F1.1"
-        "&sni=tr-nl.example.com&host=tr-nl.example.com&path=/x#🇳🇱 [🛰️]  nl • trojan (stable)\n"
-        "hy2://token@nl.example.com:8443?sni=nl.example.com#🇳🇱 [⚡]  nl • hysteria (speed)"
+        "&sni=tr-nl.example.com&host=tr-nl.example.com&path=/x#🇵🇱 [🛰️]  pl • trojan (stable)\n"
+        "hy2://token@nl.example.com:8443?sni=nl.example.com#🇵🇱 [⚡]  pl • hysteria (speed)"
     )
 
 

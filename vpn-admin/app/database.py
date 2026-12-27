@@ -16,13 +16,7 @@ from app._database.repositories import (
     SessionRepositoryMixin,
 )
 from app._database.shared import (
-    PG_DB,
-    PG_HOST,
-    PG_PASS,
-    PG_USER,
-    logger,
     mask_password as _mask_password,
-    settings,
 )
 
 

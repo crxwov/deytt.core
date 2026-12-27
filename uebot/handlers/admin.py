@@ -8,8 +8,6 @@ from aiogram.filters import Command
 
 from config import ADMIN_TG_ID
 from database import Database
-from keyboards import back_kb
-from locales import t
 from utils.message_manager import MessageManager
 
 logger = logging.getLogger(__name__)

@@ -185,8 +185,9 @@ async def test_reset_all_keys_reissues_both_protocols(monkeypatch):
     monkeypatch.setattr(keys.MessageManager, "send_or_edit", AsyncMock(return_value=1))
     monkeypatch.setattr(keys, "_remove_all_user_awg_peers", AsyncMock())
     monkeypatch.setattr(keys.Database, "regenerate_sub_token", AsyncMock(return_value="fresh"))
-    monkeypatch.setattr(keys.Database, "deactivate_user_clients", AsyncMock())
-    monkeypatch.setattr(keys.Database, "create_client", AsyncMock())
+    monkeypatch.setattr(keys.Database, "deactivate_user_clients", AsyncMock(return_value=True))
+    monkeypatch.setattr(keys.Database, "execute", AsyncMock())
+    monkeypatch.setattr(keys.Database, "create_client", AsyncMock(return_value=1))
     monkeypatch.setattr(keys.Database, "log_action", AsyncMock())
     ensure15 = AsyncMock()
     ensure31 = AsyncMock()
@@ -195,7 +196,8 @@ async def test_reset_all_keys_reissues_both_protocols(monkeypatch):
 
     await key_reset.reset_all_keys(callback, deps=keys)
 
-    assert keys.Database.deactivate_user_clients.await_count == 3
+    deactivated_types = [c.args[1] for c in keys.Database.deactivate_user_clients.await_args_list]
+    assert deactivated_types == ["hysteria", "multi", "wireguard", "wireguard31"]
     ensure15.assert_not_awaited()
     ensure31.assert_awaited_once_with(101, username="buyer")
     keys.Database.log_action.assert_awaited_once_with(101, "keys_reset", "all")
@@ -225,8 +227,9 @@ async def test_reset_single_protocol_preserves_the_other_one(monkeypatch, data):
     monkeypatch.setattr(keys, "_require_main_key_subscription", AsyncMock(return_value=True))
     monkeypatch.setattr(keys.MessageManager, "send_or_edit", AsyncMock(return_value=1))
     monkeypatch.setattr(keys.Database, "regenerate_sub_token", AsyncMock(return_value="fresh"))
-    monkeypatch.setattr(keys.Database, "deactivate_user_clients", AsyncMock())
-    monkeypatch.setattr(keys.Database, "create_client", AsyncMock())
+    monkeypatch.setattr(keys.Database, "deactivate_user_clients", AsyncMock(return_value=True))
+    monkeypatch.setattr(keys.Database, "execute", AsyncMock())
+    monkeypatch.setattr(keys.Database, "create_client", AsyncMock(return_value=1))
     monkeypatch.setattr(keys.Database, "log_action", AsyncMock())
     monkeypatch.setattr(keys.Database, "get_sub_token", AsyncMock(return_value="token"))
     monkeypatch.setattr(keys, "_remove_all_user_awg_peers", AsyncMock())
@@ -237,7 +240,8 @@ async def test_reset_single_protocol_preserves_the_other_one(monkeypatch, data):
     await key_reset.reset_single_protocol(callback, deps=keys)
 
     if data.endswith("hysteria"):
-        keys.Database.deactivate_user_clients.assert_awaited_once_with(101, "hysteria")
+        deactivated_types = [c.args[1] for c in keys.Database.deactivate_user_clients.await_args_list]
+        assert deactivated_types == ["hysteria", "multi"]
         keys.Database.log_action.assert_awaited_once()
     else:
         keys.Database.deactivate_user_clients.assert_not_awaited()

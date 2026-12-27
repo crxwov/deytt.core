@@ -637,7 +637,7 @@ async def test_admin_login_with_totp_creates_authenticated_owner_session(monkeyp
     monkeypatch.setattr(db, "append_admin_audit_event", audit)
     monkeypatch.setattr(login_limiter, "is_blocked", lambda _ip: result(False))
     monkeypatch.setattr(login_limiter, "reset", lambda _ip: result(None))
-    monkeypatch.setattr(login_limiter, "record_failed_attempt", lambda _ip: result(False))
+    monkeypatch.setattr(login_limiter, "record_failed_attempt", lambda _ip, **_kw: result(False))
     monkeypatch.setattr(login_limiter, "get_attempts_left", lambda _ip: result(4))
     monkeypatch.setattr(auth, "decrypt_mfa_secret", lambda *_args: "test-secret")
 
@@ -1428,7 +1428,7 @@ async def test_admin_login_with_trusted_device_cookie_skips_mfa(monkeypatch):
     monkeypatch.setattr(db, "append_admin_audit_event", lambda ev, **_kwargs: events.append(ev) or result(None))
     monkeypatch.setattr(login_limiter, "is_blocked", lambda _ip: result(False))
     monkeypatch.setattr(login_limiter, "reset", lambda _ip: result(None))
-    monkeypatch.setattr(login_limiter, "record_failed_attempt", lambda _ip: result(False))
+    monkeypatch.setattr(login_limiter, "record_failed_attempt", lambda _ip, **_kw: result(False))
     monkeypatch.setattr(login_limiter, "get_attempts_left", lambda _ip: result(4))
 
     # Request with trusted device cookie and NO MFA code
@@ -1568,7 +1568,7 @@ def test_admin_cookies_use_one_scope_and_clear_legacy_root_cookies():
         assert any(
             cookie.startswith(f"{name}=fresh-token;")
             and "; Path=/admin" in cookie
-            and f"Max-Age={86400 if name == 'session_token' else 31536000}" in cookie
+            and f"Max-Age={86400 if name == 'session_token' else 30 * 86400}" in cookie
             and "HttpOnly" in cookie
             and "Secure" in cookie
             for cookie in cookies

@@ -1,6 +1,14 @@
 """Promos database operations."""
 
-from database_shared import *  # noqa: F401,F403
+from database_shared import (
+    Dict,
+    List,
+    PROMO_ATTEMPT_WINDOW_MINUTES,
+    PROMO_MAX_FAILED_ATTEMPTS,
+    PROMO_MAX_REWARD_MONTHS,
+    _normalize_promo_code,
+    logger,
+)
 from config import TARIFFS
 
 # Промо-активация сама по себе выдаёт прокси-план (см. grants.issue_promo_plans).

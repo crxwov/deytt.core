@@ -1,6 +1,15 @@
 """Route group extracted from the legacy admin router: system."""
 
-from .shared import *  # noqa: F401,F403
+from .shared import (
+    JSONResponse,
+    Request,
+    _admin_api_guard,
+    db,
+    logger,
+    protocols,
+    re,
+    trigger_xray_sync,
+)
 
 
 def register(app):
@@ -11,7 +20,6 @@ def register(app):
         if error:
             return error
 
-        import subprocess
 
         stats = {}
         try:

@@ -297,3 +297,75 @@ async def test_email_send_and_verify_code(monkeypatch, already_claimed):
         EmailVerifyCodeBody(email="test@gmail.com", code=stored_codes[-1]["code"], purpose="login"), request,
     )
     assert json.loads(signed_in_again.body)["profile"] == data["profile"]
+
+
+@pytest.mark.asyncio
+async def test_email_send_and_verify_per_email_limits_and_daily_cap(monkeypatch):
+    router = APIRouter()
+    auth.register(router)
+    send_endpoint = next(route.endpoint for route in router.routes if route.path == "/api/tg/email/send-code")
+    verify_endpoint = next(route.endpoint for route in router.routes if route.path == "/api/tg/email/verify-code")
+    gate_secret = "test-turnstile-secret"
+    monkeypatch.setattr(auth.settings, "turnstile_secret", gate_secret)
+    monkeypatch.setattr(auth, "send_verification_code", lambda *_args, **_kw: asyncio.sleep(0, result=True))
+
+    from app.routers._shared import operations
+    operations.rate_limits.clear()
+    daily_failed = 0
+
+    class MockConn:
+        def transaction(self):
+            class Transaction:
+                async def __aenter__(self):
+                    pass
+
+                async def __aexit__(self, *_args):
+                    pass
+            return Transaction()
+
+        async def fetchval(self, query, *_args):
+            if "COALESCE(SUM(attempts), 0)" in query:
+                return daily_failed
+            return 1
+
+        async def fetchrow(self, *_args):
+            return {"id": 1, "attempts": 0, "tg_id": 555}
+
+        async def execute(self, *_args):
+            return "OK"
+
+    class MockPool:
+        def acquire(self):
+            class MockAcquire:
+                async def __aenter__(self):
+                    return MockConn()
+
+                async def __aexit__(self, *_args):
+                    return None
+            return MockAcquire()
+
+    monkeypatch.setattr(auth.db, "_pool", MockPool())
+
+    def req_from(ip: str) -> Request:
+        return Request({
+            "type": "http", "method": "POST", "path": "/api/tg/email/send-code",
+            "headers": [(b"cookie", f"{GATE_COOKIE}={issue_gate_cookie(gate_secret)}".encode())],
+            "client": (ip, 12345),
+        })
+
+    # Per-email cooldown blocks a second IP immediately.
+    first = await send_endpoint(EmailSendCodeBody(email="victim@gmail.com", purpose="login"), req_from("10.0.0.1"))
+    assert first["ok"] is True
+    second = await send_endpoint(EmailSendCodeBody(email="victim@gmail.com", purpose="login"), req_from("10.0.0.2"))
+    assert second.status_code == 429
+
+    # Cross-code 24h failed-attempt cap blocks verify and new send-code even from a fresh IP.
+    operations.rate_limits.clear()
+    daily_failed = auth.EMAIL_DAILY_FAILED_ATTEMPTS_LIMIT
+    blocked_send = await send_endpoint(EmailSendCodeBody(email="victim@gmail.com", purpose="login"), req_from("10.0.0.3"))
+    assert blocked_send.status_code == 429
+    blocked_verify = await verify_endpoint(
+        EmailVerifyCodeBody(email="victim@gmail.com", code="123456", purpose="login"),
+        req_from("10.0.0.4"),
+    )
+    assert blocked_verify.status_code == 429

@@ -1,6 +1,13 @@
 """Trojan: генерация URI."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    Optional,
+    WS_TLS_FINGERPRINT,
+    logger,
+    settings,
+    urllib,
+    uuid,
+)
 
 
 class TrojanMixin:

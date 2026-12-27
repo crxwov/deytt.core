@@ -10,9 +10,103 @@ try:
 except ImportError:  # pragma: no cover - Windows test runner compatibility
     fcntl = None
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    AMNEZIA_ISOLATED_MTU,
+    AMNEZIA_ISOLATED_PORT,
+    AWG_PORT_TO_INTERFACE,
+    Dict,
+    List,
+    Optional,
+    STANDARD_AWG_ENDPOINT_HOST,
+    STANDARD_AWG_MTU,
+    STANDARD_AWG_PARAMS_TEXT,
+    STANDARD_AWG_PORT,
+    STANDARD_AWG_RUNTIME_HEADERS,
+    Tuple,
+    _without_peer_block,
+    asyncio,
+    base64,
+    json,
+    logger,
+    os,
+    parse_awg_config,
+    re,
+    settings,
+    shlex,
+    zlib,
+)
+from app.awg_config import allocate_free_awg_ip
 
 _admin_awg_conf_lock = asyncio.Lock()
+_awg_ip_alloc_lock = asyncio.Lock()
+
+
+def _detect_local_subnet_cidr(conf_path: str, subnet_base: str) -> str:
+    try:
+        for raw_line in Path(conf_path).read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if line.lower().startswith("address") and "=" in line:
+                addr = line.split("=", 1)[1].split(",", 1)[0].strip()
+                if "/" in addr:
+                    return addr
+    except OSError:
+        pass
+    return f"{subnet_base}0/24"
+
+
+@asynccontextmanager
+async def awg_ip_allocation_lock(db, port: int = 51820):
+    """Serialize AWG IP allocation across coroutines and Postgres workers."""
+    async with _awg_ip_alloc_lock:
+        try:
+            in_tx = getattr(db, "in_transaction", None)
+            if callable(in_tx) and in_tx() is True:
+                await db.execute("SELECT pg_advisory_xact_lock(842100, ?)", (int(port),))
+        except Exception:
+            # SQLite/mock DB connections do not support Postgres advisory locks.
+            pass
+        yield
+
+
+def _read_text_stripped(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def _append_peer_line(conf_path: str, pubkey: str, ip: str) -> None:
+    with open(conf_path, "a", encoding="utf-8") as f:
+        f.write(f"\n[Peer]\nPublicKey = {pubkey}\nAllowedIPs = {ip}/32\n")
+
+
+def _read_lines(conf_path: str) -> list[str]:
+    with open(conf_path, "r", encoding="utf-8") as f:
+        return f.readlines()
+
+
+def _replace_lines_atomically(conf_path: str, new_lines: list[str]) -> None:
+    directory = os.path.dirname(conf_path) or "."
+    fd, temp_path = tempfile.mkstemp(prefix=".awg-peer-", dir=directory, text=True)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.writelines(new_lines)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(temp_path, os.stat(conf_path).st_mode & 0o777)
+        os.replace(temp_path, conf_path)
+    finally:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+
+
+def _unlock_and_close(lock_fd) -> None:
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_UN)
+    except OSError:
+        pass
+    try:
+        lock_fd.close()
+    except OSError:
+        pass
 
 
 def _resolve_awg_lock_path(conf_path: str) -> str:
@@ -32,21 +126,14 @@ async def _awg_config_lock(conf_path: str):
         if fcntl is not None:
             lock_path = _resolve_awg_lock_path(conf_path)
             flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-            raw_fd = os.open(lock_path, flags, 0o600)
+            raw_fd = await asyncio.to_thread(os.open, lock_path, flags, 0o600)
             lock_fd = os.fdopen(raw_fd, "r+")
             await asyncio.to_thread(fcntl.flock, lock_fd, fcntl.LOCK_EX)
         try:
             yield
         finally:
             if lock_fd is not None:
-                try:
-                    fcntl.flock(lock_fd, fcntl.LOCK_UN)
-                except OSError:
-                    pass
-                try:
-                    lock_fd.close()
-                except OSError:
-                    pass
+                await asyncio.to_thread(_unlock_and_close, lock_fd)
 
 
 class AwgMixin:
@@ -63,8 +150,8 @@ class AwgMixin:
         """
         priv = await self._run_cmd(settings.awg_path, "genkey")
         pub = await self._run_cmd(settings.awg_path, "pubkey", input_data=priv.encode())
-        with open(settings.server_pubkey) as f: srv_pub = f.read().strip()
-        with open(settings.server_endpoint) as f: ep = f.read().strip()
+        srv_pub = await asyncio.to_thread(_read_text_stripped, settings.server_pubkey)
+        await asyncio.to_thread(_read_text_stripped, settings.server_endpoint)
 
         # Определяем порт, MTU и параметры обфускации
         awg_params = settings.awg_params
@@ -121,8 +208,14 @@ class AwgMixin:
             candidate_ip = parsed_ip or str(row[0] or "").strip()
             if candidate_ip:
                 used_ips.add(candidate_ip)
-        ip = next((f"{subnet_base}{i}" for i in range(2, 255) if f"{subnet_base}{i}" not in used_ips), None)
-        if not ip: raise Exception("Нет свободных IP-адресов")
+        subnet_cidr = iface_info.get("subnet_cidr") or await asyncio.to_thread(
+            _detect_local_subnet_cidr, iface_info["conf"], subnet_base
+        )
+        ip = allocate_free_awg_ip(
+            used_ips, subnet_cidr=subnet_cidr, subnet_base=subnet_base
+        )
+        if not ip:
+            raise Exception("Нет свободных IP-адресов")
 
         cfg = (
             f"[Interface]\nPrivateKey = {priv}\nAddress = {ip}/32\n"
@@ -349,8 +442,7 @@ class AwgMixin:
         try:
             async with _awg_config_lock(conf_path):
                 await self._run_cmd("sudo", settings.awg_path, "set", interface, "peer", pubkey, "allowed-ips", f"{ip}/32")
-                with open(conf_path, "a", encoding="utf-8") as f:
-                    f.write(f"\n[Peer]\nPublicKey = {pubkey}\nAllowedIPs = {ip}/32\n")
+                await asyncio.to_thread(_append_peer_line, conf_path, pubkey, ip)
             return True
         except Exception as e:
             logger.error("[AWG ADD ERR] interface=%s: %s", interface, e)
@@ -491,8 +583,7 @@ class AwgMixin:
             async with _awg_config_lock(conf_path):
                 await self._run_cmd("sudo", settings.awg_path, "set", interface, "peer", pubkey, "remove")
                 runtime_removed = True
-                with open(conf_path, "r", encoding="utf-8") as f:
-                    lines = f.readlines()
+                lines = await asyncio.to_thread(_read_lines, conf_path)
                 block_start = next(
                     (
                         index for index, line in enumerate(lines)
@@ -522,18 +613,7 @@ class AwgMixin:
                         allowed_ips = line.split("=", 1)[1].strip()
                         break
                 new_lines = _without_peer_block(lines, pubkey)
-                directory = os.path.dirname(conf_path) or "."
-                fd, temp_path = tempfile.mkstemp(prefix=".awg-peer-", dir=directory, text=True)
-                try:
-                    with os.fdopen(fd, "w", encoding="utf-8") as f:
-                        f.writelines(new_lines)
-                        f.flush()
-                        os.fsync(f.fileno())
-                    os.chmod(temp_path, os.stat(conf_path).st_mode & 0o777)
-                    os.replace(temp_path, conf_path)
-                finally:
-                    if os.path.exists(temp_path):
-                        os.unlink(temp_path)
+                await asyncio.to_thread(_replace_lines_atomically, conf_path, new_lines)
             return True
         except Exception as e:
             if "no such device" in str(e).lower() and not os.path.exists(conf_path):

@@ -45,8 +45,8 @@ def validate_subscription(text: str) -> Counter[str]:
     )]
     expected_xhttp = {expected_names[0]: xhttp_routes["auto"]} if "auto" in xhttp_routes else {}
     regions = [
-        # Зеркало генератора: у NL-строки транспорт — primary-настройка.
-        ("🇳🇱 nl", settings.vless_primary_transport or settings.vless_transport),
+        # Зеркало генератора: у primary PL-строки транспорт — primary-настройка.
+        ("🇵🇱 pl", settings.vless_primary_transport or settings.vless_transport),
         *((
             ProtocolManager._short_region_label(edge["label"]),
             edge.get("vless_transport", settings.vless_transport),

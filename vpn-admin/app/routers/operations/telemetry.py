@@ -1,6 +1,17 @@
 """Owner views for collector-native traffic, app events and releases."""
 
 from __future__ import annotations
+from app.routers.shared import (
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Request,
+    StarletteResponse,
+    _admin_api_guard,
+    db,
+    logger,
+    templates,
+)
 
 import re
 import time
@@ -9,7 +20,6 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from .common import *  # noqa: F401,F403
 from app.routers._shared.admin import is_owner_role
 from app.usage_tracker import SNAPSHOT_INTERVAL_SECONDS, usage_tracker
 

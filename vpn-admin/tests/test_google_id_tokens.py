@@ -167,8 +167,8 @@ async def test_session_resolution_validates_identity_range_for_auth_method(
 
 
 def test_guest_checkout_ids_are_separate_from_google_ids():
-    guest_id = catalog._guest_tg_id()
-    assert guest_id != catalog._guest_tg_id()
+    guest_id = catalog._guest_tg_id("guest1@example.com")
+    assert guest_id != catalog._guest_tg_id("guest2@example.com")
     assert session.GUEST_TG_ID_MIN <= guest_id < session.GUEST_TG_ID_MAX
     assert guest_id < 9_007_199_254_740_991
 

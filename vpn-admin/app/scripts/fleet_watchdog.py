@@ -23,8 +23,6 @@ import json
 import logging
 import os
 from pathlib import Path
-import re
-import shlex
 import subprocess
 import sys
 from typing import Any

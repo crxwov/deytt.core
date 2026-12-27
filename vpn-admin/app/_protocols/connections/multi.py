@@ -2,7 +2,13 @@
 
 import ipaddress
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    Dict,
+    Optional,
+    logger,
+    re,
+    settings,
+)
 
 
 class MultiMixin:

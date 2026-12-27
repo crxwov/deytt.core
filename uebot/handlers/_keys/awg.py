@@ -23,12 +23,34 @@ from awg_config import (
     STANDARD_AWG_PARAMS_TEXT,
     STANDARD_AWG_PORT,
     STANDARD_AWG_RUNTIME_HEADERS,
+    allocate_free_awg_ip,
     awg31_validation_errors,
     parse_awg_config,
     standard_awg_validation_errors,
 )
 
 _conf_file_lock = asyncio.Lock()
+
+
+def _unlock_and_close(lock_fd) -> None:
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_UN)
+    except OSError:
+        pass
+    try:
+        lock_fd.close()
+    except OSError:
+        pass
+
+
+def _append_peer_line(conf_path: str | Path, pubkey: str, ip: str) -> None:
+    with open(conf_path, "a", encoding="utf-8") as stream:
+        stream.write(f"\n[Peer]\nPublicKey = {pubkey}\nAllowedIPs = {ip}/32\n")
+
+
+def _read_text_stripped(path: str | Path) -> str:
+    with open(path, encoding="utf-8") as stream:
+        return stream.read().strip()
 
 
 def _resolve_awg_lock_path(conf_path: str | Path) -> str:
@@ -49,21 +71,14 @@ async def _awg_config_lock(conf_path: str | Path):
         if fcntl is not None:
             lock_path = _resolve_awg_lock_path(conf_path)
             flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-            raw_fd = os.open(lock_path, flags, 0o600)
+            raw_fd = await asyncio.to_thread(os.open, lock_path, flags, 0o600)
             lock_fd = os.fdopen(raw_fd, "r+")
             await asyncio.to_thread(fcntl.flock, lock_fd, fcntl.LOCK_EX)
         try:
             yield
         finally:
             if lock_fd is not None:
-                try:
-                    fcntl.flock(lock_fd, fcntl.LOCK_UN)
-                except OSError:
-                    pass
-                try:
-                    lock_fd.close()
-                except OSError:
-                    pass
+                await asyncio.to_thread(_unlock_and_close, lock_fd)
 
 
 def get_awg_params(port: int) -> str:
@@ -239,8 +254,9 @@ async def get_server_pubkey(
         return stdout
     if not is_remote_server(server):
         try:
-            with open("/etc/amnezia/amneziawg/server_pubkey.txt") as stream:
-                return stream.read().strip()
+            return await asyncio.to_thread(
+                _read_text_stripped, "/etc/amnezia/amneziawg/server_pubkey.txt"
+            )
         except FileNotFoundError:
             pass
     raise RuntimeError(f"не удалось получить server pubkey для {interface}")
@@ -479,8 +495,7 @@ async def add_awg_peer(server: dict, pubkey: str, ip: str, *, deps) -> None:
     else:
         try:
             async with _awg_config_lock(conf_path):
-                with open(conf_path, "a", encoding="utf-8") as stream:
-                    stream.write(f"\n[Peer]\nPublicKey = {pubkey}\nAllowedIPs = {ip}/32\n")
+                await asyncio.to_thread(_append_peer_line, conf_path, pubkey, ip)
             rc, stderr = 0, ""
         except Exception as exc:
             rc, stderr = 1, str(exc)
@@ -525,7 +540,7 @@ async def generate_awg_config(
                 server, run=deps._run_cmd, awg_path=deps.AWG_PATH
             )
         else:
-            awg31_params = get_awg31_params(iface_info["conf"])
+            awg31_params = await asyncio.to_thread(get_awg31_params, iface_info["conf"])
         selected_profile = "awg31"
     elif port is None:
         profiles = await deps.Database.get_profiles("amneziawg")
@@ -567,9 +582,10 @@ async def generate_awg_config(
                     address for row in rows
                     if (address := client_awg_address(row)).startswith(subnet_base)
                 }
-                ip = next(
-                    (f"{subnet_base}{number}" for number in range(2, 255) if f"{subnet_base}{number}" not in used_ips),
-                    None,
+                ip = allocate_free_awg_ip(
+                    used_ips,
+                    subnet_cidr=iface_info.get("subnet_cidr"),
+                    subnet_base=subnet_base,
                 )
                 if not ip:
                     raise RuntimeError("нет свободных ip-адресов")
@@ -605,10 +621,7 @@ async def generate_awg_config(
                     if rc != 0:
                         raise RuntimeError(f"awg set peer failed: {stderr}")
                     async with _awg_config_lock(iface_info["conf"]):
-                        with open(iface_info["conf"], "a", encoding="utf-8") as stream:
-                            stream.write(
-                                f"\n[Peer]\nPublicKey = {public_key}\nAllowedIPs = {ip}/32\n"
-                            )
+                        await asyncio.to_thread(_append_peer_line, iface_info["conf"], public_key, ip)
                 if awg31:
                     errors = awg31_validation_errors(config)
                     if errors:
@@ -680,7 +693,7 @@ async def remove_awg_peer(
         else:
             conf_path = Path(iface_info["conf"])
             async with _awg_config_lock(conf_path):
-                original = conf_path.read_text(encoding="utf-8")
+                original = await asyncio.to_thread(conf_path.read_text, encoding="utf-8")
                 new_lines, allowed_ips = _without_peer_block(
                     original.splitlines(keepends=True), pubkey
                 )
@@ -692,7 +705,7 @@ async def remove_awg_peer(
                 runtime_removed = True
                 updated = "".join(new_lines)
                 if updated != original:
-                    _replace_config_atomically(conf_path, updated)
+                    await asyncio.to_thread(_replace_config_atomically, conf_path, updated)
         deps.logger.info("[KEYS] AWG-пир удалён из runtime и %s", interface)
         return True
     except Exception as exc:

@@ -1,5 +1,14 @@
-# ruff: noqa: F401, F403, F405
-from .common import *  # noqa: F401,F403
+from app.routers.shared import (
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Request,
+    StarletteResponse,
+    _admin_api_guard,
+    db,
+    settings,
+    templates,
+)
 
 from app.external_probe import refresh_probe_interval
 from app.external_probe_settings import effective_stale_after, set_probe_interval

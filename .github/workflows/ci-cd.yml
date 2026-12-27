@@ -1,6 +1,10 @@
 name: CI/CD Pipeline
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 env:
@@ -23,15 +27,19 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install flake8==7.3.0 black==26.5.1 pydantic==2.13.4 pydantic-settings==2.15.0 python-dotenv==1.2.3
+          pip install flake8==7.3.0 ruff black==26.5.1 pydantic==2.13.4 pydantic-settings==2.15.0 python-dotenv==1.2.3
       
       - name: Check Python syntax
         run: |
-          find . -name "*.py" -not -path "./venv/*" -not -path "./__pycache__/*" | xargs python -m py_compile
+          find . -name "*.py" -not -path "./venv/*" -not -path "./__pycache__/*" -not -path "*/node_modules/*" | xargs python -m py_compile
       
       - name: Run flake8
         run: |
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 . --exclude=.git,__pycache__,node_modules,dist --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run ruff
+        run: |
+          ruff check vpn-admin/app uebot shared --select E9,F63,F7,F82,F401,F403,F405
       
       - name: Validate .env.example files
         run: |
@@ -125,6 +133,7 @@ jobs:
         with:
           file: ./uebot/coverage.xml
           flags: uebot
+          fail_ci_if_error: false
 
   test-vpn-admin:
     name: Test vpn-admin
@@ -187,6 +196,7 @@ jobs:
         with:
           file: ./vpn-admin/coverage.xml
           flags: vpn-admin
+          fail_ci_if_error: false
 
   build-and-deploy:
     name: Build & Deploy
@@ -208,6 +218,9 @@ jobs:
           echo "Checking required files..."
           required_files=(
             "deploy.sh"
+            "shared/tariff_catalog.py"
+            "shared/awg_config.py"
+            "shared/async_tasks.py"
             "uebot/bot.py"
             "uebot/requirements.txt"
             "vpn-admin/main.py"

@@ -1,3 +1,4 @@
+# ruff: noqa: F401, F403, F405
 # -*- coding: utf-8 -*-
 """Работа с PostgreSQL базой данных через asyncpg"""
 

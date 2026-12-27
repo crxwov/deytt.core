@@ -12,7 +12,7 @@ from app.personal_anytls import ANYTLS_NODES, add_personal_anytls
 ])
 def test_anytls_is_manual_and_available_to_all_connect_accounts(monkeypatch, tg_id, is_connect, configured, expected):
     monkeypatch.setenv("DEYTT_ANYTLS_OWNER_TG_ID", "42")
-    for _, _, variable in ANYTLS_NODES:
+    for *_, variable in ANYTLS_NODES:
         monkeypatch.delenv(variable, raising=False)
     if configured:
         monkeypatch.setenv("DEYTT_ANYTLS_PASSWORD", "test-only")
@@ -35,16 +35,18 @@ def test_anytls_is_manual_and_available_to_all_connect_accounts(monkeypatch, tg_
 
 def test_all_nodes_are_direct_and_use_distinct_credentials(monkeypatch):
     monkeypatch.setenv("DEYTT_ANYTLS_OWNER_TG_ID", "42")
-    for region, _, variable in ANYTLS_NODES:
+    for region, _, _, _, variable in ANYTLS_NODES:
         monkeypatch.setenv(variable, f"test-{region}")
     profile = {"outbounds": []}
 
     add_personal_anytls(43, profile, is_connect=True)
 
     assert [route["tag"] for route in profile["outbounds"]] == [
-        f"route:{region}:ANYTLS" for region in ("NL", "RU", "DE", "FI", "IT", "US")
+        f"route:{region}:ANYTLS" for region in ("PL", "DE", "FI", "IT", "US", "CA")
     ]
-    for route, (region, host, _) in zip(profile["outbounds"], ANYTLS_NODES, strict=True):
+    for route, (region, host, port, sni, _) in zip(profile["outbounds"], ANYTLS_NODES, strict=True):
         assert "detour" not in route
-        assert route["server"] == route["tls"]["server_name"] == host
+        assert route["server"] == host
+        assert route["server_port"] == port
+        assert route["tls"]["server_name"] == sni
         assert route["password"] == f"test-{region}"

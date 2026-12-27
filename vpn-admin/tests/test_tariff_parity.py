@@ -6,12 +6,28 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_admin_tariff_catalog_is_byte_identical_to_bot():
-    bot_file = REPO_ROOT / "uebot" / "tariff_catalog.py"
-    admin_file = REPO_ROOT / "vpn-admin" / "app" / "tariff_catalog.py"
-    assert bot_file.read_bytes() == admin_file.read_bytes(), (
-        "app/tariff_catalog.py — зеркало uebot/tariff_catalog.py для цен "
-        "кабинета; обновите копию вместе с оригиналом"
-    )
+    import importlib
+    import sys
+
+    shared_root = str(REPO_ROOT)
+    if shared_root not in sys.path:
+        sys.path.insert(0, shared_root)
+
+    bot_paths = str(REPO_ROOT / "uebot")
+    sys.path.insert(0, bot_paths)
+    try:
+        bot_tariff = importlib.import_module("tariff_catalog")
+        bot_awg = importlib.import_module("awg_config")
+    finally:
+        sys.path.remove(bot_paths)
+
+    from app import awg_config as admin_awg
+    from app import tariff_catalog as admin_tariff
+
+    assert admin_tariff is bot_tariff
+    assert admin_awg is bot_awg
+    assert admin_tariff.__file__ == str(REPO_ROOT / "shared" / "tariff_catalog.py")
+    assert admin_awg.__file__ == str(REPO_ROOT / "shared" / "awg_config.py")
 
 
 def test_miniapp_pricing_matches_bot_amounts(monkeypatch):

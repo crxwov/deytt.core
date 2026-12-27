@@ -2,15 +2,32 @@
 
 from urllib.parse import urlencode
 from app.personal_lte import (
-    LTE_MONTHLY_LIMIT_BYTES,
-    LTE_TRIAL_LIMIT_BYTES,
-    is_lte_owner,
     lte_monthly_limit,
 )
 from app.routers._shared.subscriptions import _subscription_is_active
 from app.routers._shared.admin import _admin_page_allowed
 
-from .shared import *  # noqa: F401,F403
+from .shared import (
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Request,
+    StarletteResponse,
+    _admin_api_guard,
+    _delete_user_records,
+    _safe_csv_cell,
+    _subscription_is_active,
+    analyze_user_journey,
+    db,
+    format_log_event,
+    logger,
+    protocols,
+    secrets,
+    send_single_window_notification,
+    templates,
+    trigger_xray_sync,
+    usage_tracker,
+)
 
 
 def _awg_endpoint(config_text: str) -> tuple[str, int]:
@@ -428,13 +445,13 @@ def register(app):
                         if parsed_host and parsed_port:
                             try:
                                 await protocols.remove_awg_peer(pubkey.strip(), port=parsed_port, host=parsed_host)
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                logger.warning("[USER SEC] Failed to remove remote AWG peer %s: %s", pubkey[:8], type(exc).__name__)
                         for port in (51820, 51821, 51822, 51823):
                             try:
                                 await protocols.remove_awg_peer(pubkey.strip(), port=port)
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                logger.warning("[USER SEC] Failed to remove AWG peer %s@%s: %s", pubkey[:8], port, type(exc).__name__)
 
                 blocked_ts = dt.now().strftime("%Y-%m-%d %H:%M:%S")
                 await d.execute(
@@ -496,13 +513,13 @@ def register(app):
                         if parsed_host and parsed_port:
                             try:
                                 await protocols.remove_awg_peer(pubkey.strip(), port=parsed_port, host=parsed_host)
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                logger.warning("[USER SEC] Failed to remove remote AWG peer %s: %s", pubkey[:8], type(exc).__name__)
                         for port in [51820, 51821, 51822, 51823]:
                             try:
                                 await protocols.remove_awg_peer(pubkey.strip(), port=port)
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                logger.warning("[USER SEC] Failed to remove AWG peer %s@%s: %s", pubkey[:8], port, type(exc).__name__)
 
                     # Удаляем клиента из БД
                     await d.execute("DELETE FROM clients WHERE id=?", (client_id,))
@@ -515,16 +532,16 @@ def register(app):
                 )
                 try:
                     await d.execute("DELETE FROM happ_devices WHERE tg_id=?", (tg_id,))
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("[USER SEC] Failed to clear happ_devices: %s", type(exc).__name__)
                 try:
                     await d.execute("DELETE FROM deytt_app_devices WHERE tg_id=?", (tg_id,))
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("[USER SEC] Failed to clear deytt_app_devices: %s", type(exc).__name__)
                 try:
                     await d.execute("DELETE FROM tg_app_sessions WHERE tg_id=?", (tg_id,))
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("[USER SEC] Failed to clear tg_app_sessions: %s", type(exc).__name__)
 
                 await d.commit()
                 trigger_xray_sync()

@@ -16,7 +16,6 @@ from app.client_identity import (
 )
 from app.database import db
 from app.logging_config import get_logger
-from app.usage_tracker import normalize_public_ip
 
 logger = get_logger("routers")
 rate_limits = defaultdict(list)

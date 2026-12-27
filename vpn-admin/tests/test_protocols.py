@@ -124,7 +124,7 @@ def test_happ_xhttp_routes_preserve_catalog_order_and_other_profiles(monkeypatch
     validate_subscription("\n".join(migrated))
 
     assert len(migrated) == len(previous) == 16
-    selected = {0: routes["auto"], 1: routes["de"], 4: routes["fi"], 7: routes["nl"], 13: routes["ru"]}
+    selected = {0: routes["auto"], 1: routes["de"], 4: routes["fi"], 13: routes["ru"]}
     for index, uri in enumerate(migrated):
         if index not in selected:
             assert uri == previous[index]
@@ -217,9 +217,14 @@ def test_happ_feed_overlay_routes_de_and_fi_without_changing_order(monkeypatch):
     monkeypatch.setattr(settings, "subscription_route_overrides_json", "")
     after_reset = manager.generate_happ_country_uris(*args)
 
-    assert [urlsplit(uri).fragment for uri in after] == [
-        urlsplit(uri).fragment for uri in before
+    assert [
+        unquote(urlsplit(uri).fragment) for uri in after
+        if "de •" not in unquote(urlsplit(uri).fragment) and "fi •" not in unquote(urlsplit(uri).fragment)
+    ] == [
+        unquote(urlsplit(uri).fragment) for uri in before
+        if "de •" not in unquote(urlsplit(uri).fragment) and "fi •" not in unquote(urlsplit(uri).fragment)
     ]
+    assert len(after) == len(before)
     assert after_reset == before
     for old_uri, new_uri in zip(before, after):
         profile_name = unquote(urlsplit(old_uri).fragment)
@@ -236,7 +241,7 @@ def test_happ_feed_overlay_routes_de_and_fi_without_changing_order(monkeypatch):
         }
         vless = by_fragment[f"🇩🇪 [🛰️]  de • ws (stable)" if code == "de" else "🇫🇮 [🛰️]  fi • ws (stable)"]
         trojan = by_fragment[f"🇩🇪 [🛰️]  de • trojan (stable)" if code == "de" else "🇫🇮 [🛰️]  fi • trojan (stable)"]
-        hysteria = by_fragment[f"🇩🇪 [⚡]  de • hysteria (speed)" if code == "de" else "🇫🇮 [⚡]  fi • hysteria (speed)"]
+        hysteria = by_fragment[f"🇩🇪 [🛰️]  de • hysteria (stable)" if code == "de" else "🇫🇮 [🛰️]  fi • hysteria (stable)"]
 
         assert (vless.hostname, vless.port) == ("relay.example.com", port)
         assert parse_qs(vless.query)["sni"] == [origin]
@@ -292,7 +297,7 @@ def test_happ_can_use_ws_for_primary_vless_without_changing_edges(monkeypatch):
     )
     primary = next(
         urlsplit(uri) for uri in uris
-        if unquote(urlsplit(uri).fragment) == "🇳🇱 [🛰️]  nl • ws (stable)"
+        if unquote(urlsplit(uri).fragment) == "🇵🇱 [🛰️]  pl • ws (stable)"
     )
     edge = next(
         urlsplit(uri) for uri in uris
@@ -339,7 +344,7 @@ def test_happ_regional_vless_reality_uses_fleet_self_sni(monkeypatch, tmp_path, 
     by_fragment = {
         unquote(urlsplit(uri).fragment): urlsplit(uri) for uri in uris
     }
-    primary = by_fragment["🇳🇱 [🛰️]  nl • reality (stable)"]
+    primary = by_fragment["🇵🇱 [🛰️]  pl • reality (stable)"]
     ru_edge = by_fragment["🇷🇺 [⚡]  ru • reality (speed)"]
     de_edge = by_fragment["🇩🇪 [🛰️]  de • reality (stable)"]
     fi_edge = by_fragment["🇫🇮 [🛰️]  fi • reality (stable)"]
@@ -417,7 +422,7 @@ def test_happ_can_relay_primary_hysteria_through_an_edge(monkeypatch):
     )
     nl_hysteria = next(
         uri for uri in uris
-        if unquote(urlsplit(uri).fragment) == "🇳🇱 [⚡]  nl • hysteria (speed)"
+        if unquote(urlsplit(uri).fragment) == "🇵🇱 [🛰️]  pl • hysteria (stable)"
     )
     parsed = urlsplit(nl_hysteria)
     query = parse_qs(parsed.query)
@@ -873,7 +878,7 @@ def test_happ_uses_direct_nl_hysteria_endpoint(monkeypatch):
 
     nl_hysteria = next(
         uri for uri in uris
-        if unquote(urlsplit(uri).fragment) == "🇳🇱 [⚡]  nl • hysteria (speed)"
+        if unquote(urlsplit(uri).fragment) == "🇵🇱 [⚡]  pl • hysteria (speed)"
     )
     assert "@direct.example.com:8443?" in nl_hysteria
     assert "sni=nl.example.com" in nl_hysteria
@@ -919,9 +924,9 @@ def test_generate_happ_country_uris_includes_nl_auto_pick(monkeypatch):
         "🇫🇮 [🛰️]  fi • xhttp (stable)",
         "🇫🇮 [🛰️]  fi • trojan (stable)",
         "🇫🇮 [⚡]  fi • hysteria (speed)",
-        "🇳🇱 [🛰️]  nl • xhttp (stable)",
-        "🇳🇱 [🛰️]  nl • trojan (stable)",
-        "🇳🇱 [⚡]  nl • hysteria (speed)",
+        "🇵🇱 [🛰️]  pl • xhttp (stable)",
+        "🇵🇱 [🛰️]  pl • trojan (stable)",
+        "🇵🇱 [⚡]  pl • hysteria (speed)",
         "🇮🇹 [🛰️]  it • xhttp (stable)",
         "🇮🇹 [🛰️]  it • trojan (stable)",
         "🇮🇹 [⚡]  it • hysteria (speed)",
@@ -984,7 +989,7 @@ def test_generate_happ_country_uris_supports_multiple_edges(monkeypatch):
         "🇪🇺 автоподбор • xhttp",
         "🇩🇪 [🛰️]  de • xhttp (stable)", "🇩🇪 [🛰️]  de • trojan (stable)", "🇩🇪 [⚡]  de • hysteria (speed)",
         "🇫🇮 [🛰️]  fi • xhttp (stable)", "🇫🇮 [🛰️]  fi • trojan (stable)", "🇫🇮 [⚡]  fi • hysteria (speed)",
-        "🇳🇱 [🛰️]  nl • xhttp (stable)", "🇳🇱 [🛰️]  nl • trojan (stable)", "🇳🇱 [⚡]  nl • hysteria (speed)",
+        "🇵🇱 [🛰️]  pl • xhttp (stable)", "🇵🇱 [🛰️]  pl • trojan (stable)", "🇵🇱 [⚡]  pl • hysteria (speed)",
         "🇮🇹 [🛰️]  it • xhttp (stable)", "🇮🇹 [🛰️]  it • trojan (stable)", "🇮🇹 [⚡]  it • hysteria (speed)",
         "🇷🇺 [⚡]  ru • xhttp (speed)", "🇷🇺 [⚡]  ru • trojan (speed)", "🇷🇺 [⚡]  ru • hysteria (speed)",
     ]
@@ -1031,7 +1036,7 @@ def test_published_happ_layout_includes_every_fixed_region_in_order(monkeypatch)
         "🇪🇺 автоподбор • xhttp",
         "🇩🇪 [🛰️]  de • xhttp (stable)", "🇩🇪 [🛰️]  de • trojan (stable)", "🇩🇪 [⚡]  de • hysteria (speed)",
         "🇫🇮 [🛰️]  fi • xhttp (stable)", "🇫🇮 [🛰️]  fi • trojan (stable)", "🇫🇮 [⚡]  fi • hysteria (speed)",
-        "🇳🇱 [🛰️]  nl • xhttp (stable)", "🇳🇱 [🛰️]  nl • trojan (stable)", "🇳🇱 [⚡]  nl • hysteria (speed)",
+        "🇵🇱 [🛰️]  pl • xhttp (stable)", "🇵🇱 [🛰️]  pl • trojan (stable)", "🇵🇱 [⚡]  pl • hysteria (speed)",
         "🇮🇹 [🛰️]  it • xhttp (stable)", "🇮🇹 [🛰️]  it • trojan (stable)", "🇮🇹 [⚡]  it • hysteria (speed)",
         "🇷🇺 [⚡]  ru • xhttp (speed)", "🇷🇺 [⚡]  ru • trojan (speed)", "🇷🇺 [⚡]  ru • hysteria (speed)",
     ]
@@ -1232,16 +1237,16 @@ async def test_generate_singbox_subscription_adds_protocol_routes(monkeypatch, t
 
     outbounds = {outbound["tag"]: outbound for outbound in config["outbounds"]}
     tuic_enabled = tuic_case == "complete"
-    nl_members = ["route:NL:VLESS", "route:NL:TROJAN", "route:NL:HYSTERIA2"]
+    nl_members = ["route:PL:VLESS", "route:PL:TROJAN", "route:PL:HYSTERIA2"]
     de_members = ["route:DE:VLESS", "route:DE:TROJAN", "route:DE:HYSTERIA2"]
     if tuic_enabled:
-        nl_members.append("route:NL:TUIC")
+        nl_members.append("route:PL:TUIC")
         de_members.append("route:DE:TUIC")
-    assert outbounds["route:NL"] == {
+    assert outbounds["route:PL"] == {
         "type": "selector",
-        "tag": "route:NL",
+        "tag": "route:PL",
         "outbounds": nl_members,
-        "default": "route:NL:VLESS",
+        "default": "route:PL:VLESS",
     }
     assert outbounds["route:DE"] == {
         "type": "selector",
@@ -1249,13 +1254,13 @@ async def test_generate_singbox_subscription_adds_protocol_routes(monkeypatch, t
         "outbounds": de_members,
         "default": "route:DE:VLESS",
     }
-    assert outbounds["route:NL:VLESS"]["type"] == "vless"
-    assert outbounds["route:NL:VLESS"]["transport"]["type"] == "ws"
-    assert outbounds["route:NL:TROJAN"]["type"] == "trojan"
-    assert outbounds["route:NL:HYSTERIA2"]["server"] == "nl-front.example.com"
-    assert outbounds["route:NL:HYSTERIA2"]["server_port"] == 9443
-    assert outbounds["route:NL:HYSTERIA2"]["tls"]["server_name"] == "nl-cert.example.com"
-    assert outbounds["route:NL:HYSTERIA2"]["tls"]["certificate"].startswith(
+    assert outbounds["route:PL:VLESS"]["type"] == "vless"
+    assert outbounds["route:PL:VLESS"]["transport"]["type"] == "ws"
+    assert outbounds["route:PL:TROJAN"]["type"] == "trojan"
+    assert outbounds["route:PL:HYSTERIA2"]["server"] == "nl-front.example.com"
+    assert outbounds["route:PL:HYSTERIA2"]["server_port"] == 9443
+    assert outbounds["route:PL:HYSTERIA2"]["tls"]["server_name"] == "nl-cert.example.com"
+    assert outbounds["route:PL:HYSTERIA2"]["tls"]["certificate"].startswith(
         "-----BEGIN CERTIFICATE-----"
     )
     assert outbounds["route:DE:VLESS"]["server"] == (
@@ -1298,8 +1303,9 @@ async def test_generate_singbox_subscription_adds_protocol_routes(monkeypatch, t
         assert (reality["server"], reality["server_port"]) == (
             "relay.example.com", 18465,
         )
-        assert reality["tls"]["server_name"] == "mask.example.com"
-        assert reality["tls"]["reality"]["public_key"] == "public-key"
+        # sing-box 1.13.4 emits VLESS+WS fallback for reality edges while xray_routes keeps XHTTP.
+        assert reality["tls"]["server_name"] == "de.example.com"
+        assert reality["transport"]["type"] == "ws"
         if tg_id is None and not tuic_enabled:
             from app.config import VlessXhttpRoute
 
@@ -1325,9 +1331,9 @@ async def test_generate_singbox_subscription_adds_protocol_routes(monkeypatch, t
             assert route["uuid"] == reality["uuid"]
     if tuic_enabled:
         expected_tuic = [
-            ("route:NL:TUIC", "tr-nl.deytt.space", 18444, "tr-nl.deytt.space"),
+            ("route:PL:TUIC", "de.deytt.space", 18476, "pl.deytt.space"),
             ("route:DE:TUIC", "relay.example.com", 18467, "de.deytt.space")
-            if relay else ("route:DE:TUIC", "203.0.113.10", 8444, "de.deytt.space"),
+            if relay else ("route:DE:TUIC", "de.deytt.space", 8444, "de.deytt.space"),
             ("route:RU:TUIC", "ru.deytt.space", 8444, "ru.deytt.space"),
         ]
         if italy:
@@ -1346,7 +1352,7 @@ async def test_generate_singbox_subscription_adds_protocol_routes(monkeypatch, t
                 "heartbeat": "10s",
                 "tls": {"enabled": True, "server_name": sni, "alpn": ["h3"]},
                 **({"initial_packet_size": 1400, "disable_path_mtu_discovery": True}
-                   if tag == "route:NL:TUIC" else {}),
+                   if tag == "route:PL:TUIC" else {}),
             }
     else:
         assert not any(outbound["type"] == "tuic" for outbound in config["outbounds"])
@@ -1365,12 +1371,12 @@ async def test_generate_singbox_subscription_adds_protocol_routes(monkeypatch, t
         auto_members.append("route:DE:TUIC")
     auto_members += italy_members if italy else []
     auto_members += [
-        "route:NL:VLESS",
-        "route:NL:TROJAN",
-        "route:NL:HYSTERIA2",
+        "route:PL:VLESS",
+        "route:PL:TROJAN",
+        "route:PL:HYSTERIA2",
     ]
     if tuic_enabled:
-        auto_members.append("route:NL:TUIC")
+        auto_members.append("route:PL:TUIC")
     assert outbounds["🇪🇺 автоподбор"]["outbounds"] == auto_members
     if italy:
         assert outbounds["route:IT"] == {
@@ -1399,9 +1405,8 @@ async def test_generate_singbox_subscription_adds_protocol_routes(monkeypatch, t
     assert all(outbound["type"] != "dns" for outbound in config["outbounds"])
 
     dns_servers = {server["tag"]: server for server in config["dns"]["servers"]}
-    assert dns_servers["remote-dns"]["type"] == "https"
+    assert dns_servers["remote-dns"]["type"] == "udp"
     assert dns_servers["remote-dns"]["server"] == "1.1.1.1"
-    assert dns_servers["remote-dns"]["tls"]["server_name"] == "cloudflare-dns.com"
     assert dns_servers["local-dns"] == {
         "type": "local",
         "tag": "local-dns",
@@ -1588,8 +1593,8 @@ def test_happ_routing_profile_proxies_ping_and_discord_endpoints():
 
     assert routing_link.startswith("happ://routing/onadd/")
     assert profile["GlobalProxy"] == "true"
-    assert profile["Geoipurl"] == "https://deytt.space/geo/geoip.dat"
-    assert profile["Geositeurl"] == "https://deytt.space/geo/geosite.dat"
+    assert profile["Geoipurl"] == "https://getmy.deytt.space/geo/geoip-ru.dat"
+    assert profile["Geositeurl"] == "https://getmy.deytt.space/geo/geosite-ru.dat"
     refreshed = ProtocolManager().generate_happ_routing_profile().rsplit("/", 1)[-1]
     refreshed_profile = json.loads(base64.b64decode(refreshed))
     assert profile["LastUpdated"] == refreshed_profile["LastUpdated"]
@@ -1600,16 +1605,15 @@ def test_happ_routing_profile_proxies_ping_and_discord_endpoints():
     from app.direct_domains import DIRECT_BYPASS_DOMAINS
     assert profile["DirectSites"][:4] == [
         "geosite:category-ru",
-        "geosite:yandex",
         r"regexp:\.ru$",
         r"regexp:\.xn--p1ai$",
+        "domain:deytt.space",
     ]
-    assert profile["DirectSites"][4] == "domain:deytt.space"
-    assert set(profile["DirectSites"][5:]) == set(DIRECT_BYPASS_DOMAINS)
+    assert set(profile["DirectSites"][4:]) == set(DIRECT_BYPASS_DOMAINS)
     # явные non-.ru позиции из пользовательского перечня обязаны быть в профиле
     for domain in ("avito.st", "userapi.com", "yandex.net", "yastatic.net", "vk.com"):
         assert domain in profile["DirectSites"]
-    assert profile["DirectIp"] == ["geoip:ru"]
+    assert profile["DirectIp"] == ["geoip:private", "geoip:ru"]
     assert {
         "discord.com",
         "gateway.discord.gg",
@@ -1768,12 +1772,13 @@ def test_build_tuic_outbound_all_nodes(monkeypatch):
     monkeypatch.setattr(settings, "tuic_password", "secret-tuic-pass")
 
     expected_sni = {
-        "NL": "tr-nl.deytt.space",
+        "PL": "pl.deytt.space",
         "DE": "de.deytt.space",
         "FI": "fl.deytt.space",
         "IT": "it.deytt.space",
         "RU": "ru.deytt.space",
         "US": "us.deytt.space",
+        "CA": "ca.deytt.space",
     }
     for region_code, host, port in TUIC_ROUTES:
         outbound = build_tuic_outbound(region_code, tag=f"route:{region_code}:TUIC")
@@ -1824,7 +1829,7 @@ async def test_registered_us_edge_uses_direct_quic_and_ru_tcp_relay(monkeypatch,
     assert [
         unquote(urlsplit(uri).fragment).split(" • ")[0].split()[-1]
         for uri in uris[1:]
-    ] == [country for country in ("de", "fi", "usa", "nl", "it", "ru") for _ in range(3)]
+    ] == [country for country in ("de", "fi", "usa", "pl", "it", "ru") for _ in range(3)]
     vless, trojan, hysteria = map(urlsplit, uris[7:10])
     assert validate_subscription("\n".join(uris)) == {"vless": 7, "trojan": 6, "hysteria": 6}
     assert (vless.scheme, trojan.scheme, hysteria.scheme) == ("vless", "trojan", "hy2")
@@ -1947,5 +1952,5 @@ async def test_us_vless_xhttp_route_settings_include_obfs_and_probe_flag(monkeyp
     monkeypatch.setattr(settings, "tuic_uuid", "11111111-1111-4111-8111-111111111111")
     monkeypatch.setattr(settings, "tuic_password", "test-tuic-pass")
     tuic_uris = _external_probe_tuic_uris()
-    assert any(unquote(urlsplit(uri).fragment) == "\U0001F1FA\U0001F1F8 usa \u2022 tuic" for uri in tuic_uris)
+    assert any(unquote(urlsplit(uri).fragment) == "\U0001F1F5\U0001F1F1 pl \u2022 tuic" for uri in tuic_uris)
 

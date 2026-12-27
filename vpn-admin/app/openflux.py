@@ -5,7 +5,7 @@ import asyncio
 import base64
 import contextlib
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import timezone
 import hashlib
 import hmac
 import json

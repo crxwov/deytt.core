@@ -216,16 +216,16 @@ def test_upgrade_tariff_prices_device_gap_prorated_plus_full_months():
     p1 = CUSTOM_TARIFFS_BY_DEVICES[1]
     p3 = CUSTOM_TARIFFS_BY_DEVICES[3]
 
-    tariff = subscription._upgrade_tariff(1, 2, 20, 12)
+    tariff = subscription._upgrade_tariff(1, 2, 20, 6)
     assert tariff["rubles"] == max(
         1, ceil((p3["rubles"] - p1["rubles"]) * 20 / 30)
-    ) + p3["rubles"] * 12
+    ) + p3["rubles"] * 6
     assert tariff["stars"] == max(
         1, ceil((p3["stars"] - p1["stars"]) * 20 / 30)
-    ) + p3["stars"] * 12
+    ) + p3["stars"] * 6
     assert tariff["devices"] == 3
     assert tariff["device_limit"] == 3
-    assert tariff["months"] == 12
+    assert tariff["months"] == 6
     assert tariff["preserve_expiry"] is False
     assert tariff["kind"] == "upgrade"
     assert tariff["name"] == "deytt./plus"

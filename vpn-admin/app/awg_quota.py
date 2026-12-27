@@ -21,7 +21,6 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from app.config import settings
-from app.database import db
 from app.protocols import protocols
 
 logger = logging.getLogger(__name__)
@@ -57,19 +56,39 @@ async def _clients_sum(d, tg_id: int) -> int:
 
 
 async def _create_awg_client(d, tg_id: int) -> dict:
-    """Создать AWG-клиента по образцу админской генерации (clients.py)."""
-    name = f"awg_{int(tg_id)}_{secrets.token_hex(3)}"
-    cfg, pub, ip = await protocols.generate_amneziawg(name, d)
-    if not await protocols.add_awg_peer(pub, ip):
-        raise RuntimeError("не удалось добавить пира AmneziaWG")
-    ts = _now().strftime("%Y-%m-%d %H:%M:%S")
-    await d.execute(
-        "INSERT INTO clients (name, type, config, client_pubkey, ip_address, "
-        "created_at, first_seen, is_active, tg_id) "
-        "VALUES (?, 'wireguard', ?, ?, ?, ?, ?, 1, ?)",
-        (name, cfg, pub, ip, ts, ts, int(tg_id)),
-    )
+    """Создать AWG-клиента с резервированием IP в БД до добавления пира."""
+    from app._protocols.awg import awg_ip_allocation_lock
     from app.protocols_shared import STANDARD_AWG_ENDPOINT_HOST, STANDARD_AWG_PORT
+
+    name = f"awg_{int(tg_id)}_{secrets.token_hex(3)}"
+    ts = _now().strftime("%Y-%m-%d %H:%M:%S")
+    async with awg_ip_allocation_lock(d, STANDARD_AWG_PORT):
+        cfg, pub, ip = await protocols.generate_amneziawg(name, d)
+        await d.execute(
+            "INSERT INTO clients (name, type, config, client_pubkey, ip_address, "
+            "created_at, first_seen, is_active, tg_id) "
+            "VALUES (?, 'wireguard', ?, ?, ?, ?, ?, 1, ?)",
+            (name, cfg, pub, ip, ts, ts, int(tg_id)),
+        )
+        await d.commit()
+
+    peer_added = False
+    try:
+        peer_added = bool(await protocols.add_awg_peer(pub, ip))
+        if not peer_added:
+            raise RuntimeError("не удалось добавить пира AmneziaWG")
+    except Exception:
+        await d.execute("UPDATE clients SET is_active=0 WHERE name=?", (name,))
+        await d.commit()
+        if peer_added:
+            try:
+                await protocols.remove_awg_peer(pub, port=STANDARD_AWG_PORT)
+            except Exception as cleanup_exc:
+                logger.critical(
+                    "[AWG-QUOTA] failed to rollback orphan peer %s: %s",
+                    pub[:8], cleanup_exc,
+                )
+        raise
     vpn_key = protocols.awg_config_to_vpn_key(cfg, STANDARD_AWG_ENDPOINT_HOST, STANDARD_AWG_PORT)
     return {"name": name, "config": cfg, "vpn_key": vpn_key}
 

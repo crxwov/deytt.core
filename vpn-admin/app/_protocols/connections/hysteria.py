@@ -1,6 +1,17 @@
 """Hysteria2: генерация профилей, обфускация, подписки."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    Any,
+    Dict,
+    List,
+    Optional,
+    Tuple,
+    logger,
+    re,
+    settings,
+    subprocess,
+    urllib,
+)
 
 
 class HysteriaMixin:

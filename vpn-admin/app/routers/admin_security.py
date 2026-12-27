@@ -16,8 +16,11 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from app.admin_mfa import decrypt_mfa_secret, generate_recovery_codes
 from app.config import settings
 from app.database import db
+from app.logging_config import get_logger
 from app.routers._shared.admin import _admin_api_guard, _admin_page_allowed
 from app.routers.shared import templates
+
+logger = get_logger("admin-security")
 from app.security import get_client_ip, login_limiter
 
 
@@ -214,8 +217,8 @@ def register(app) -> None:
                 ip=client_ip,
             )
             _set_trusted_device_cookie(response, new_device_token)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("[ADMIN MFA] Trusted device cookie rotation failed: %s", type(exc).__name__)
         _set_cookie(response, token)
         return response
 
@@ -582,6 +585,6 @@ def register(app) -> None:
                 status_code=200,
                 client_ip=get_client_ip(request),
             )
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("[ADMIN AUDIT] Unban audit event failed: %s", type(exc).__name__)
         return JSONResponse({"ok": True, "ip": normalized_ip})

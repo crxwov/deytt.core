@@ -1,6 +1,5 @@
 """Настройка логирования с ротацией"""
 import logging
-import os
 import re
 from pathlib import Path
 from logging.handlers import RotatingFileHandler

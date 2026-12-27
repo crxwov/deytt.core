@@ -4,7 +4,6 @@ import ast
 import inspect
 import struct
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
 
 from aiogram.types import InlineKeyboardMarkup
 

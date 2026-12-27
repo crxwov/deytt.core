@@ -1,3 +1,4 @@
+# ruff: noqa: F401, F403, F405
 """Совместимый фасад общих router helpers и зависимостей."""
 
 import asyncio

@@ -1,9 +1,13 @@
 """Database operations for notifications, device alerts, and quality poll feedback."""
 
-from datetime import datetime, timezone
 from typing import Dict, List, Optional, Set
 
-from database_shared import *  # noqa: F401,F403
+from database_shared import (
+    Dict,
+    List,
+    Optional,
+    logger,
+)
 
 
 class NotificationsMixin:

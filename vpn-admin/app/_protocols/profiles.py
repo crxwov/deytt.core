@@ -1,6 +1,16 @@
 """Profiles responsibilities for ProtocolManager."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    DEFAULT_AWG_PROFILES,
+    DEFAULT_HYSTERIA_PROFILES,
+    Dict,
+    List,
+    Optional,
+    asyncio,
+    json,
+    logger,
+    time,
+)
 
 
 class ProfilesMixin:

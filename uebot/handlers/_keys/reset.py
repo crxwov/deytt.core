@@ -1,9 +1,32 @@
 """Подтверждение и выполнение reset-flow VPN-ключей."""
 
+from contextlib import asynccontextmanager
 import html
 import json
 
 from utils.key_operations import owner_key_operation
+
+
+@asynccontextmanager
+async def _maybe_transaction(database):
+    tx = getattr(database, "transaction", None)
+    pool = getattr(database, "_pool", None)
+    if callable(tx) and pool is not None and callable(getattr(pool, "acquire", None)):
+        async with tx():
+            yield
+    else:
+        yield
+
+
+async def _deactivate_checked(database, tg_id: int, client_type: str) -> None:
+    if await database.deactivate_user_clients(tg_id, client_type) is False:
+        raise RuntimeError(f"не удалось деактивировать ключи {client_type}")
+
+
+async def _create_checked(database, **kwargs) -> None:
+    created = await database.create_client(**kwargs)
+    if created is False or (getattr(database, "_pool", None) is not None and created is None):
+        raise RuntimeError("не удалось создать новый ключ")
 
 
 async def _remove_awg31_peers(tg_id: int, *, deps) -> None:
@@ -92,20 +115,22 @@ async def reset_all_keys(callback, *, deps):
             if not deps.AWG31_BETA_ENABLED or not deps.AWG31_SERVERS:
                 raise RuntimeError("AmneziaWG 3.1 is unavailable")
             await _remove_all_awg_peers(tg_id, deps=deps)
-            new_token = await deps.Database.regenerate_sub_token(tg_id)
-            hysteria_url = deps._generate_hysteria_url(new_token)
-            await deps.Database.deactivate_user_clients(tg_id, "hysteria")
-            await deps.Database.deactivate_user_clients(tg_id, "multi")
-            await deps.Database.execute("DELETE FROM happ_devices WHERE tg_id=$1", tg_id)
-            await deps.Database.execute("DELETE FROM deytt_app_devices WHERE tg_id=$1", tg_id)
-            await deps.Database.create_client(
-                tg_id=tg_id,
-                name=username,
-                client_type="hysteria",
-                config=json.dumps({"sub_token": new_token, "hysteria_sub_url": hysteria_url}),
-            )
-            await deps.Database.deactivate_user_clients(tg_id, "wireguard")
-            await deps.Database.deactivate_user_clients(tg_id, "wireguard31")
+            async with _maybe_transaction(deps.Database):
+                new_token = await deps.Database.regenerate_sub_token(tg_id)
+                hysteria_url = deps._generate_hysteria_url(new_token)
+                await _deactivate_checked(deps.Database, tg_id, "hysteria")
+                await _deactivate_checked(deps.Database, tg_id, "multi")
+                await deps.Database.execute("DELETE FROM happ_devices WHERE tg_id=$1", tg_id)
+                await deps.Database.execute("DELETE FROM deytt_app_devices WHERE tg_id=$1", tg_id)
+                await _create_checked(
+                    deps.Database,
+                    tg_id=tg_id,
+                    name=username,
+                    client_type="hysteria",
+                    config=json.dumps({"sub_token": new_token, "hysteria_sub_url": hysteria_url}),
+                )
+                await _deactivate_checked(deps.Database, tg_id, "wireguard")
+                await _deactivate_checked(deps.Database, tg_id, "wireguard31")
             await deps._ensure_awg31_configs(tg_id, username=username)
             await deps._sync_xray_clients()
             result_text = (
@@ -167,18 +192,20 @@ async def reset_single_protocol(callback, *, deps):
             if is_awg31 and (not deps.AWG31_BETA_ENABLED or not deps.AWG31_SERVERS):
                 raise RuntimeError("AmneziaWG 3.1 is unavailable")
             if is_hysteria:
-                new_token = await deps.Database.regenerate_sub_token(tg_id)
-                hysteria_url = deps._generate_hysteria_url(new_token)
-                await deps.Database.deactivate_user_clients(tg_id, "hysteria")
-                await deps.Database.deactivate_user_clients(tg_id, "multi")
-                await deps.Database.execute("DELETE FROM happ_devices WHERE tg_id=$1", tg_id)
-                await deps.Database.execute("DELETE FROM deytt_app_devices WHERE tg_id=$1", tg_id)
-                await deps.Database.create_client(
-                    tg_id=tg_id,
-                    name=username,
-                    client_type="hysteria",
-                    config=json.dumps({"sub_token": new_token, "hysteria_sub_url": hysteria_url}),
-                )
+                async with _maybe_transaction(deps.Database):
+                    new_token = await deps.Database.regenerate_sub_token(tg_id)
+                    hysteria_url = deps._generate_hysteria_url(new_token)
+                    await _deactivate_checked(deps.Database, tg_id, "hysteria")
+                    await _deactivate_checked(deps.Database, tg_id, "multi")
+                    await deps.Database.execute("DELETE FROM happ_devices WHERE tg_id=$1", tg_id)
+                    await deps.Database.execute("DELETE FROM deytt_app_devices WHERE tg_id=$1", tg_id)
+                    await _create_checked(
+                        deps.Database,
+                        tg_id=tg_id,
+                        name=username,
+                        client_type="hysteria",
+                        config=json.dumps({"sub_token": new_token, "hysteria_sub_url": hysteria_url}),
+                    )
                 await deps._sync_xray_clients()
                 result_text = (
                     f"{deps.t(lang, 'keys_reset_success')}\n\n"
@@ -188,7 +215,8 @@ async def reset_single_protocol(callback, *, deps):
                 keyboard = deps.keys_manage_hysteria_kb(hysteria_url, lang)
             elif is_awg31:
                 await _remove_awg31_peers(tg_id, deps=deps)
-                await deps.Database.deactivate_user_clients(tg_id, "wireguard31")
+                async with _maybe_transaction(deps.Database):
+                    await _deactivate_checked(deps.Database, tg_id, "wireguard31")
                 await deps._ensure_awg31_configs(tg_id, username=username)
                 result_text = (
                     f"{deps.t(lang, 'keys_reset_success')}\n\n"

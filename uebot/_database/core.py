@@ -1,9 +1,22 @@
 """Core database operations."""
 
+from contextlib import asynccontextmanager
+from contextvars import ContextVar
 import json
 
-from database_shared import *  # noqa: F401,F403
+from database_shared import (
+    Any,
+    DATABASE_DSN,
+    DB_POOL_MAX_SIZE,
+    DB_POOL_MIN_SIZE,
+    List,
+    Optional,
+    asyncpg,
+    logger,
+)
 from _database.users import hash_auth_token
+
+_tx_conn: ContextVar[Any] = ContextVar("uebot_db_tx_conn", default=None)
 
 
 class CoreMixin:
@@ -28,20 +41,48 @@ class CoreMixin:
             logger.info("[DB] Подключение закрыто")
 
     @classmethod
+    @asynccontextmanager
+    async def transaction(cls):
+        """Run database operations inside a single asyncpg transaction."""
+        existing = _tx_conn.get()
+        if existing is not None:
+            yield existing
+            return
+        if cls._pool is None:
+            yield None
+            return
+        async with cls._pool.acquire() as conn:
+            async with conn.transaction():
+                token = _tx_conn.set(conn)
+                try:
+                    yield conn
+                finally:
+                    _tx_conn.reset(token)
+
+    @classmethod
     async def execute(cls, query: str, *args) -> Any:
         """Выполняет SQL запрос"""
+        conn = _tx_conn.get()
+        if conn is not None:
+            return await conn.execute(query, *args)
         async with cls._pool.acquire() as conn:
             return await conn.execute(query, *args)
 
     @classmethod
     async def fetchrow(cls, query: str, *args) -> Optional[asyncpg.Record]:
         """Возвращает одну строку"""
+        conn = _tx_conn.get()
+        if conn is not None:
+            return await conn.fetchrow(query, *args)
         async with cls._pool.acquire() as conn:
             return await conn.fetchrow(query, *args)
 
     @classmethod
     async def fetch(cls, query: str, *args) -> List[asyncpg.Record]:
         """Возвращает все строки"""
+        conn = _tx_conn.get()
+        if conn is not None:
+            return await conn.fetch(query, *args)
         async with cls._pool.acquire() as conn:
             return await conn.fetch(query, *args)
 

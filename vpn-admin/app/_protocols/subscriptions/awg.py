@@ -1,7 +1,23 @@
 import os
 """AWG-параметры обфускации с узла и обновление конфигов."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    AWG_PORT_TO_INTERFACE,
+    Dict,
+    STANDARD_AWG_ENDPOINT_HOST,
+    STANDARD_AWG_INTERFACE,
+    STANDARD_AWG_PARAMS,
+    STANDARD_AWG_PORT,
+    Tuple,
+    json,
+    logger,
+    os,
+    parse_awg_config,
+    settings,
+    shlex,
+    standard_awg_validation_errors,
+    subprocess,
+)
 
 AWG_REMOTE_TIMEOUT_SECONDS = 10
 AWG_SSH_ALIVE_INTERVAL_SECONDS = 5

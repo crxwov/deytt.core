@@ -82,6 +82,10 @@ async def test_email_code_cannot_be_consumed_twice_concurrently(monkeypatch, cod
 
     class Conn:
         def transaction(self): return Transaction()
+        async def fetchval(self, query, *_args):
+            if "COALESCE(SUM(attempts), 0)" in query:
+                return 0
+            return None
         async def fetchrow(self, query, *args):
             if "SELECT id, attempts, tg_id FROM email_verification_codes" in query:
                 assert "FOR UPDATE" in query
@@ -129,6 +133,10 @@ async def test_email_link_code_is_bound_to_session_owner(monkeypatch, session_ow
 
     class Conn:
         def transaction(self): return Transaction()
+        async def fetchval(self, query, *_args):
+            if "COALESCE(SUM(attempts), 0)" in query:
+                return 0
+            return None
         async def fetchrow(self, query, *_args):
             if "SELECT id, attempts, tg_id" in query:
                 assert "FOR UPDATE" in query

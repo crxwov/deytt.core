@@ -1,10 +1,19 @@
 # -*- coding: utf-8 -*-
 """Настройки: экран, привязка Gmail, выбор и сохранение темы оформления."""
 
-import asyncio
 import contextlib
+import logging
+from pathlib import Path
 import secrets
+import sys
 import time
+
+_SHARED_PARENT = str(Path(__file__).resolve().parents[3])
+if _SHARED_PARENT not in sys.path:
+    sys.path.insert(0, _SHARED_PARENT)
+from shared.async_tasks import spawn_background_task  # noqa: E402
+
+logger = logging.getLogger(__name__)
 from aiogram import F, Router
 from aiogram.filters import BaseFilter
 from aiogram.fsm.context import FSMContext
@@ -270,7 +279,11 @@ async def process_email_input(message: Message, state: FSMContext):
     # Генерируем 6-значный код
     code = f"{secrets.randbelow(900000) + 100000}"
     await Database.create_email_code(email_text, code, tg_id=tg_id, purpose="link")
-    asyncio.create_task(send_verification_code(email_text, code, purpose="link"))
+    spawn_background_task(
+        send_verification_code(email_text, code, purpose="link"),
+        name="bot-email-code-link",
+        logger=logger,
+    )
 
     await state.update_data(target_email=email_text)
     await state.set_state(LinkGmailState.waiting_for_code)
@@ -316,7 +329,11 @@ async def resend_gmail_code(callback: CallbackQuery, state: FSMContext):
 
     code = f"{secrets.randbelow(900000) + 100000}"
     await Database.create_email_code(email_text, code, tg_id=tg_id, purpose="link")
-    asyncio.create_task(send_verification_code(email_text, code, purpose="link"))
+    spawn_background_task(
+        send_verification_code(email_text, code, purpose="link"),
+        name="bot-email-code-link",
+        logger=logger,
+    )
 
     await callback.answer("новый код отправлен на почту", show_alert=False)
 

@@ -18,7 +18,6 @@ from math import ceil
 from app.tariff_catalog import (
     AWG_BASE_GB,
     CUSTOM_MAX_DEVICES,
-    CUSTOM_MAX_MONTHS,
     CUSTOM_MIN_DEVICES,
     CUSTOM_DEVICE_PRICES,
     PRESET_ORDER,

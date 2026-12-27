@@ -1,6 +1,14 @@
 """VLESS: tcp(+tls), reality и автоподбор транспорта."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    Optional,
+    VLESS_TLS_FINGERPRINT,
+    WS_TLS_FINGERPRINT,
+    logger,
+    settings,
+    urllib,
+    uuid,
+)
 
 # Допустимые транспорты строки «🇪🇺 автоподбор» (AUTO_PICK_TRANSPORT).
 AUTO_PICK_TRANSPORTS = frozenset({"ws", "xhttp", "reality", "tcp_tls"})

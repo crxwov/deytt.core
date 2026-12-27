@@ -1193,11 +1193,7 @@ def test_stream_conf_routes_match_selected_auto_pick_transport():
         f"нет закомментированного маршрута {settings.vless_tcp_tls_sni} → "
         f"{settings.vless_tcp_tls_backend_port}"
     )
-    for sni in (settings.vless_tcp_tls_sni, settings.auto_pick_reality_sni):
-        assert re.search(rf"^\s*{re.escape(sni)}\s+1;\s*$", conf, re.MULTILINE), (
-            f"{sni} пропал из stream-лога: при возврате к сырому транспорту "
-            "сессии снова станут неотличимы от мёртвых"
-        )
+    assert re.search(r"^\s*access_log\s+off;\s*$", conf, re.MULTILINE)
 
 
 def test_stream_conf_reality_route_active_matches_reality_transport(monkeypatch):

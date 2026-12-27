@@ -1,3 +1,4 @@
+# ruff: noqa: F401, F403, F405
 """FastAPI route composition split by administrative and public domains."""
 
 from fastapi import APIRouter

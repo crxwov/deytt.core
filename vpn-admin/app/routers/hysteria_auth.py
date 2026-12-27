@@ -8,7 +8,19 @@ from app.routers._shared.operations import check_rate_limit
 from app.security import get_client_ip
 from app.vpn_diagnostics import mark_vpn_outcome
 
-from .shared import *  # noqa: F403
+from .shared import (
+    Request,
+    StarletteResponse,
+    _escape_like,
+    _remember_hysteria_client_ip,
+    _subscription_is_active,
+    check_rate_limit,
+    db,
+    get_client_ip,
+    json,
+    logger,
+    re,
+)
 
 _VALID_AUTH_RE = re.compile(r"^[A-Za-z0-9._-]{8,128}$")
 

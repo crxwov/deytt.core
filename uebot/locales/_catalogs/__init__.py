@@ -3,3 +3,11 @@ from .commerce import COMMERCE_TRANSLATIONS
 from .flow import FLOW_TRANSLATIONS
 from .completeness import TRANSLATION_COMPLETENESS
 from .channel import CHANNEL_TRANSLATIONS
+
+__all__ = [
+    "TRANSLATIONS",
+    "COMMERCE_TRANSLATIONS",
+    "FLOW_TRANSLATIONS",
+    "TRANSLATION_COMPLETENESS",
+    "CHANNEL_TRANSLATIONS",
+]

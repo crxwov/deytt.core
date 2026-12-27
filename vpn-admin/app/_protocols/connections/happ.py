@@ -1,6 +1,14 @@
 """Happ URIs: раскладка по регионам, edge-узлы, obfs."""
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    Any,
+    Dict,
+    List,
+    json,
+    logger,
+    registered_happ_nodes,
+    settings,
+)
 
 from .hysteria import HysteriaMixin
 from .multi import MultiMixin

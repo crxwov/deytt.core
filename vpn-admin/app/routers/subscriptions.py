@@ -5,7 +5,6 @@ import os
 from copy import deepcopy
 from urllib.parse import quote, urlencode
 
-from app.awg_config import awg31_validation_errors
 from app.external_probe import probe_subscription_token
 from app.vpn_diagnostics import mark_vpn_outcome
 from app._protocols.subscriptions.singbox import TUIC_ROUTES, build_tuic_outbound
@@ -13,17 +12,52 @@ from app.tariff_catalog import resolve_effective_device_limit
 from app._protocols.subscriptions.singbox import attach_route_hops
 from app.personal_anytls import ANYTLS_NODES, add_personal_anytls
 from app.personal_lte import (
-    LTE_MONTHLY_LIMIT_BYTES,
-    LTE_TRIAL_LIMIT_BYTES,
     apply_lte_profile,
-    is_lte_owner,
     lte_monthly_limit,
     lte_monthly_usage,
     lte_xray_metadata,
 )
 from ._shared.app_devices import authorize_app_device, is_app_device_request
 
-from .shared import *  # noqa: F403
+from .shared import (
+    HTMLResponse,
+    JSONResponse,
+    Request,
+    StarletteResponse,
+    _active_server_host_for_connection,
+    _amnezia_endpoint_port,
+    _amnezia_server_host,
+    _clash_headers,
+    _create_happ_deep_link,
+    _escape_like,
+    _happ_blocked_device_uri,
+    _happ_body_preamble,
+    _happ_device_is_allowed,
+    _happ_device_is_blocked,
+    _happ_device_limit_uri,
+    _happ_headers,
+    _happ_profile_title,
+    _happ_subscription_announcement,
+    _happ_userinfo,
+    _happ_userinfo_for_clients,
+    _is_browser_request,
+    _is_clash_subscription_client,
+    _is_vpn_subscription_client,
+    _load_amnezia_config,
+    _record_happ_device,
+    _subscription_expire_ts,
+    _subscription_is_active,
+    _subscription_url_for_request,
+    db,
+    json,
+    logger,
+    os,
+    protocols,
+    re,
+    settings,
+    templates,
+    urllib,
+)
 from ._shared.subscriptions import _has_explicit_vpn_client_signal
 
 

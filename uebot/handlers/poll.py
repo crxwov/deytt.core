@@ -4,6 +4,13 @@
 import asyncio
 import contextlib
 import logging
+from pathlib import Path
+import sys
+
+_SHARED_PARENT = str(Path(__file__).resolve().parents[2])
+if _SHARED_PARENT not in sys.path:
+    sys.path.insert(0, _SHARED_PARENT)
+from shared.async_tasks import spawn_background_task  # noqa: E402
 
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
@@ -146,13 +153,15 @@ async def on_poll_rate(callback: CallbackQuery, state: FSMContext):
         )
         try:
             await callback.message.edit_text("спасибо за ответ", reply_markup=None)
-            asyncio.create_task(
+            spawn_background_task(
                 _auto_delete_message(
                     callback.bot,
                     callback.message.chat.id,
                     callback.message.message_id,
                     delay_seconds=15,
-                )
+                ),
+                name="poll-auto-delete",
+                logger=logger,
             )
         except Exception as exc:
             logger.debug("[POLL] edit error: %s", exc)
@@ -241,13 +250,15 @@ async def on_poll_skip(callback: CallbackQuery, state: FSMContext):
 
     try:
         await callback.message.edit_text("спасибо за ответ", reply_markup=None)
-        asyncio.create_task(
+        spawn_background_task(
             _auto_delete_message(
                 callback.bot,
                 callback.message.chat.id,
                 callback.message.message_id,
                 delay_seconds=15,
-            )
+            ),
+            name="poll-auto-delete",
+            logger=logger,
         )
     except Exception as exc:
         logger.debug("[POLL] edit error: %s", exc)
@@ -286,13 +297,15 @@ async def on_poll_comment_text(message: Message, state: FSMContext):
                 message_id=poll_msg_id,
                 reply_markup=None,
             )
-            asyncio.create_task(
+            spawn_background_task(
                 _auto_delete_message(
                     message.bot,
                     message.chat.id,
                     poll_msg_id,
                     delay_seconds=15,
-                )
+                ),
+                name="poll-auto-delete",
+                logger=logger,
             )
             return
         except Exception:
@@ -301,13 +314,15 @@ async def on_poll_comment_text(message: Message, state: FSMContext):
     # Если исходное сообщение недоступно для редактирования — отправляем отдельное
     try:
         sent = await message.answer("спасибо за ответ")
-        asyncio.create_task(
+        spawn_background_task(
             _auto_delete_message(
                 message.bot,
                 message.chat.id,
                 sent.message_id,
                 delay_seconds=15,
-            )
+            ),
+            name="poll-auto-delete",
+            logger=logger,
         )
     except Exception as exc:
         logger.debug("[POLL] answer error: %s", exc)

@@ -14,7 +14,6 @@ from app.database import db
 from app.logging_config import get_logger
 from app.awg_config import (
     AWG_RELAY_PORTS,
-    STANDARD_AWG_PORT,
     awg15_validation_errors,
     awg31_validation_errors,
 )

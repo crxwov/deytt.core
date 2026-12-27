@@ -6,7 +6,20 @@ import binascii
 import ipaddress
 from app.awg_config import AWG_RELAY_PORTS
 
-from app.protocols_shared import *  # noqa: F401,F403
+from app.protocols_shared import (
+    Any,
+    Dict,
+    List,
+    Optional,
+    VLESS_TLS_FINGERPRINT,
+    asyncio,
+    base64,
+    json,
+    logger,
+    os,
+    settings,
+    uuid,
+)
 
 from app.direct_domains import DIRECT_BYPASS_DOMAINS
 
@@ -322,8 +335,11 @@ class SingboxSubscriptionMixin:
         """
         try:
             # Получаем данные сервера
-            with open(settings.server_endpoint) as f:
-                ep = f.read().strip()
+            def _read_stripped(path: str) -> str:
+                with open(path, encoding="utf-8") as handle:
+                    return handle.read().strip()
+
+            ep = await asyncio.to_thread(_read_stripped, settings.server_endpoint)
             srv_ip = ep.split(":")[0] if ":" in ep else ep
 
             # Используем домен из vpn_endpoint_host для TLS проверки
@@ -370,8 +386,9 @@ class SingboxSubscriptionMixin:
                 primary_ports[settings.happ_hysteria_profile] = settings.hysteria_primary_port_override
             primary_certificate = ""
             if settings.hysteria_primary_include_cert_pin:
-                with open(settings.hysteria_cert) as certificate_file:
-                    primary_certificate = certificate_file.read().strip()
+                primary_certificate = await asyncio.to_thread(
+                    _read_stripped, settings.hysteria_cert
+                )
                 if "-----BEGIN CERTIFICATE-----" not in primary_certificate:
                     raise ValueError("Primary Hysteria certificate is not valid PEM")
             regions = [{
