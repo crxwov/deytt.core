@@ -1,9 +1,23 @@
 import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { generateSeoPages } from './scripts/generate-seo-pages.mjs';
+
+function seoPagesPlugin() {
+  let resolvedBase = '/';
+  return {
+    name: 'deytt-seo-pages',
+    configResolved(config) {
+      resolvedBase = config.base;
+    },
+    closeBundle() {
+      if (resolvedBase === '/') generateSeoPages();
+    }
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), seoPagesPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src')

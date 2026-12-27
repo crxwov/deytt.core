@@ -3,6 +3,11 @@
 </p>
 
 <p align="center">
+  <strong>deytt</strong> (<code>deytt./core</code>) — серверная часть, telegram-бот и инфраструктура vpn-сервиса <strong>deytt./vpn</strong> (vless reality, hysteria 2, trojan, amneziawg, mtproto).<br>
+  <a href="https://deytt.space">deytt.space</a> · <a href="https://github.com/crxwov/deytt.connect">deytt./connect</a> · <a href="https://t.me/deyttbot">@deyttbot</a>
+</p>
+
+<p align="center">
   <a href="#arch"><img src="assets/readme-nav-arch.svg" alt="архитектура" width="142" height="45"></a>
   <a href="#protocols"><img src="assets/readme-nav-protocols.svg" alt="протоколы" width="132" height="45"></a>
   <a href="#privacy"><img src="assets/readme-nav-privacy.svg" alt="приватность" width="144" height="45"></a>

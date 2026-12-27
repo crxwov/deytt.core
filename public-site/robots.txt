@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /sub/
+Disallow: /amnezia/
+Disallow: /auth/
+Disallow: /cabinet
+Disallow: /tg/
+Disallow: /connect/bridge
 
 Sitemap: https://deytt.space/sitemap.xml

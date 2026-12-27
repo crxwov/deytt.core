@@ -20,13 +20,43 @@ import { FALLBACK_TARIFF_CATALOG, normalizeTariffCatalog, resolveSubscriptionTar
 import { CONNECT_RELEASES_URL, downloadConnect } from './lib/connectDownloads';
 import logoDWhite from './assets/logo-d-white.png';
 
-const PAGE_TITLES = {
-  '/': 'deytt.space',
-  '/connect': './connect · deytt.',
-  '/network': 'сеть · deytt.',
-  '/tariffs': 'тарифы · deytt.',
-  '/faq': 'вопросы · deytt.',
-  '/cabinet': 'кабинет · deytt.',
+const PAGE_META = {
+  '/': {
+    title: 'deytt — vpn-сервис deytt./vpn и клиент deytt./connect (deytt.space)',
+    description: 'deytt (deytt.space) — vpn-сервис deytt./vpn и открытый клиент deytt./connect для windows и android с умным разделением трафика: российские банки идут напрямую, медиа и ai-сервисы — через шифрованный шлюз.',
+    canonical: 'https://deytt.space/',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+  },
+  '/connect': {
+    title: 'скачать deytt./connect — vpn-клиент deytt для windows и android',
+    description: 'официальный открытый vpn-клиент deytt./connect для windows (msi) и android (apk): выбор маршрута, split-tunneling, vless reality, hysteria 2, trojan и amneziawg.',
+    canonical: 'https://deytt.space/connect',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+  },
+  '/network': {
+    title: 'сеть и протоколы deytt — vless reality, hysteria 2, trojan, amneziawg',
+    description: 'архитектура сети deytt./vpn: протоколы vless reality, hysteria 2, trojan и amneziawg, умное разделение трафика и встроенный mtproto-прокси для telegram.',
+    canonical: 'https://deytt.space/network',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+  },
+  '/tariffs': {
+    title: 'тарифы deytt — подписка deytt./vpn от 59 ₽/мес',
+    description: 'подписка deytt./vpn от 59 ₽/мес: клиент deytt./connect, безлимитный трафик, гибкий выбор устройств и оплата через сбп, карту или telegram stars.',
+    canonical: 'https://deytt.space/tariffs/',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+  },
+  '/faq': {
+    title: 'вопросы и инструкции deytt — настройка deytt./connect и политика без логов',
+    description: 'ответы о запуске deytt./connect, раздельной маршрутизации банков, политике без логов подключений, удалении данных и оплате подписки deytt./vpn.',
+    canonical: 'https://deytt.space/faq',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+  },
+  '/cabinet': {
+    title: 'кабинет · deytt.',
+    description: 'личный кабинет подписки deytt./vpn.',
+    canonical: 'https://deytt.space/cabinet',
+    robots: 'noindex, nofollow',
+  },
 };
 
 function parseGoogleJwt(token) {
@@ -153,8 +183,30 @@ export default function App({ telegramMiniApp = false }) {
   }, [telegramMiniApp]);
 
   useEffect(() => {
-    document.title = PAGE_TITLES[route] || PAGE_TITLES['/'];
-  }, [route]);
+    const meta = PAGE_META[route] || PAGE_META['/'];
+    document.title = meta.title;
+
+    const setMetaTag = (name, content) => {
+      let el = document.querySelector(`meta[name="${name}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('name', name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    setMetaTag('description', meta.description);
+    setMetaTag('robots', telegramMiniApp ? 'noindex, nofollow' : meta.robots);
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', meta.canonical);
+  }, [route, telegramMiniApp]);
 
   useEffect(() => {
     if (telegramMiniApp) return;

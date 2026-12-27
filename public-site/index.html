@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>deytt./vpn — интернет без замедлений и компромиссов</title>
-  
-  <meta name="description" content="клиент deytt./connect для windows и android с умным разделением трафика: российские банки идут напрямую, медиа и ai-сервисы — через шифрованный шлюз. hysteria 2, vless reality, amneziawg и ram-only узлы.">
+  <title>deytt — vpn-сервис deytt./vpn и клиент deytt./connect (deytt.space)</title>
+
+  <meta name="description" content="deytt (deytt.space) — vpn-сервис deytt./vpn и открытый клиент deytt./connect для windows и android с умным разделением трафика: российские банки идут напрямую, медиа и ai-сервисы — через шифрованный шлюз. протоколы vless reality, hysteria 2, trojan, amneziawg и ram-only узлы.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://deytt.space/">
   <meta name="theme-color" content="#111418">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -15,19 +16,61 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="deytt.space">
   <meta property="og:url" content="https://deytt.space/">
-  <meta property="og:title" content="deytt./vpn — интернет без замедлений и компромиссов">
-  <meta property="og:description" content="клиент deytt./connect для windows и android: банки и госуслуги напрямую, медиа и ai-сервисы — через шифрованный шлюз.">
+  <meta property="og:title" content="deytt — vpn-сервис deytt./vpn и клиент deytt./connect (deytt.space)">
+  <meta property="og:description" content="deytt (deytt.space): клиент deytt./connect для windows и android. банки и госуслуги напрямую, медиа и ai-сервисы — через vless reality, hysteria 2, trojan и amneziawg.">
   <meta property="og:image" content="https://deytt.space/og-cover.png?v=20261213">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="deytt./vpn — интернет без замедлений и компромиссов">
+  <meta property="og:image:alt" content="deytt — vpn-сервис deytt./vpn и клиент deytt./connect">
 
   <!-- Twitter / Telegram large preview card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="deytt./vpn — интернет без замедлений и компромиссов">
-  <meta name="twitter:description" content="клиент deytt./connect для windows и android: банки и госуслуги напрямую, медиа и ai-сервисы — через шифрованный шлюз.">
+  <meta name="twitter:title" content="deytt — vpn-сервис deytt./vpn и клиент deytt./connect (deytt.space)">
+  <meta name="twitter:description" content="deytt (deytt.space): клиент deytt./connect для windows и android. банки и госуслуги напрямую, медиа и ai-сервисы — через vless reality, hysteria 2, trojan и amneziawg.">
   <meta name="twitter:image" content="https://deytt.space/og-cover.png?v=20261213">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "deytt",
+        "alternateName": ["deytt.", "deytt./vpn", "deytt./connect", "deytt.space"],
+        "url": "https://deytt.space/",
+        "logo": "https://deytt.space/logo-d-white.png",
+        "sameAs": [
+          "https://github.com/crxwov/deytt.connect",
+          "https://github.com/crxwov/deytt.core",
+          "https://t.me/deyttbot",
+          "https://t.me/deytt_u"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "name": "deytt",
+        "alternateName": "deytt.space",
+        "url": "https://deytt.space/",
+        "inLanguage": "ru"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "deytt./connect",
+        "alternateName": "deytt connect",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, Android",
+        "url": "https://deytt.space/connect",
+        "codeRepository": "https://github.com/crxwov/deytt.connect",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "RUB"
+        }
+      }
+    ]
+  }
+  </script>
 
   <!-- Clean web fonts (Onest for soft human typography, JetBrains Mono for telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +78,22 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <main>
+      <h1>deytt — vpn-сервис deytt./vpn и клиент deytt./connect</h1>
+      <p>deytt (deytt.space) — сервис подписки deytt./vpn и открытый клиент deytt./connect для windows и android с умным разделением трафика: российские банки и госуслуги идут напрямую, а медиа и ai-сервисы — через шифрованный шлюз.</p>
+      <p>поддерживаются протоколы vless reality, hysteria 2, trojan и amneziawg, ram-only узлы и встроенный mtproto-прокси для telegram. исходный код клиента и серверной инфраструктуры открыт на github.</p>
+      <nav aria-label="разделы deytt">
+        <a href="/connect">скачать deytt./connect</a>
+        <a href="/network">сеть и протоколы</a>
+        <a href="/tariffs">тарифы</a>
+        <a href="/faq">вопросы и инструкции</a>
+        <a href="https://github.com/crxwov/deytt.connect">github: deytt.connect</a>
+        <a href="https://github.com/crxwov/deytt.core">github: deytt.core</a>
+        <a href="https://t.me/deyttbot">telegram-бот @deyttbot</a>
+      </nav>
+    </main>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

@@ -2,12 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://deytt.space/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://deytt.space/connect</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://deytt.space/network</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://deytt.space/tariffs/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
-    <loc>https://deytt.space/info/</loc>
+    <loc>https://deytt.space/faq</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
-  <url><loc>https://deytt.space/download/</loc></url>
 </urlset>
