@@ -11,6 +11,7 @@ from app._protocols.subscriptions.singbox import TUIC_ROUTES, build_tuic_outboun
 from app.tariff_catalog import resolve_effective_device_limit
 from app._protocols.subscriptions.singbox import attach_route_hops
 from app.personal_anytls import ANYTLS_NODES, add_personal_anytls
+from app.personal_l3ap import add_l3ap_routes
 from app.personal_lte import (
     apply_lte_profile,
     lte_monthly_limit,
@@ -1200,6 +1201,7 @@ def register(app):
                     )
 
                 add_personal_anytls(tg_id, singbox_config, is_connect=is_connect_client)
+                add_l3ap_routes(singbox_config, is_connect=is_connect_client)
                 attach_route_hops(singbox_config)
                 import json as json_module
                 content = json_module.dumps(singbox_config, indent=2, ensure_ascii=False)
