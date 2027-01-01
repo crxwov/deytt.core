@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="48" viewBox="0 0 152 48" role="img" aria-labelledby="title">
+  <title id="title">приватность</title>
+  <rect x="2.5" y="2.5" width="147" height="43" rx="10" fill="#121214" stroke="#28282d" stroke-width="1"/>
+  <path d="M24 15l8 3v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10v-6l8-3z" fill="none" stroke="#a1a1aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="28.5" fill="#f4f4f6" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="500">приватность</text>
+</svg>

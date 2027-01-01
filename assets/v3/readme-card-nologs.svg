@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="106" viewBox="0 0 320 106" role="img" aria-labelledby="t-nologs">
+  <title id="t-nologs">без логов трафика</title>
+  <rect x="0.5" y="0.5" width="319" height="105" rx="10" fill="#111113" stroke="#27272b" stroke-width="1"/>
+  <text x="18" y="29" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="#f4f4f6">без логов трафика</text>
+  <text x="302" y="28" text-anchor="end" font-family="Consolas,ui-monospace,monospace" font-size="11" fill="#71717a">logs</text>
+  <line x1="18" y1="42" x2="302" y2="42" stroke="#202024" stroke-width="1"/>
+  <text x="18" y="64" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#94949c">сайты, dns и ip подключений не пишутся.</text>
+  <text x="18" y="83" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#94949c">access-логи xray и nginx выключены.</text>
+</svg>

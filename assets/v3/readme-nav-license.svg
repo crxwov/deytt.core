@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="48" viewBox="0 0 132 48" role="img" aria-labelledby="title">
+  <title id="title">лицензия</title>
+  <rect x="2.5" y="2.5" width="127" height="43" rx="10" fill="#121214" stroke="#28282d" stroke-width="1"/>
+  <path d="M18 16h10l4 4v12H18z M28 16v4h4 M21 25h8 M21 29h6" fill="none" stroke="#a1a1aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="28.5" fill="#f4f4f6" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="500">лицензия</text>
+</svg>
