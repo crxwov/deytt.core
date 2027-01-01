@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/v7/deytt-core-banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/v7/deytt-core-banner-light.svg">
-    <img src="assets/v7/deytt-core-banner-dark.svg" alt="deytt./core — бэкенд, telegram-бот, веб-кабинет, shared-модули и инфраструктура deytt./vpn с l3ap/2" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/v8/deytt-core-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/v8/deytt-core-banner-light.svg">
+    <img src="assets/v8/deytt-core-banner-dark.svg" alt="deytt./core — бэкенд, telegram-бот, веб-кабинет, shared-модули и инфраструктура deytt./vpn с l3ap/2" width="100%">
   </picture>
 </p>
 

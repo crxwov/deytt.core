@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">deytt./core</title>
+  <desc id="desc">серверная часть и инфраструктура deytt./vpn — bot &amp; api, web &amp; shared, edge fleet</desc>
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="24" fill="#f8f8fa" stroke="#dcdce2" stroke-width="1"/>
+
+  <!-- Left zone -->
+  <g font-family="Segoe UI,Inter,Arial,sans-serif">
+    <text x="68" y="148" font-size="68" font-weight="700" letter-spacing="-2.5" fill="#141416">deytt<tspan fill="#71717a">./</tspan>core</text>
+    <text x="70" y="192" font-size="20" fill="#63636c">серверная часть и инфраструктура deytt./vpn</text>
+  </g>
+
+  <!-- Right zone: 3 crisp stacked slabs -->
+  <g font-family="Segoe UI,Inter,Arial,sans-serif">
+    <rect x="740" y="53" width="392" height="54" rx="12" fill="#ffffff" stroke="#d4d4dc" stroke-width="1"/>
+    <text x="764" y="86" font-size="16" font-weight="600" fill="#18181b">bot &amp; api</text>
+    <text x="1108" y="86" text-anchor="end" font-size="15" fill="#63636c">uebot · admin</text>
+
+    <rect x="740" y="123" width="392" height="54" rx="12" fill="#ffffff" stroke="#d4d4dc" stroke-width="1"/>
+    <text x="764" y="156" font-size="16" font-weight="600" fill="#18181b">web &amp; shared</text>
+    <text x="1108" y="156" text-anchor="end" font-size="15" fill="#63636c">deytt.space</text>
+
+    <rect x="740" y="193" width="392" height="54" rx="12" fill="#f0f0f4" stroke="#b8b8c4" stroke-width="1"/>
+    <text x="764" y="226" font-size="16" font-weight="600" fill="#141416">edge fleet</text>
+    <text x="1108" y="226" text-anchor="end" font-size="15" fill="#52525b">xray · h2 · l3ap</text>
+  </g>
+</svg>
