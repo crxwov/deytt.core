@@ -88,11 +88,11 @@ export default function TariffsPage({ onOpenCheckout, onNavigate, plans = CANONI
                       </p>
                     )}
 
-                    <p className="text-xs font-mono text-[#8b94a3] mt-1.5 min-h-4 tabular-nums">
-                      {billingPeriod !== 'month'
-                        ? `${totalPrice} ₽ · ${totalStars} ⋆ за ${months} мес.`
-                        : `${plan.devices} ${plan.devices === 1 ? 'устройство' : 'устройств'} · ${plan.priceStarsMonth} ⋆ / мес.`}
-                    </p>
+                    {billingPeriod !== 'month' && (
+                      <p className="text-xs font-mono text-[#8b94a3] mt-1.5 min-h-4 tabular-nums">
+                        {totalPrice} ₽ за {months} мес.
+                      </p>
+                    )}
 
                     <Separator className="my-5 bg-[#252b33]" />
 
@@ -173,7 +173,7 @@ export default function TariffsPage({ onOpenCheckout, onNavigate, plans = CANONI
                   { param: 'объём трафика', value: () => 'безлимитно' },
                   { param: 'скорость канала', value: () => 'до 1 гбит/с' },
                   { param: 'раздельная маршрутизация (сплит)', value: (plan) => plan.devices === 1 ? '—' : 'да' },
-                  { param: 'протоколы (vless, hysteria 2, awg)', value: () => 'да' },
+                  { param: 'протоколы (vless, hysteria 2, trojan, tuic, anytls)', value: () => 'да' },
                   { param: 'выделенный mtproto для telegram', value: () => 'да' },
                   { param: 'клиенты windows и android', value: () => 'да' },
                 ].map((row) => (

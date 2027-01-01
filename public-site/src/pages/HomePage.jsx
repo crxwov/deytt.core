@@ -1,14 +1,34 @@
 import React, { useState } from 'react';
-import { ArrowRight, Download, ShieldCheck, Globe, Send, Check, Sparkles, CreditCard, ChevronRight } from 'lucide-react';
+import { ArrowRight, Download, ShieldCheck, Globe, Send, Check, Sparkles, CreditCard, ChevronRight, Code2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import SignalArt from '../components/SignalArt';
 import PageHero from '../components/PageHero';
-import RoutingSimulator from '../components/RoutingSimulator';
-import PacketInspector from '../components/PacketInspector';
-import { EDGE_NODES, CANONICAL_TARIFFS } from '../data/siteData';
+import { CANONICAL_TARIFFS } from '../data/siteData';
 import { computePlanTotal, isRenewalPricingActive } from '../lib/tariffs';
+
+const PROTOCOLS = [
+  { name: 'vless reality', transport: 'tls 1.3', desc: 'маскировка под обычный веб-трафик без собственного сертификата' },
+  { name: 'vless xhttp', transport: 'http/2 · http/3', desc: 'транспорт поверх http для сетей с жёсткой фильтрацией' },
+  { name: 'hysteria 2', transport: 'udp · quic', desc: 'быстрый канал для видео и загрузок при потерях пакетов' },
+  { name: 'trojan', transport: 'tls', desc: 'лёгкий резервный протокол с минимальной нагрузкой' },
+  { name: 'tuic', transport: 'quic', desc: 'мультиплексирование потоков с низким откликом' },
+  { name: 'anytls', transport: 'tls', desc: 'современный транспорт с защитой от анализа длин пакетов' },
+];
+
+const OPEN_SOURCE_REPOS = [
+  {
+    name: 'crxwov/deytt.core',
+    url: 'https://github.com/crxwov/deytt.core',
+    desc: 'бэкенд, telegram-бот, сайт, генерация подписок и серверная инфраструктура',
+  },
+  {
+    name: 'crxwov/deytt.connect',
+    url: 'https://github.com/crxwov/deytt.connect',
+    desc: 'нативные клиенты для windows, android и linux',
+  },
+];
 
 export default function HomePage({
   heroPlatform,
@@ -29,7 +49,7 @@ export default function HomePage({
     return {
       perMonth: plan.priceRubMonth,
       total: totals.rubles,
-      label: `${totals.rubles} ₽ за ${months} мес. · ${totals.stars} ⋆`,
+      label: `${totals.rubles} ₽ за ${months} мес.`,
     };
   };
 
@@ -181,13 +201,9 @@ export default function HomePage({
                           далее {plan.renewalRubMonth} ₽ / мес
                         </div>
                       )}
-                      {billingPeriod !== 'month' ? (
+                      {billingPeriod !== 'month' && (
                         <div className="text-[11px] font-mono text-[#38bdf8] mt-1 tabular-nums">
                           {priceInfo.label}
-                        </div>
-                      ) : (
-                        <div className="text-[11px] font-mono text-[#8b94a3] mt-1 tabular-nums">
-                          {plan.priceStarsMonth} ⋆ / мес · безлимитный трафик
                         </div>
                       )}
                     </div>
@@ -237,32 +253,68 @@ export default function HomePage({
           </div>
         </section>
 
-        {/* Brand Insert 1: Interactive Routing Simulator */}
-        <section className="space-y-4 cv-auto">
+        {/* Multi-protocol Stack */}
+        <section className="space-y-6 cv-auto">
           <div className="max-w-2xl space-y-2">
             <h2 className="font-sans text-[clamp(22px,6.1vw,26px)] max-sm:text-balance sm:text-[32px] font-medium tracking-tight text-[#f2f4f7] lowercase leading-[1.18]">
-              банки напрямую, медиа и ai через шифрованный шлюз
+              устойчивость за счёт выбора протоколов
             </h2>
             <p className="text-[15px] text-[#8b94a3] leading-relaxed">
-              маршрутизация разделяет трафик по доменам и процессам. вы не теряете доступ к госуслугам и сбербанку, пока смотрите youtube в 4k.
+              если провайдер режет один транспорт, трафик переходит на другой — в одной подписке сразу 6 протоколов без доплат.
             </p>
           </div>
 
-          <RoutingSimulator />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {PROTOCOLS.map((proto) => (
+              <div
+                key={proto.name}
+                className="p-4 rounded-2xl bg-[#1a1e24] border border-[#252b33] space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-[#f2f4f7]">{proto.name}</span>
+                  <span className="text-[11px] font-mono text-[#38bdf8]">{proto.transport}</span>
+                </div>
+                <p className="text-xs text-[#8b94a3] leading-relaxed">{proto.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-xs font-mono text-[#8b94a3] leading-relaxed">
+            подписка работает в deytt./connect, happ, flclash / clash (mihomo yaml), sing-box и v2rayn · для telegram включён встроенный mtproto
+          </p>
         </section>
 
-        {/* Brand Insert 2: Anti-DPI Protocol Dissection */}
-        <section className="space-y-4 cv-auto">
+        {/* Open Source */}
+        <section className="space-y-6 cv-auto">
           <div className="max-w-2xl space-y-2">
             <h2 className="font-sans text-[clamp(22px,6.1vw,26px)] max-sm:text-balance sm:text-[32px] font-medium tracking-tight text-[#f2f4f7] lowercase leading-[1.18]">
-              почему deytt не блокируется тспу
+              полностью открытый исходный код
             </h2>
             <p className="text-[15px] text-[#8b94a3] leading-relaxed">
-              сравнение структуры сетевых пакетов стандартного wireguard и адаптивного транспортного стека deytt.
+              весь стек deytt. опубликован на github — можно проверить код клиента, бота, сайта и серверных конфигов или собрать приложение самостоятельно.
             </p>
           </div>
 
-          <PacketInspector />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {OPEN_SOURCE_REPOS.map((repo) => (
+              <a
+                key={repo.name}
+                href={repo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-5 rounded-2xl bg-[#1a1e24] border border-[#252b33] hover:border-[#38bdf8]/40 transition-colors flex flex-col justify-between gap-3 group"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-sm font-mono font-medium text-[#f2f4f7] group-hover:text-[#38bdf8] transition-colors">
+                    <Code2 className="w-4 h-4 text-[#38bdf8]" strokeWidth={1.75} />
+                    {repo.name}
+                  </span>
+                  <ExternalLink className="w-4 h-4 text-[#8b94a3] group-hover:text-[#38bdf8] transition-colors shrink-0" strokeWidth={1.5} />
+                </div>
+                <p className="text-xs text-[#8b94a3] leading-relaxed">{repo.desc}</p>
+              </a>
+            ))}
+          </div>
         </section>
 
         {/* Three Dedicated Section Cards */}
@@ -280,7 +332,7 @@ export default function HomePage({
                 <span className="text-xs font-mono text-[#8b94a3]">01 · приложения</span>
                 <h3 className="text-lg font-medium text-[#f2f4f7]">клиент deytt./connect</h3>
                 <p className="text-sm text-[#8b94a3] leading-relaxed">
-                  нативные сборки для windows (.msi / portable) с webgl-атласом маршрутов и android universal apk с ядром openflux.
+                  нативные сборки для windows (.msi / portable) и android (apk) с открытым исходным кодом и раздельным туннелированием.
                 </p>
               </div>
               <button
@@ -298,7 +350,7 @@ export default function HomePage({
                 <span className="text-xs font-mono text-[#8b94a3]">02 · маршрутизация</span>
                 <h3 className="text-lg font-medium text-[#f2f4f7]">протоколы и сплит-туннель</h3>
                 <p className="text-sm text-[#8b94a3] leading-relaxed">
-                  hysteria 2, vless reality и amneziawg против троттлинга тспу. банки рф остаются на домашнем ip без капч.
+                  vless reality/xhttp, hysteria 2, trojan, tuic и anytls в одной подписке. российские банки идут напрямую без капч.
                 </p>
               </div>
               <button
