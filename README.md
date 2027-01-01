@@ -3,18 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="vpn-admin/"><img src="https://img.shields.io/badge/backend-Python%20%2B%20FastAPI-18181a?style=flat-square" alt="Python + FastAPI"></a>
-  <a href="https://deytt.space"><img src="https://img.shields.io/badge/site-deytt.space-18181a?style=flat-square" alt="deytt.space"></a>
-  <a href="https://github.com/crxwov/deytt.connect"><img src="https://img.shields.io/badge/client-deytt.%2Fconnect-18181a?style=flat-square" alt="deytt./connect"></a>
-  <a href="https://t.me/deyttbot"><img src="https://img.shields.io/badge/telegram-%40deyttbot-18181a?style=flat-square" alt="@deyttbot"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-source--available-18181a?style=flat-square" alt="license"></a>
-</p>
-
-<p align="center">
-  <sub>бэкенд, telegram-бот, <code>shared</code>-модули и инфраструктура <strong>deytt./vpn</strong> · vless, hysteria 2, trojan, tuic, anytls, amneziawg, l3ap/2</sub>
-</p>
-
-<p align="center">
   <a href="#arch"><img src="assets/v3/readme-nav-arch.svg" alt="архитектура" width="142" height="45"></a>
   <a href="#protocols"><img src="assets/v3/readme-nav-protocols.svg" alt="протоколы" width="132" height="45"></a>
   <a href="#privacy"><img src="assets/v3/readme-nav-privacy.svg" alt="приватность" width="144" height="45"></a>
