@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/v3/deytt-core-banner.svg" alt="deytt./core — бэкенд, telegram-бот, веб-кабинет, shared-модули и инфраструктура deytt./vpn с l3ap/2" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/v4/deytt-core-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/v4/deytt-core-banner-light.svg">
+    <img src="assets/v4/deytt-core-banner-dark.svg" alt="deytt./core — бэкенд, telegram-бот, веб-кабинет, shared-модули и инфраструктура deytt./vpn с l3ap/2" width="100%">
+  </picture>
 </p>
 
 <p align="center">
