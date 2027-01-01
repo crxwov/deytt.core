@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">deytt./core</title>
+  <desc id="desc">control plane and multi-protocol vpn fleet: uebot, vpn-admin, public-site, edge-node, shared — de, fi, pl, it, us, ca, ru ingress — vless, trojan, hysteria 2, tuic, anytls, awg, l3ap/2</desc>
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="24" fill="#f8f8fa" stroke="#dcdce2" stroke-width="1"/>
+
+  <!-- Subtle vertical divider -->
+  <line x1="536" y1="42" x2="536" y2="258" stroke="#e4e4ea" stroke-width="1"/>
+
+  <!-- Left zone: title + real repo tree -->
+  <g font-family="Segoe UI,Inter,Arial,sans-serif">
+    <text x="58" y="96" font-size="58" font-weight="700" letter-spacing="-2" fill="#141416">deytt<tspan fill="#71717a">./</tspan>core</text>
+    <text x="60" y="124" font-size="15" fill="#63636c">control plane &amp; multi-protocol vpn fleet</text>
+  </g>
+  <g font-family="Consolas,ui-monospace,monospace" font-size="12.5">
+    <text x="60" y="160"><tspan fill="#a1a1aa">├─ </tspan><tspan fill="#18181b">uebot/</tspan><tspan fill="#71717a">        telegram bot</tspan></text>
+    <text x="60" y="182"><tspan fill="#a1a1aa">├─ </tspan><tspan fill="#18181b">vpn-admin/</tspan><tspan fill="#71717a">    fastapi + subs</tspan></text>
+    <text x="60" y="204"><tspan fill="#a1a1aa">├─ </tspan><tspan fill="#18181b">public-site/</tspan><tspan fill="#71717a">  deytt.space</tspan></text>
+    <text x="60" y="226"><tspan fill="#a1a1aa">├─ </tspan><tspan fill="#18181b">edge-node/</tspan><tspan fill="#71717a">    xray · h2 · l3ap/2</tspan></text>
+    <text x="60" y="248"><tspan fill="#a1a1aa">└─ </tspan><tspan fill="#18181b">shared/</tspan><tspan fill="#71717a">       tariffs · awg</tspan></text>
+  </g>
+
+  <!-- Right zone: orthogonal monochrome routing schematic -->
+  <g font-family="Consolas,ui-monospace,monospace">
+    <text x="602" y="54" font-size="10.5" letter-spacing="0.8" fill="#71717a">control</text>
+    <text x="908" y="54" font-size="10.5" letter-spacing="0.8" fill="#71717a">edges</text>
+
+    <!-- Orthogonal bus lines -->
+    <g fill="none" stroke="#c8c8d2" stroke-width="1.2">
+      <path d="M684 109 L684 126"/>
+      <path d="M684 166 L684 183"/>
+      <path d="M768 146 L836 146"/>
+      <path d="M836 89 L836 203"/>
+      <path d="M836 89 L906 89"/>
+      <path d="M836 146 L906 146"/>
+      <path d="M836 203 L906 203"/>
+    </g>
+
+    <!-- Column 1: control -->
+    <rect x="600" y="69" width="168" height="40" rx="8" fill="#ffffff" stroke="#d4d4dc"/>
+    <text x="684" y="93" text-anchor="middle" font-size="12.5" fill="#18181b">uebot</text>
+
+    <rect x="600" y="126" width="168" height="40" rx="8" fill="#f0f0f4" stroke="#b8b8c4"/>
+    <text x="684" y="150" text-anchor="middle" font-size="12.5" font-weight="600" fill="#141416">vpn-admin</text>
+
+    <rect x="600" y="183" width="168" height="40" rx="8" fill="#ffffff" stroke="#dcdce2"/>
+    <text x="684" y="207" text-anchor="middle" font-size="12.5" fill="#63636c">postgres</text>
+
+    <!-- Column 2: edges -->
+    <rect x="906" y="69" width="232" height="40" rx="8" fill="#ffffff" stroke="#d4d4dc"/>
+    <text x="1022" y="93" text-anchor="middle" font-size="12.5" fill="#18181b">de · fi · pl · it</text>
+
+    <rect x="906" y="126" width="232" height="40" rx="8" fill="#ffffff" stroke="#d4d4dc"/>
+    <text x="1022" y="150" text-anchor="middle" font-size="12.5" fill="#18181b">us · ca</text>
+
+    <rect x="906" y="183" width="232" height="40" rx="8" fill="#f0f0f4" stroke="#b8b8c4"/>
+    <text x="1022" y="207" text-anchor="middle" font-size="12.5" fill="#141416">ru ingress</text>
+
+    <!-- Bus junction dot -->
+    <circle cx="836" cy="146" r="2.6" fill="#71717a"/>
+
+    <!-- Bottom protocol rail -->
+    <line x1="600" y1="242" x2="1138" y2="242" stroke="#e4e4ea" stroke-width="1"/>
+    <text x="869" y="261" text-anchor="middle" font-size="11" letter-spacing="0.4" fill="#71717a">vless · trojan · hysteria 2 · tuic · anytls · awg · l3ap/2</text>
+  </g>
+</svg>
