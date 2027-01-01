@@ -1,4 +1,4 @@
-# deyttvpn Module Architecture
+# deytt./core Module Architecture
 
 ## High-Level Topology
 
@@ -22,7 +22,7 @@
        │  AmneziaWG (awg0/awg3 via sync_awg.py & SSH)                     │
        │  Hysteria 2 (multi-region UDP, TrafficStats, /api/hysteria-auth) │
        │  Xray (VLESS Reality/XHTTP/WS, Trojan, RU cascade, hot sync)     │
-       │  AnyTLS, OpenFlux pilot, MTProxy (alexbers/mtprotoproxy)         │
+       │  AnyTLS, l3ap/2, OpenFlux pilot, MTProxy (alexbers/mtprotoproxy) │
        └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -36,6 +36,21 @@
 
 ---
 
+## `shared` — Cross-Service Python Modules
+
+**Path:** `shared/`
+
+Shared helpers imported by both `uebot` and `vpn-admin` (and root utilities) to avoid duplicated logic:
+
+```text
+shared/
+├── tariff_catalog.py       # Canonical preset & 1..30 custom tariff grid (first-month & renewal pricing)
+├── awg_config.py           # Canonical AWG 1.5 / 3.1 parameters & config builders
+└── async_tasks.py          # Shared asyncio task lifecycle helpers
+```
+
+---
+
 ## `uebot` — Telegram Bot
 
 **Path:** `uebot/` | **Entrypoint:** `python bot.py` | **Details:** [01-telegram-bot.md](01-telegram-bot.md)
@@ -45,8 +60,8 @@ uebot/
 ├── bot.py                  # Dispatcher, middlewares, background loops, aiohttp :8091 server
 ├── config.py               # Environment config, AWG catalogs, tariff catalog import
 ├── database.py             # Facade composing _database/* mixins
-├── awg_config.py           # Canonical AWG 1.5 / 3.1 parameters & builders
-├── tariff_catalog.py       # Shared tariff grid (synced with vpn-admin/app/tariff_catalog.py)
+├── awg_config.py           # Thin re-export of shared/awg_config.py
+├── tariff_catalog.py       # Thin re-export of shared/tariff_catalog.py
 ├── states.py               # FSM states (Menu, Key, Support, Language, Instruction, Promo, Subscription)
 ├── _database/              # core, users, clients, support, subscriptions, promos, referrals, notifications
 ├── handlers/               # Facades (auth, keys, menu, subscription, support, admin, poll, telegram_operations)
@@ -78,9 +93,10 @@ vpn-admin/
 │   ├── mtproxy/            # MTProxy config builder, SSH/local runners, servers, plans, metrics, monitor, deploy
 │   ├── openflux.py         # Managed OpenFlux pilot integration
 │   ├── personal_anytls.py  # Dedicated direct AnyTLS profile injection
+│   ├── personal_l3ap.py    # Direct l3ap/2 routes injected into deytt.l3ap_routes for ./connect
 │   ├── personal_lte.py     # Personal LTE/CDN Xray & Hysteria endpoint injection
 │   ├── direct_domains.py   # Canonical Russian direct-bypass domain list
-│   ├── tariff_catalog.py   # Shared preset & 1..30 custom tariff catalog
+│   ├── tariff_catalog.py   # Thin re-export of shared/tariff_catalog.py
 │   ├── tariff_prices.py    # DB-backed tariff_price_catalog loader/editor
 │   ├── security.py         # SecurityHeaders, AdminPathPrefix, AdminSession, LoginRateLimiter, CSRF, step-up
 │   ├── admin_mfa.py        # TOTP MFA & Fernet-encrypted secrets + recovery codes
@@ -104,13 +120,13 @@ vpn-admin/
 
 - Built with React 18, Vite 5, Tailwind CSS 3, and Radix UI (`npm run build` → `dist/`).
 - Serves `deytt.space` (`index.html`, routing for `/`, `/connect/`, `/network/`, `/tariffs/`, `/info/`) and the Telegram Mini App (`/tg/index.html`) directly via Nginx (`server-configs/nginx/nl-site.conf`).
-- Includes `public-site/scripts/sync_connect_releases.py` and `prune_connect_releases.py` for syncing and pruning `deytt./connect` installers under `/var/www/html/connect/releases/`.
+- Includes `public-site/scripts/sync_connect_releases.py` and `prune_connect_releases.py` for syncing and pruning `deytt./connect` installers under `/var/www/deytt-nl/connect/releases/` (with detached Ed25519 `windows_msi_signature` verification).
 
 ---
 
 ## `edge-node`, `server-configs`, `tools` & `sync_awg.py`
 
-- **`edge-node/`**: Portable Docker Compose (and native fallback) stack deploying Nginx + Xray + Hysteria 2 + certbot + `openflux-manager`, provisioned via `edge-node/scripts/provision-and-register.sh`. See [08-edge-node-deployment.md](08-edge-node-deployment.md).
+- **`edge-node/`**: Portable Docker Compose (and native fallback) stack deploying Nginx + Xray + Hysteria 2 + certbot + `openflux-manager`, provisioned via `edge-node/scripts/provision-and-register.sh`, plus `edge-node/l3ap/install-l3ap.sh` for idempotent `l3ap-server` deployment. See [08-edge-node-deployment.md](08-edge-node-deployment.md).
 - **`server-configs/`**: Canonical Nginx (`nl-site.conf`, `ru-multi-xhttp.conf`, `ru-regional-ingress.conf`, `stream-auto-pick.conf`, etc.), systemd units (`vpn-admin.service`, `uebot.service`, `hysteria-server@.service`, `deytt-anytls.service`, `deytt-connect-retention.*`, etc.), nftables, sysctl, MTProxy wrappers, and speedtest agent.
 - **`tools/`**:
   - `external_probe/`: Outbound-only reachability probe (`deytt_external_probe.py`), `awg_probe_helper.py`, `vpn_alerts.py`, `gtk_dashboard.py`, `tty_dashboard.py`.

@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="assets/deytt-core-banner.svg" alt="deytt./core — бэкенд, telegram-бот, веб-кабинет и инфраструктура deytt./vpn" width="100%">
+  <img src="assets/deytt-core-banner.svg" alt="deytt./core — бэкенд, telegram-бот, веб-кабинет, shared-модули и инфраструктура deytt./vpn с l3ap/2" width="100%">
 </p>
 
 <p align="center">
-  <strong>deytt</strong> (<code>deytt./core</code>) — серверная часть, telegram-бот и инфраструктура vpn-сервиса <strong>deytt./vpn</strong> (vless reality, hysteria 2, trojan, amneziawg, mtproto).<br>
+  <sub>бэкенд, telegram-бот, shared-модули и инфраструктура deytt./vpn · vless, hysteria 2, trojan, tuic, anytls, amneziawg, l3ap/2</sub><br>
   <a href="https://deytt.space">deytt.space</a> · <a href="https://github.com/crxwov/deytt.connect">deytt./connect</a> · <a href="https://t.me/deyttbot">@deyttbot</a>
 </p>
 
@@ -31,8 +31,8 @@
 <h2 align="center">протоколы и стек</h2>
 
 <p align="center">
-  <img src="assets/readme-card-protocols.svg" alt="протоколы и транспорт — vless, trojan, hysteria 2, anytls, amneziawg 1.5 / 3.1 и mtproxy" width="320" height="106">
-  <img src="assets/readme-card-stack.svg" alt="стек и конфигурация — python 3, fastapi, aiogram 3, postgresql, react + vite, .env.example" width="320" height="106">
+  <img src="assets/readme-card-protocols.svg" alt="протоколы и транспорт — vless, trojan, hysteria 2, tuic, anytls, amneziawg 1.5 / 3.1, l3ap/2 и mtproxy" width="320" height="106">
+  <img src="assets/readme-card-stack.svg" alt="стек и конфигурация — python 3, fastapi, aiogram 3, shared, postgresql, react + vite, .env.example" width="320" height="106">
 </p>
 
 <a id="privacy"></a>

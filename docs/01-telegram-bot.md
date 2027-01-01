@@ -13,8 +13,8 @@ uebot/
 ├── bot.py                                  # Entrypoint, middleware chain, background loops, aiohttp :8091
 ├── config.py                               # Env config, AWG catalogs, tariff catalog imports
 ├── database.py                             # Database facade composing _database/* mixins
-├── awg_config.py                           # AWG 1.5 / 3.1 parameters and config generation
-├── tariff_catalog.py                       # Preset & 1..30 custom plan pricing (synced with vpn-admin)
+├── awg_config.py                           # Re-exports shared/awg_config.py
+├── tariff_catalog.py                       # Re-exports shared/tariff_catalog.py
 ├── states.py                               # FSM state groups
 ├── _database/                              # core, users, clients, support, subscriptions, promos, referrals, notifications
 ├── handlers/

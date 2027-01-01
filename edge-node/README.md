@@ -11,6 +11,7 @@ Docker Compose (and native fallback) installer that deploys a Happ / `deytt./con
 | HTTPS for VLESS XHTTP/WS & Trojan WS | TCP `443` | Nginx container → Xray container |
 | VLESS Reality/XHTTP RU-to-edge bridge | TCP `8443` | Xray container (when centrally enabled) |
 | Hysteria 2 (`apple`, `google`, `yandex` masquerade) | UDP `8443`, `8445`, `8447` | Hysteria containers |
+| `l3ap/2` direct tunnel (optional) | TCP/UDP `18443` (+ hop ports) | `l3ap-server` host service |
 | HTTPS redirect & ACME HTTP-01 | TCP `80` | Host Nginx / Certbot |
 
 ## DNS & Firewall Prerequisites
@@ -38,6 +39,7 @@ sudo ./edge-node/scripts/provision-and-register.sh \
 
 - Optional `EDGE_TROJAN_DOMAIN`: set when Trojan uses a separate hostname on the edge; the installer checks DNS, issues/expands the certificate to cover both names, and renders Nginx accordingly.
 - Pass `--mode native` (or `--xray-mode native|docker` in `register_edge_node.py`) for existing host-native edge setups.
+- Optional `l3ap/2` edge install: run `sudo ./edge-node/l3ap/install-l3ap.sh --binary <path> --sni <domain> --cert <fullchain> --key <privkey> --tcp-port 18443 --udp-port 18443 --hop-ports <ports>` to install/update `l3ap-server` idempotently.
 - AmneziaWG is **not** part of the Docker stack; host kernel modules and AWG interfaces (`awg0`/`awg3`) must be provisioned separately and registered in `AWG15_SERVERS_JSON` / `AWG31_SERVERS_JSON`.
 
 ## Operations & Verification

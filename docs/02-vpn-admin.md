@@ -24,7 +24,7 @@
 - `app/database.py` & `app/_database/`: `asyncpg` pool (`PG_POOL_MIN_SIZE`/`PG_POOL_MAX_SIZE`), SQLite-style `?` → `$1` compatibility helpers, repositories, and modular migrations under `app/_database/migrations/`.
 - `app/protocols.py` & `app/_protocols/`: `ProtocolManager` for AmneziaWG (`1.5`/`3.1`), Hysteria 2, Xray (`VLESS`, `Trojan`, cascades), Happ routing headers, and sing-box JSON generation.
 - `app/mtproxy/`: `alexbers/mtprotoproxy` config builder, SSH (`deytt-mtproxy`) and local (`sudo -n`) runners, plan issuance/revocation, epoch counters, and background monitor.
-- `app/personal_anytls.py`, `app/personal_lte.py`, `app/openflux.py`: Personal AnyTLS injection, personal LTE/CDN profile injection, and OpenFlux pilot endpoint.
+- `app/personal_anytls.py`, `app/personal_l3ap.py`, `app/personal_lte.py`, `app/openflux.py`: Personal AnyTLS injection, direct `l3ap/2` route injection (`deytt.l3ap_routes` for `./connect`), personal LTE/CDN profile injection, and OpenFlux pilot endpoint.
 - `app/direct_domains.py`: Authoritative Russian direct-bypass domain list (~75 minimized ancestors plus `\.ru$` / `\.xn--p1ai$`; Telegram/Discord remain proxied).
 - `app/scripts/`: `sync_xray_clients.py`, `xray_config_guard.py`, `check_auto_pick_edges.py`, `register_edge_node.py`, `fleet_watchdog.py`, `verify_happ_subscription.py`.
 

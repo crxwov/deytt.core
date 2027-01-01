@@ -1,6 +1,6 @@
-# deyttvpn Documentation
+# deytt./core Documentation
 
-Service infrastructure built on PostgreSQL, FastAPI, aiogram 3, aiohttp, React 18 / Vite, Nginx, AmneziaWG, Hysteria 2, Xray, AnyTLS, and MTProxy.
+Service infrastructure built on PostgreSQL, FastAPI, aiogram 3, aiohttp, React 18 / Vite, Nginx, AmneziaWG, Hysteria 2, Xray, AnyTLS, TUIC, l3ap/2, and MTProxy.
 
 ## Core Modules & Operations
 
@@ -19,7 +19,7 @@ Service infrastructure built on PostgreSQL, FastAPI, aiogram 3, aiohttp, React 1
 |---|---|---|
 | AmneziaWG | AWG 1.5 (`awg0`) / 3.1 (`awg3`), `sync_awg.py`, quotas | [03-amneziawg.md](03-amneziawg.md) |
 | Hysteria 2 | Multi-region QUIC endpoints, port hopping, TrafficStats, auth | [04-hysteria2.md](04-hysteria2.md) |
-| Xray & AnyTLS | VLESS Reality/XHTTP/WS, Trojan, RU cascades, LTE, AnyTLS, hot sync | [05-xray.md](05-xray.md) |
+| Xray, AnyTLS & l3ap/2 | VLESS Reality/XHTTP/WS, Trojan, RU cascades, LTE, AnyTLS, direct l3ap/2, hot sync | [05-xray.md](05-xray.md) |
 | Edge nodes | Portable Docker/native edge provisioning and Google IPv6 egress | [08-edge-node-deployment.md](08-edge-node-deployment.md) |
 | Edge installer | `edge-node/` Compose stack and `provision-and-register.sh` | [../edge-node/README.md](../edge-node/README.md) |
 | MTProxy | Per-user `mtprotoproxy` keys, plans, quotas, restricted SSH/local runners | [09-telegram-mtproxy.md](09-telegram-mtproxy.md) |
@@ -47,4 +47,4 @@ Nginx ─────────────────┤                    
 - **Runtime paths**: Production runtime paths and users are configured in `.env` and systemd units.
 - **Python environments**: `uebot/` and `vpn-admin/` use Python 3.10+ virtualenvs with `requirements.txt` and `.env` copied from `.env.example`.
 - **Frontend build**: `cd public-site && npm install && npm run build` (outputs to `dist/`).
-- **Happ subscription invariants**: Fixed order `auto-select` → `personal LTE` → `NL, RU, DE, FI, IT` (VLESS, Trojan, Hysteria); `(stable)` foreign routes go through the RU cascade, `(speed)` Hysteria 2 connects directly; RU-to-DE is never published.
+- **Happ subscription invariants**: Fixed order `auto-select` → `personal LTE` → `DE, FI, US, CA, PL, IT, RU` (VLESS, Trojan, Hysteria); `(stable)` foreign routes go through the RU cascade, `(speed)` Hysteria 2 connects directly; RU-to-DE is never published. Direct `l3ap/2` routes are injected into `deytt./connect` feeds via `deytt.l3ap_routes`.

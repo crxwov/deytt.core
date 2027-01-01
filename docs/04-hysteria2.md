@@ -16,7 +16,7 @@
 
 All four standard database profiles use `masquerade_type: "proxy"` with `rewriteHost: true`.
 
-In production Happ and `deytt./connect` feeds, `happ_hysteria_profile` selects the active profile (default `apple_proxy`), and Hysteria 2 (`(speed)`) connects directly over UDP to native regional endpoints configured via `HYSTERIA_ENDPOINT_HOST` and `EDGE_NODES_JSON` (`nl.deytt.space`, `de.deytt.space`, `fl.deytt.space`, `ru.deytt.space`, plus edge nodes such as IT). Edge nodes must use **DNS-only** (gray cloud) records because HTTP proxies do not forward Hysteria UDP.
+In production Happ and `deytt./connect` feeds, `happ_hysteria_profile` selects the active profile (default `apple_proxy`), and Hysteria 2 (`(speed)`) connects directly over UDP to native regional endpoints configured via `HYSTERIA_ENDPOINT_HOST` and `EDGE_NODES_JSON` (`de.deytt.space`, `fl.deytt.space`, `ru.deytt.space`, plus edge nodes such as US, CA, PL, and IT). Edge nodes must use **DNS-only** (gray cloud) records because HTTP proxies do not forward Hysteria UDP.
 
 ### Port Hopping & Relays
 

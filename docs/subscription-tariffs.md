@@ -1,6 +1,7 @@
 # Subscription tariffs
 
-The bot and admin API share byte-identical copies of `tariff_catalog.py`.
+The bot and admin API import the single source of truth at `shared/tariff_catalog.py`
+(via thin re-exports in `uebot/tariff_catalog.py` and `vpn-admin/app/tariff_catalog.py`).
 The owner-editable database catalog is the source of active prices; the public
 site and checkout load `/api/tg/tariffs`. Static defaults use the same grid.
 

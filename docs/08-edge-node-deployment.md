@@ -9,9 +9,10 @@ Portable edge-node provisioning lives in [`edge-node/`](../edge-node/README.md).
 | VLESS XHTTP / WS & Trojan WS over TLS | TCP `443` | Nginx container → Xray container |
 | VLESS Reality/XHTTP RU-to-edge bridge | TCP `8443` | Xray container (when enabled centrally) |
 | Hysteria 2 (Apple / Google / Yandex masquerade) | UDP `8443`, `8445`, `8447` | Hysteria containers |
+| `l3ap/2` direct tunnel (optional, `edge-node/l3ap/`) | TCP/UDP `18443` (+ hop ports) | `l3ap-server` host service |
 | ACME HTTP-01 & HTTPS redirect | TCP `80` | Host Nginx / Certbot |
 
-Central subscription generation in `vpn-admin` builds the Happ feed in fixed order (`auto-select` → `personal LTE` → `DE, FI, US, NL, IT, RU`), adding each registered region from `EDGE_NODES_JSON`. User UUIDs are replicated by `sync_xray_clients.py` + `xray_config_guard.py` (`mode: "docker"` in `XRAY_REPLICAS_JSON` validates candidate configs in a temporary container and applies hot credential deltas over the Unix API socket or restarts the `xray` service cleanly).
+Central subscription generation in `vpn-admin` builds the Happ feed in fixed order (`auto-select` → `personal LTE` → `DE, FI, US, CA, PL, IT, RU`), adding each registered region from `EDGE_NODES_JSON`. User UUIDs are replicated by `sync_xray_clients.py` + `xray_config_guard.py` (`mode: "docker"` in `XRAY_REPLICAS_JSON` validates candidate configs in a temporary container and applies hot credential deltas over the Unix API socket or restarts the `xray` service cleanly).
 
 ## DNS & Provisioning
 

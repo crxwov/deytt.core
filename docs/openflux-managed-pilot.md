@@ -102,7 +102,7 @@ backend checkout or copy source with SCP. Root owns final deployment after tests
    the four changed application files against the audited starting commit
    `1bfa562e796b3a47cefe0c34219c1ff44ed28d63`, refuses any other runtime bytes,
    saves exact rollback copies, installs local Git bytes into the unversioned
-   `/opt/deyttvpn` runtime and restarts only `vpn-admin`. The ordinary
+   `/opt/deytt-core` runtime and restarts only `vpn-admin`. The ordinary
    Mini App mode retains its original fixed baseline and behavior. If any
    runtime file has drifted, stop and reconcile it explicitly; never bypass
    the guard. Missing env keeps OpenFlux disabled by default.

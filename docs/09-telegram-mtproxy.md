@@ -40,12 +40,11 @@ uebot (@deyttbot)                    vpn-admin (/admin/tg-proxies)
 
 | Region | Host | Endpoint (`endpoint:port`) | TLS Domain | Transport |
 |---|---|---|---|---|
-| `nl` | `deytt.space` | `nl.deytt.space:2053` | `front.deytt.space` | `ssh` |
 | `de` | `de.deytt.space` | `de.deytt.space:2053` | `front.deytt.space` | `local` |
 | `ru` | `ru.deytt.space` | `ru.deytt.space:2053` | `front.deytt.space` | `ssh` |
 | `fi` | `fl.deytt.space` | `fl.deytt.space:2053` | `front.deytt.space` | `ssh` |
 
-All four active nodes use fake-TLS domain `front.deytt.space` on raw TCP port `2053` (MTProxy must not pass through HTTP reverse proxies or Nginx HTTP).
+Active nodes use fake-TLS domain `front.deytt.space` on raw TCP port `2053` (MTProxy must not pass through HTTP reverse proxies or Nginx HTTP).
 
 ## Sharing Protection, Plans & Quotas
 
