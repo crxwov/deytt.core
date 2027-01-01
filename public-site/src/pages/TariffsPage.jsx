@@ -77,10 +77,18 @@ export default function TariffsPage({ onOpenCheckout, onNavigate, plans = CANONI
                       <span className="text-[32px] font-medium tracking-tight text-[#f2f4f7] leading-none">
                         {displayPrice} ₽
                       </span>
-                      <span className="text-xs text-[#8b94a3]">/ месяц</span>
+                      <span className="text-xs text-[#8b94a3]">
+                        {renewalActive ? '/ первый мес' : '/ месяц'}
+                      </span>
                     </div>
 
-                    <p className="text-xs font-mono text-[#8b94a3] mt-2 min-h-4 tabular-nums">
+                    {renewalActive && (
+                      <p className="text-xs text-[#8b94a3] mt-1.5 tabular-nums">
+                        далее {plan.renewalRubMonth} ₽ / мес
+                      </p>
+                    )}
+
+                    <p className="text-xs font-mono text-[#8b94a3] mt-1.5 min-h-4 tabular-nums">
                       {billingPeriod !== 'month'
                         ? `${totalPrice} ₽ · ${totalStars} ⋆ за ${months} мес.`
                         : `${plan.devices} ${plan.devices === 1 ? 'устройство' : 'устройств'} · ${plan.priceStarsMonth} ⋆ / мес.`}

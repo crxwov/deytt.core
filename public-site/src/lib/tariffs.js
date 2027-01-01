@@ -101,6 +101,8 @@ export const CANONICAL_TARIFFS = FALLBACK_TARIFF_CATALOG.tariffs.map((tariff, in
   ...tariff,
   priceRubMonth: tariff.rubles,
   priceStarsMonth: tariff.stars,
+  renewalRubMonth: RENEWAL_CUSTOM_PRICES[String(tariff.devices)]?.rubles ?? tariff.rubles,
+  renewalStarsMonth: RENEWAL_CUSTOM_PRICES[String(tariff.devices)]?.stars ?? tariff.stars,
   priceRubQuarter: tariff.rubles * 3,
   priceRubYear: tariff.rubles * 12,
   features: FEATURES[index],
@@ -124,12 +126,15 @@ export function tariffPlans(catalog = FALLBACK_TARIFF_CATALOG) {
   const prices = normalizeTariffCatalog(catalog);
   return prices.tariffs.map((tariff, index) => {
     const fallback = CANONICAL_TARIFFS[index];
+    const renewal = prices.custom?.renewal_prices?.[String(tariff.devices)] || RENEWAL_CUSTOM_PRICES[String(tariff.devices)] || tariff;
     return {
       ...fallback,
       ...tariff,
       name: tariff.name || fallback.name,
       priceRubMonth: tariff.rubles,
       priceStarsMonth: tariff.stars,
+      renewalRubMonth: renewal.rubles,
+      renewalStarsMonth: renewal.stars,
       priceRubQuarter: tariff.rubles * 3,
       priceRubYear: tariff.rubles * 12,
     };
@@ -141,6 +146,7 @@ export function resolveTariffForDevices(devices, catalog = FALLBACK_TARIFF_CATAL
   const prices = normalizeTariffCatalog(catalog);
   const preset = prices.tariffs.find((tariff) => tariff.devices === devices);
   const monthly = prices.custom.prices[String(devices)];
+  const renewal = prices.custom?.renewal_prices?.[String(devices)] || RENEWAL_CUSTOM_PRICES[String(devices)] || monthly;
   return {
     code: preset?.code || 'custom',
     name: preset?.name || 'deytt./custom',
@@ -149,6 +155,8 @@ export function resolveTariffForDevices(devices, catalog = FALLBACK_TARIFF_CATAL
     stars: monthly.stars,
     priceRubMonth: monthly.rubles,
     priceStarsMonth: monthly.stars,
+    renewalRubMonth: renewal.rubles,
+    renewalStarsMonth: renewal.stars,
   };
 }
 

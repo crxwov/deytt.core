@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   computePlanTotal,
   getMaxPurchaseMonths,
+  isRenewalPricingActive,
   resolveCheckoutSelection,
   resolveTariffForDevices,
   tariffPlans,
@@ -161,6 +162,9 @@ export default function CheckoutModal({
   }, [isOpen, stage]);
 
   const catalogPlans = tariffPlans(tariffCatalog);
+  const renewalActive = typeof tariffCatalog?.renewal_pricing_active === 'boolean'
+    ? tariffCatalog.renewal_pricing_active
+    : isRenewalPricingActive();
   const currentPlan = resolveTariffForDevices(selectedDevices, tariffCatalog) || resolveTariffForDevices(3, tariffCatalog);
   const activeUnlimited = activeSubscription && (user?.unlimitedDevices === true || user?.devicesLimit === null);
   const checkoutSubscription = user ? {
@@ -567,9 +571,16 @@ export default function CheckoutModal({
 
                       </div>
                       <div className="cabinet-price text-base font-bold text-[var(--cab-text)] mt-1">
-                        {item.priceRubMonth} ₽
-                        <span className="text-[11px] font-normal text-[var(--cab-muted)]"> / мес</span>
+                        {renewalActive && activeSubscription ? item.renewalRubMonth : item.priceRubMonth} ₽
+                        <span className="text-[11px] font-normal text-[var(--cab-muted)]">
+                          {renewalActive && !activeSubscription ? ' / 1-й мес' : ' / мес'}
+                        </span>
                       </div>
+                      {renewalActive && !activeSubscription && (
+                        <div className="text-[11px] text-[var(--cab-muted)] mt-0.5 tabular-nums">
+                          далее {item.renewalRubMonth} ₽ / мес
+                        </div>
+                      )}
                       <div className="text-[11px] text-[var(--cab-muted)] mt-1">
                         {item.devices === 1 ? '1 устройство' : `${item.devices} устройств`}
                       </div>
@@ -599,7 +610,9 @@ export default function CheckoutModal({
                 <p className="text-[11px] text-[var(--cab-muted)]">
                   {activeSubscription
                     ? 'можно сохранить текущий лимит или увеличить его'
-                    : `тариф: ${currentPlan.name} · ${currentPlan.priceRubMonth} ₽ / мес · ${currentPlan.priceStarsMonth} ⋆ / мес`}
+                    : renewalActive
+                      ? `тариф: ${currentPlan.name} · ${currentPlan.priceRubMonth} ₽ / 1-й мес · далее ${currentPlan.renewalRubMonth} ₽ / мес`
+                      : `тариф: ${currentPlan.name} · ${currentPlan.priceRubMonth} ₽ / мес · ${currentPlan.priceStarsMonth} ⋆ / мес`}
                 </p>
               </div>
             </div>

@@ -172,8 +172,15 @@ export default function HomePage({
                         <span className="font-sans text-3xl font-semibold tracking-tight text-[#f2f4f7] tabular-nums">
                           {priceInfo.perMonth} ₽
                         </span>
-                        <span className="text-xs text-[#8b94a3]">/ мес</span>
+                        <span className="text-xs text-[#8b94a3]">
+                          {renewalActive ? '/ первый мес' : '/ мес'}
+                        </span>
                       </div>
+                      {renewalActive && (
+                        <div className="text-xs text-[#8b94a3] mt-1 tabular-nums">
+                          далее {plan.renewalRubMonth} ₽ / мес
+                        </div>
+                      )}
                       {billingPeriod !== 'month' ? (
                         <div className="text-[11px] font-mono text-[#38bdf8] mt-1 tabular-nums">
                           {priceInfo.label}
