@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title">
+  <title id="title">deytt./core</title>
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="24" fill="#f8f8fa" stroke="#dcdce2" stroke-width="1"/>
+  <g transform="translate(600 144)">
+    <text x="-218" y="18" font-family="Consolas,ui-monospace,monospace" font-size="48" font-weight="400" fill="#a1a1aa">&gt;</text>
+    <text x="0" y="20" text-anchor="middle" font-family="Segoe UI,Inter,Arial,sans-serif" font-size="72" font-weight="700" letter-spacing="-2.5" fill="#141416">deytt<tspan fill="#71717a">./</tspan>core</text>
+    <rect x="190" y="-33" width="11" height="54" rx="2" fill="#141416"/>
+  </g>
+  <text x="600" y="218" text-anchor="middle" font-family="Consolas,ui-monospace,monospace" font-size="13.5" letter-spacing="1.2" fill="#71717a">uebot  →  vpn-admin  →  edge-node</text>
+</svg>
