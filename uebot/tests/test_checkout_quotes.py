@@ -75,9 +75,9 @@ async def test_new_purchase_uses_catalog_and_legacy_callback_keeps_configured_pr
     monkeypatch.setattr(pricing, "active_promo_discount_percent", AsyncMock(return_value=0))
 
     purchase = await pricing.resolve_user_purchase("pro", 101)
-    assert (purchase["tariff"]["rubles"], purchase["tariff"]["stars"]) == (211, 281)
+    assert (purchase["tariff"]["rubles"], purchase["tariff"]["stars"]) == (229, 312)
     custom = await pricing.resolve_user_purchase("custom_2_2", 101)
-    assert (custom["tariff"]["rubles"], custom["tariff"]["stars"]) == (190, 252)
+    assert (custom["tariff"]["rubles"], custom["tariff"]["stars"]) == (238, 324)
     assert (await pricing.current_tariffs())["pro"]["rubles"] == 211
 
     legacy = await pricing.resolve_checkout_reference("pro", 101, "stars")
@@ -159,7 +159,7 @@ async def test_old_ultra_quote_cannot_grow_from_ten_to_thirty_devices(monkeypatc
     [
         ("start", 1, 59, 78), ("plus", 3, 107, 142),
         ("pro", 5, 179, 238), ("ultra", 10, 299, 396),
-        ("custom_4_6", 4, 858, 1140),
+        ("custom_4_6", 4, 1088, 1480),
     ],
 )
 async def test_legacy_invoice_keeps_its_original_price_and_device_limit(

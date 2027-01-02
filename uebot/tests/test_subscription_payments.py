@@ -15,7 +15,12 @@ from config import CUSTOM_TARIFFS_BY_DEVICES, TARIFFS
 from handlers import subscription
 from handlers._subscription import pricing as pricing_module
 from keyboards import custom_subscription_kb, platega_payment_kb
-from tariff_catalog import CUSTOM_MAX_DEVICES, PRESET_ORDER, tariff_name_for_devices
+from tariff_catalog import (
+    CUSTOM_MAX_DEVICES,
+    PRESET_ORDER,
+    RENEWAL_CUSTOM_DEVICE_PRICES,
+    tariff_name_for_devices,
+)
 
 
 class FakeCallback:
@@ -81,7 +86,10 @@ def test_manual_custom_and_renewal_names_follow_the_device_grid():
         manual = subscription._tariff(f"custom_{devices}_6")
         renewal = subscription._tariff(f"custom_add_time_{devices}_6")
         assert manual["name"] == renewal["name"] == expected_name
-        assert manual["rubles"] == CUSTOM_TARIFFS_BY_DEVICES[devices]["rubles"] * 6
+        assert manual["rubles"] == (
+            CUSTOM_TARIFFS_BY_DEVICES[devices]["rubles"]
+            + RENEWAL_CUSTOM_DEVICE_PRICES[devices]["rubles"] * 5
+        )
 
     assert subscription._device_addon_tariff(9, 10, 30)["name"] == "deytt./family"
     assert subscription._upgrade_tariff(19, 1, 30, 3)["name"] == "deytt./max"
@@ -136,13 +144,14 @@ def test_every_preset_and_custom_tariff_has_exact_positive_payment_amounts():
 
     for devices in range(1, CUSTOM_MAX_DEVICES + 1):
         monthly = CUSTOM_TARIFFS_BY_DEVICES[devices]
+        renewal = RENEWAL_CUSTOM_DEVICE_PRICES[devices]
         for months in range(1, 7):
             tariff = subscription._tariff(f"custom_{devices}_{months}")
             assert tariff["devices"] == devices
             assert tariff["months"] == months
-            assert tariff["rubles"] == monthly["rubles"] * months
-            assert tariff["stars"] == monthly["stars"] * months
-    assert subscription._tariff("custom_1_7") is None
+            assert tariff["rubles"] == monthly["rubles"] + renewal["rubles"] * (months - 1)
+            assert tariff["stars"] == monthly["stars"] + renewal["stars"] * (months - 1)
+    assert subscription._tariff("custom_1_37") is None
 
 
 def test_every_supported_addon_price_is_positive_and_preserves_entitlement():
@@ -165,7 +174,7 @@ def test_every_supported_addon_price_is_positive_and_preserves_entitlement():
             assert tariff["device_limit"] == devices
             assert tariff["months"] == months
             assert tariff["preserve_expiry"] is False
-    assert subscription._tariff("custom_add_time_1_7") is None
+    assert subscription._tariff("custom_add_time_1_37") is None
 
 
 @pytest.mark.parametrize(
@@ -213,8 +222,8 @@ async def test_device_addon_keeps_expiry_and_time_addon_extends_it():
 
 
 def test_upgrade_tariff_prices_device_gap_prorated_plus_full_months():
-    p1 = CUSTOM_TARIFFS_BY_DEVICES[1]
-    p3 = CUSTOM_TARIFFS_BY_DEVICES[3]
+    p1 = RENEWAL_CUSTOM_DEVICE_PRICES[1]
+    p3 = RENEWAL_CUSTOM_DEVICE_PRICES[3]
 
     tariff = subscription._upgrade_tariff(1, 2, 20, 6)
     assert tariff["rubles"] == max(
@@ -239,7 +248,7 @@ def test_upgrade_tariff_prices_device_gap_prorated_plus_full_months():
 
     # Только устройства: дроблится по остатку срока, минимум 1 единица валюты.
     devices_only = subscription._upgrade_tariff(3, 1, 20, 0)
-    p4 = CUSTOM_TARIFFS_BY_DEVICES[4]
+    p4 = RENEWAL_CUSTOM_DEVICE_PRICES[4]
     assert devices_only["rubles"] == max(
         1, ceil((p4["rubles"] - p3["rubles"]) * 20 / 30)
     )
@@ -263,14 +272,14 @@ def test_device_addon_and_upgrade_enforces_acquiring_minimum_rubles():
     tariff = subscription._device_addon_tariff(1, 2, 1)
     assert tariff["rubles"] == 20
     assert tariff["stars"] == 2
-    upgrade = subscription._upgrade_tariff(1, 1, 22, 0)
+    upgrade = subscription._upgrade_tariff(1, 1, 10, 0)
     assert upgrade["rubles"] == 20
 
 
 def test_tariff_parses_upgrade_codes_as_upgrade_tariff():
     assert subscription._tariff("custom_upgrade_1_3_20_6") == \
         subscription._upgrade_tariff(1, 2, 20, 6)
-    assert subscription._tariff("custom_upgrade_1_3_20_7") is None
+    assert subscription._tariff("custom_upgrade_1_3_20_37") is None
     assert subscription._tariff("custom_upgrade_3_3_20_1") == \
         subscription._upgrade_tariff(3, 0, 20, 1)
     assert subscription._tariff("custom_upgrade_3_3_20_0") is None
@@ -1243,15 +1252,15 @@ async def test_custom_selector_adjusts_both_dimensions_and_reaches_payment(monke
     text = send.await_args.args[2]
     assert "оплата тарифа deytt./custom" in text
     assert "📱 устройств: 2" in text
-    assert "💰 сумма: 168 ₽" in text
+    assert "💰 сумма: 203 ₽" in text
     assert "прокси:" not in text  # по умолчанию аддон выключен
 
     callback.data = "px_custom_2_2_10"
     await subscription.pick_proxy_addon(callback)
     text = send.await_args.args[2]
     assert "🔌 mtproto: 10 ГБ на 2 мес. — +48 ₽" in text
-    assert "💰 сумма: 216 ₽" in text
-    assert text.index("📱 устройств: 2") < text.index("🔌 mtproto:") < text.index("💰 сумма: 216 ₽")
+    assert "💰 сумма: 251 ₽" in text
+    assert text.index("📱 устройств: 2") < text.index("🔌 mtproto:") < text.index("💰 сумма: 251 ₽")
 
 
 @pytest.mark.asyncio

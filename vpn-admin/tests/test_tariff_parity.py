@@ -64,7 +64,7 @@ def test_miniapp_pricing_matches_bot_amounts(monkeypatch):
     ):
         assert miniapp_pricing.resolve_tariff(code) == bot_pricing._tariff(code), code
 
-    assert miniapp_pricing.resolve_tariff("custom_10_7") is None
+    assert miniapp_pricing.resolve_tariff("custom_10_37") is None
     assert miniapp_pricing.resolve_tariff("custom_add_devices_9_31_10") is None
     assert miniapp_pricing.resolve_tariff("nope") is None
     assert os.environ.get("BOT_TOKEN") == "dummy"

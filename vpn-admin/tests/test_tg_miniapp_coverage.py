@@ -58,8 +58,8 @@ def test_purchases_match_authoritative_bot(code, bot_pricing):
 
 @pytest.mark.parametrize("code", [
     "custom_0_1", "custom_0_1-awg10x1-px10x1", "custom_0_2-px10x1",
-    "custom_31_1-awg10x1", "custom_1_0", "custom_1_7", "start-px15x1", "start-awg210x1",
-    "start-awg10x0", "start-px10x7", "start-px10x37", "start-px10x1-awg10x1",
+    "custom_31_1-awg10x1", "custom_1_0", "custom_1_37", "start-px15x1", "start-awg210x1",
+    "start-awg10x0", "start-px10x37", "start-px10x1-awg10x1",
     "custom_add_time_3_1-px10x1", "custom_add_devices_3_4_30-awg10x1",
     "custom_upgrade_3_5_30_2-px10x1", "custom_upgrade_3_3_30_0",
     "custom_upgrade_3_2_30_2", "custom_upgrade_3_5_0_2",

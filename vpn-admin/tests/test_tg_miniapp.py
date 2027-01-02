@@ -79,7 +79,7 @@ async def test_miniapp_quote_uses_persisted_catalog_prices():
     assert error is None and code == "pro"
     assert (tariff["rubles"], tariff["stars"]) == (211, 281)
     assert custom_error is None and custom_code == "custom_2_2"
-    assert (custom["rubles"], custom["stars"]) == (178, 238)
+    assert (custom["rubles"], custom["stars"]) == (208, 281)
     assert (miniapp_pricing.resolve_purchase(code, catalog)["tariff"]["rubles"],
             miniapp_pricing.resolve_purchase(code, catalog)["tariff"]["stars"]) == (211, 281)
 
@@ -104,7 +104,7 @@ async def test_custom_purchase_code_matches_bot_format():
     )
     assert error is None
     assert code == "custom_3_6"
-    assert tariff["stars"] == 149 * 6
+    assert tariff["stars"] == 149 + 203 * 5
 
     # Витрина и ботовский pre_checkout считают цену по одному зеркалу.
     from app import miniapp_pricing

@@ -166,10 +166,10 @@ class CustomTariffTests(unittest.TestCase):
         )
 
         self.assertEqual(tariff.monthly_price_rub, 144)
-        self.assertEqual(tariff.subtotal_rub, 864)
+        self.assertEqual(tariff.subtotal_rub, 1089)
         self.assertEqual(tariff.discount_percent, 0)
-        self.assertEqual(tariff.total_price_rub, 864)
-        self.assertEqual(tariff.price_stars, 1176)
+        self.assertEqual(tariff.total_price_rub, 1089)
+        self.assertEqual(tariff.price_stars, 1486)
 
     def test_unlimited(self):
         tariff = calculate_custom_tariff(
@@ -219,7 +219,7 @@ class CustomTariffTests(unittest.TestCase):
                 self.assertIsNone(tariff.traffic_gb)
 
     def test_invalid_months(self):
-        for months in (0, 7, 12, 37, -1):
+        for months in (0, 37, 48, -1):
             with self.subTest(months=months):
                 with self.assertRaises(ValueError):
                     calculate_custom_tariff(
@@ -239,10 +239,10 @@ class CustomTariffTests(unittest.TestCase):
         self.assertIsNone(snapshot["traffic_gb"])
         self.assertEqual(snapshot["months"], 6)
         self.assertEqual(snapshot["monthly_price_rub"], 144)
-        self.assertEqual(snapshot["subtotal_rub"], 864)
+        self.assertEqual(snapshot["subtotal_rub"], 1089)
         self.assertEqual(snapshot["discount_percent"], 0)
-        self.assertEqual(snapshot["total_price_rub"], 864)
-        self.assertEqual(snapshot["price_stars"], 1176)
+        self.assertEqual(snapshot["total_price_rub"], 1089)
+        self.assertEqual(snapshot["price_stars"], 1486)
 
     def test_scheduled_jan1_cutover_and_renewal_prices(self):
         msk = timezone(timedelta(hours=3))
