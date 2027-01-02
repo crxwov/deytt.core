@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -38,6 +39,17 @@ def _parse_hop_ports(raw: str) -> list[int]:
     return ports
 
 
+def _parse_tuning_json(raw: str) -> dict[str, Any] | None:
+    text = raw.strip()
+    if not text:
+        return None
+    try:
+        parsed = json.loads(text)
+    except (ValueError, TypeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
 def add_l3ap_routes(config: dict[str, Any], *, is_connect: bool) -> None:
     """Populate `deytt.l3ap_routes` for Connect clients only.
 
@@ -49,6 +61,7 @@ def add_l3ap_routes(config: dict[str, Any], *, is_connect: bool) -> None:
     if not is_connect or not isinstance(config, dict):
         return
 
+    global_tuning = _parse_tuning_json(os.environ.get("DEYTT_L3AP_TUNING_JSON", ""))
     routes: dict[str, dict[str, Any]] = {}
     for region, default_sni in L3AP_NODES:
         prefix = f"DEYTT_L3AP_{region}_"
@@ -62,6 +75,12 @@ def add_l3ap_routes(config: dict[str, Any], *, is_connect: bool) -> None:
         frag_raw = os.environ.get(prefix + "FRAG", "true").strip().lower()
         frag_enabled = frag_raw not in ("0", "false", "no", "off")
         hop_ports = _parse_hop_ports(os.environ.get(prefix + "HOP_PORTS", ""))
+        region_tuning = _parse_tuning_json(os.environ.get(prefix + "TUNING_JSON", ""))
+        tuning: dict[str, Any] = {}
+        if global_tuning:
+            tuning.update(global_tuning)
+        if region_tuning:
+            tuning.update(region_tuning)
 
         entry: dict[str, Any] = {
             "server_addr": server_addr,
@@ -73,6 +92,8 @@ def add_l3ap_routes(config: dict[str, Any], *, is_connect: bool) -> None:
         }
         if hop_ports:
             entry["hop_ports"] = hop_ports
+        if tuning:
+            entry["tuning"] = tuning
         routes[f"route:{region}:L3AP"] = entry
 
     if not routes:
